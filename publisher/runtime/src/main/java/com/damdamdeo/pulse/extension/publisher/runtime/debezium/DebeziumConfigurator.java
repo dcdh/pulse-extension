@@ -21,12 +21,6 @@ public final class DebeziumConfigurator {
 
     final Logger LOGGER = Logger.getLogger(this.getClass().getName());
 
-    private static final TypedGuard<Void> GUARD = TypedGuard.create(Void.class)
-            .withRetry().delay(1, TimeUnit.SECONDS.toChronoUnit())
-            .maxRetries(3)
-            .done()
-            .build();
-
     private final DebeziumConfiguration debeziumConfiguration;
     private final ApplicationNamingProvider applicationNamingProvider;
     private final KafkaConnectorConfigurationGenerator kafkaConnectorConfigurationGenerator;
@@ -44,7 +38,12 @@ public final class DebeziumConfigurator {
 
     public void onStart(@Observes @Priority(40) final StartupEvent ev) throws Exception {
         if (debeziumConfiguration.enabled()) {
-            GUARD.call(() -> {
+            final TypedGuard<Void> guard = TypedGuard.create(Void.class)
+                    .withRetry().delay(1, TimeUnit.SECONDS.toChronoUnit())
+                    .maxRetries(3)
+                    .done()
+                    .build();
+            guard.call(() -> {
                 final ApplicationNaming applicationNaming = applicationNamingProvider.provide();
                 final SchemaName schemaName = SchemaName.from(applicationNaming);
                 final List<String> connectors = kafkaConnectorApiExecutor.getAllConnectors();
