@@ -1,0 +1,201 @@
+= Perf
+
+[source,yaml]
+----
+    - KAFKA_HEAP_OPTS=-Xms64m -Xmx192m
+----
+
+[source,yaml]
+----
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 384M
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+----
+
+When using this kind of conf with Kafka Connect it ends this way:
+
+----
+Using BOOTSTRAP_SERVERS=kafka:9092
+Plugins are loaded from /kafka/connect
+Using the following environment variables:
+      GROUP_ID=1
+      CONFIG_STORAGE_TOPIC=my_connect_configs
+      OFFSET_STORAGE_TOPIC=my_connect_offsets
+      STATUS_STORAGE_TOPIC=my_connect_statuses
+      BOOTSTRAP_SERVERS=kafka:9092
+      REST_HOST_NAME=172.29.0.7
+      REST_PORT=8083
+      ADVERTISED_HOST_NAME=172.29.0.7
+      ADVERTISED_PORT=8083
+      KEY_CONVERTER=org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER=org.apache.kafka.connect.json.JsonConverter
+      OFFSET_FLUSH_INTERVAL_MS=60000
+      OFFSET_FLUSH_TIMEOUT_MS=5000
+      SHUTDOWN_TIMEOUT=10000
+--- Setting property from CONNECT_REST_ADVERTISED_PORT: rest.advertised.port=8083
+--- Setting property from CONNECT_OFFSET_STORAGE_TOPIC: offset.storage.topic=my_connect_offsets
+--- Setting property from CONNECT_KEY_CONVERTER: key.converter=org.apache.kafka.connect.json.JsonConverter
+--- Setting property from CONNECT_CONFIG_STORAGE_TOPIC: config.storage.topic=my_connect_configs
+--- Setting property from CONNECT_GROUP_ID: group.id=1
+--- Setting property from CONNECT_REST_ADVERTISED_HOST_NAME: rest.advertised.host.name=172.29.0.7
+--- Setting property from CONNECT_REST_HOST_NAME: rest.host.name=172.29.0.7
+--- Setting property from CONNECT_VALUE_CONVERTER: value.converter=org.apache.kafka.connect.json.JsonConverter
+--- Setting property from CONNECT_REST_PORT: rest.port=8083
+--- Setting property from CONNECT_STATUS_STORAGE_TOPIC: status.storage.topic=my_connect_statuses
+--- Setting property from CONNECT_OFFSET_FLUSH_TIMEOUT_MS: offset.flush.timeout.ms=5000
+--- Setting property from CONNECT_PLUGIN_PATH: plugin.path=/kafka/connect
+--- Setting property from CONNECT_OFFSET_FLUSH_INTERVAL_MS: offset.flush.interval.ms=60000
+--- Setting property from CONNECT_BOOTSTRAP_SERVERS: bootstrap.servers=kafka:9092
+--- Setting property from CONNECT_TASK_SHUTDOWN_GRACEFUL_TIMEOUT_MS: task.shutdown.graceful.timeout.ms=10000
+DEPRECATED: A Log4j 1.x configuration file has been detected, which is no longer recommended.
+To use a Log4j 2.x configuration, please see https://logging.apache.org/log4j/2.x/migrate-from-log4j1.html#Log4j2ConfigurationFormat for details about Log4j configuration file migration.
+You can also use the $KAFKA_HOME/config/tools-log4j2.yaml file as a starting point. Make sure to remove the Log4j 1.x configuration after completing the migration.
+2026-11-29T18:57:22,066 ERROR  ||  Stopping due to error   [org.apache.kafka.connect.cli.AbstractConnectCli]
+io.github.classgraph.ClassGraphException: Uncaught exception during scan
+        at io.github.classgraph.ClassGraph.scan(ClassGraph.java:1637) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.ClassGraph.scan(ClassGraph.java:1654) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.ClassGraph.scan(ClassGraph.java:1667) ~[classgraph-4.8.179.jar:4.8.179]
+        at org.apache.kafka.connect.runtime.isolation.ReflectionScanner.scanPlugins(ReflectionScanner.java:85) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.runtime.isolation.PluginScanner.scanUrlsAndAddPlugins(PluginScanner.java:79) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.runtime.isolation.PluginScanner.discoverPlugins(PluginScanner.java:67) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.runtime.isolation.Plugins.initLoaders(Plugins.java:96) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.runtime.isolation.Plugins.<init>(Plugins.java:80) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.runtime.isolation.Plugins.<init>(Plugins.java:69) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.cli.AbstractConnectCli.startConnect(AbstractConnectCli.java:121) ~[connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.cli.AbstractConnectCli.run(AbstractConnectCli.java:95) [connect-runtime-4.1.0.jar:?]
+        at org.apache.kafka.connect.cli.ConnectDistributed.main(ConnectDistributed.java:112) [connect-runtime-4.1.0.jar:?]
+Caused by: java.lang.OutOfMemoryError: Java heap space
+        at nonapi.io.github.classgraph.fastzipfilereader.NestedJarHandler$7.<init>(NestedJarHandler.java:696) ~[classgraph-4.8.179.jar:4.8.179]
+        at nonapi.io.github.classgraph.fastzipfilereader.NestedJarHandler.openInflaterInputStream(NestedJarHandler.java:690) ~[classgraph-4.8.179.jar:4.8.179]
+        at nonapi.io.github.classgraph.fileslice.Slice.open(Slice.java:246) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.ClasspathElementZip$1.open(ClasspathElementZip.java:397) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.ClasspathElementZip$1.openClassfile(ClasspathElementZip.java:390) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Classfile.<init>(Classfile.java:2023) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner$ClassfileScannerWorkUnitProcessor.processWorkUnit(Scanner.java:735) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner$ClassfileScannerWorkUnitProcessor.processWorkUnit(Scanner.java:657) ~[classgraph-4.8.179.jar:4.8.179]
+        at nonapi.io.github.classgraph.concurrency.WorkQueue.runWorkLoop(WorkQueue.java:246) ~[classgraph-4.8.179.jar:4.8.179]
+        at nonapi.io.github.classgraph.concurrency.WorkQueue.runWorkQueue(WorkQueue.java:161) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner.processWorkUnits(Scanner.java:318) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner.performScan(Scanner.java:979) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner.openClasspathElementsThenScan(Scanner.java:1132) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner.call(Scanner.java:1166) ~[classgraph-4.8.179.jar:4.8.179]
+        at io.github.classgraph.Scanner.call(Scanner.java:84) ~[classgraph-4.8.179.jar:4.8.179]
+        at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[?:?]
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?]
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?]
+        at java.base/java.lang.Thread.runWith(Thread.java:1596) ~[?:?]
+        at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?]
+----
+
+From `Chatgpt`:
+
+----
+Le problème est clairement identifié dans tes logs :
+Caused by: java.lang.OutOfMemoryError: Java heap space
+
+
+Les 128 Mio de heap que je t'ai précédemment recommandés sont insuffisants pour la phase d'initialisation de Kafka Connect.
+
+Plus précisément, c'est ReflectionScanner qui consomme trop de mémoire en parcourant les classes des différents plugins Debezium avec ClassGraph.
+
+La bonne nouvelle, c'est que Kafka Connect 4.1 permet de désactiver cette découverte des plugins par réflexion.
+1. Désactiver le scan par réflexion
+Ajoute cette variable d'environnement :
+- CONNECT_PLUGIN_DISCOVERY=service_load
+
+
+Elle correspond à la propriété Kafka Connect :
+plugin.discovery=service_load
+
+
+Kafka Connect propose quatre modes de découverte des plugins :
+kafka.apache.org+1
+
+Mode	Réflexion	ServiceLoader
+only_scan	Oui	Non
+hybrid_warn (par défaut)	Oui	Oui
+hybrid_fail	Oui	Oui
+service_load	Non	Oui
+
+Le mode service_load permet notamment de réduire le coût du démarrage.
+2. Docker Compose corrigé
+Je remonterais également le heap à 256 Mio et la limite du conteneur à 512 Mio.
+connect:
+  image: quay.io/debezium/connect:3.3.1.Final
+  container_name: connect
+  restart: "no"
+
+  cpus: 0.50
+  mem_limit: 512m
+  mem_reservation: 256m
+
+  ports:
+    - '8083'
+    - '9012'
+
+  links:
+    - kafka
+    - postgres
+
+  environment:
+    - LOG_LEVEL=WARN
+    - CONFIG_STORAGE_TOPIC=my_connect_configs
+    - GROUP_ID=1
+    - STATUS_STORAGE_TOPIC=my_connect_statuses
+    - OFFSET_STORAGE_TOPIC=my_connect_offsets
+    - BOOTSTRAP_SERVERS=kafka:9092
+    - CONNECT_PLUGIN_DISCOVERY=service_load
+    - KAFKA_HEAP_OPTS=-Xms64m -Xmx256m
+    - JAVA_TOOL_OPTIONS=-XX:+UseSerialGC -XX:ActiveProcessorCount=1
+
+  healthcheck:
+    start_period: 100s
+    interval: 10s
+    retries: 50
+    test: ["CMD", "curl", "-f", "http://localhost:8083/connectors"]
+    timeout: 5s
+
+
+3. Vérifier la compatibilité des plugins
+Je n'ai pas confirmé que tous les plugins embarqués dans ton image Debezium 3.3.1.Final sont compatibles avec ServiceLoader.
+
+Après le démarrage, vérifie que le connecteur PostgreSQL est bien disponible :
+docker exec connect curl -s \
+  http://localhost:8083/connector-plugins
+
+
+Tu dois notamment retrouver :
+{
+  "class": "io.debezium.connector.postgresql.PostgresConnector",
+  "type": "source",
+  "version": "3.3.1.Final"
+}
+
+
+Vérifie également que tes connecteurs existants démarrent correctement, notamment ceux utilisant les transformations Debezium comme ExtractNewRecordState.
+
+Si certains plugins ne sont pas détectés, repasse à hybrid_warn et augmente temporairement le heap et la mémoire du conteneur.
+4. Réduire progressivement la consommation
+Une fois que tout fonctionne, je testerais successivement ces configurations :
+Configuration	Heap maximal	Limite RAM	CPU
+Démarrage	256 Mio	512 Mio	0,50
+Optimisée	192 Mio	384 Mio	0,25
+Agressive	128 Mio	256 Mio	0,25
+
+Ces configurations restent expérimentales et doivent être validées en charge.
+watch -n 2 'docker stats connect --no-stream'
+
+
+Le principal levier d'optimisation dans ton cas est CONNECT_PLUGIN_DISCOVERY=service_load, sous réserve de compatibilité des plugins. Il permet d'éviter précisément la phase de scan qui provoque ton OutOfMemoryError, plutôt que de simplement augmenter les ressources allouées à Java.
+----
+
+----
+    - CONNECT_PLUGIN_DISCOVERY=service_load
+----
+
+And it is working :)

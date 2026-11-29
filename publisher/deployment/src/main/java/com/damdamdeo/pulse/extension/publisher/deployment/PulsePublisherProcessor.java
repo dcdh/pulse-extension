@@ -64,7 +64,9 @@ public class PulsePublisherProcessor {
                                         "CONFIG_STORAGE_TOPIC", "my_connect_configs",
                                         "OFFSET_STORAGE_TOPIC", "my_connect_offsets",
                                         "STATUS_STORAGE_TOPIC", "my_connect_statuses",
-                                        "LOG_LEVEL", "INFO")),
+                                        "LOG_LEVEL", "INFO",
+                                        "CONNECT_PLUGIN_DISCOVERY", "service_load", // cf. PERF.adoc
+                                        "KAFKA_HEAP_OPTS", "-Xms64m -Xmx192m")),
                         ComposeServiceBuildItem.Command.ofNone(),
                         ComposeServiceBuildItem.Entrypoint.ofNone(),
                         new ComposeServiceBuildItem.HealthCheck(
