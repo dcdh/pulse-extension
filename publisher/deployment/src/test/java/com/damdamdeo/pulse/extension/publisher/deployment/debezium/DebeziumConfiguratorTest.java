@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.publisher.deployment.debezium;
 
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,7 @@ import static org.hamcrest.Matchers.*;
 class DebeziumConfiguratorTest extends AbstractPublisherTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties");
 
     @Inject

@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.query.ListDoneTodosQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.file.*;
 import com.damdamdeo.pulse.extension.query.runtime.file.CachedFileRepository;
 import com.damdamdeo.pulse.extension.query.runtime.file.JdbcPostgresFileRepository;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class JdbcPostgresFileRepositoryTest {
     // TODO split file into another file-query module
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar.addClasses(TestResourceProvider.class, Resource.class)
                     .addAsResource("facture.jpg"))
             .overrideConfigKey("quarkus.arc.exclude-types", CachedFileRepository.class.getName() + "," + ListDoneTodosQueryUseCase.class.getName())

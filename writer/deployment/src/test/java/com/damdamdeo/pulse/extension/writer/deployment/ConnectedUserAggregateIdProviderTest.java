@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackend
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
 import io.quarkus.builder.Version;
 import io.quarkus.maven.dependency.Dependency;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -29,7 +29,7 @@ class ConnectedUserAggregateIdProviderTest extends AbstractWriterTest {
     // cf. QuarkusOidcExecutionContextProviderTest
     // cf. JdbcPostgresConnectionIdentifierRepositoryTest
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             // classes.add(GuardDomainUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))

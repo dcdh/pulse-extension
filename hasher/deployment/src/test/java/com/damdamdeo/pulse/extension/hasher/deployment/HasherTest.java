@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.hasher.deployment;
 import com.damdamdeo.pulse.extension.core.hashing.Hash;
 import com.damdamdeo.pulse.extension.core.hashing.Hasher;
 import com.damdamdeo.pulse.extension.hasher.runtime.CustomIdentifiable;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class HasherTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties")
             .overrideConfigKey("quarkus.devservices.enabled", "false");
 

@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.traceability.deployment;
 import com.damdamdeo.pulse.extension.common.runtime.featureflag.ArcFeaturesProvider;
 import com.damdamdeo.pulse.extension.core.featureflag.Feature;
 import com.damdamdeo.pulse.extension.core.traceability.TraceabilityFeature;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TraceabilityFeatureTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties");
 
     @Inject

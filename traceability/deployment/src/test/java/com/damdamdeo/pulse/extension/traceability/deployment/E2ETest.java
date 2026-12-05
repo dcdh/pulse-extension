@@ -17,7 +17,7 @@ import com.damdamdeo.pulse.extension.core.traceability.*;
 import com.damdamdeo.pulse.extension.traceability.deployment.finder.StubOwnedByProvider;
 import com.damdamdeo.pulse.extension.traceability.deployment.finder.StubUsernameDecoder;
 import com.damdamdeo.pulse.extension.traceability.deployment.finder.StubUsernameEncoder;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -47,7 +47,7 @@ class E2ETest {
     private static ExecutedBy ALICE = new ExecutedBy.EndUser(new Username("alice@mail.com"));
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubUsernameEncoder.class,
                     StubOwnedByProvider.class,
                     StubUsernameDecoder.class))

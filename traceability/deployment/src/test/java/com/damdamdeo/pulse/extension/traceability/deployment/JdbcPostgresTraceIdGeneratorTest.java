@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.traceability.deployment;
 import com.damdamdeo.pulse.extension.core.traceability.TraceId;
 import com.damdamdeo.pulse.extension.core.traceability.TraceIdGeneratorException;
 import com.damdamdeo.pulse.extension.traceability.runtime.JdbcPostgresTraceIdGenerator;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JdbcPostgresTraceIdGeneratorTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .overrideConfigKey("pulse.traceability.tracing-mode", "INVOLVED_WITH_FULL_DETAILS")
             .withConfigurationResource("application.properties");
 

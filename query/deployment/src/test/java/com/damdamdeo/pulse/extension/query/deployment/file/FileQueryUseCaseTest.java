@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedAt;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedBy;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.Token;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.Traceability;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.tika.TikaMetadata;
 import io.quarkus.tika.TikaParser;
 import jakarta.annotation.Priority;
@@ -60,7 +60,7 @@ class FileQueryUseCaseTest {
     private final static String EXPECTED_MD5 = "d5a0dafbabbca957bfd2fa7d2dbc37f9";
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar.addClasses(TestResourceProvider.class, Resource.class,
                             StubUploadedAtProvider.class, FileQuery.class, TokenDownload.class, ImageMD5.class)
                     .addAsResource("facture.jpg"))

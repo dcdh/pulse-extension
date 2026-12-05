@@ -11,7 +11,7 @@ import com.damdamdeo.pulse.extension.core.usecase.UseCaseExecutor;
 import com.damdamdeo.pulse.extension.writer.runtime.JdbcPostgresDistributedLockManager;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.InstanceHandle;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -42,7 +42,7 @@ class JdbcPostgresDistributedLockManagerTest {
     private final static Logger LOGGER = Logger.getLogger(JdbcPostgresDistributedLockManagerTest.class.getName());
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClass(AbstractWriterTest.InMemoryTodoRepository.class))
             .withConfigurationResource("application.properties");
 

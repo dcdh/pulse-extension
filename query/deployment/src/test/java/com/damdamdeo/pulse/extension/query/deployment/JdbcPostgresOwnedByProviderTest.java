@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.query.runtime.ownedby.UnableToProvideOwnedB
 import com.damdamdeo.pulse.extension.query.runtime.ownedby.UnknownOwnedBy;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.narayana.jta.QuarkusTransactionException;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.TransactionManager;
 import org.assertj.core.api.AbstractThrowableAssert;
@@ -40,7 +40,7 @@ class JdbcPostgresOwnedByProviderTest {
     public static ExecutedBy BOB = new ExecutedBy.EndUser(new Username("bob@mail.com"));
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubPassphraseProvider.class,
                     EventTestRepository.class))
             .overrideConfigKey("quarkus.arc.exclude-types", CachedOwnedByProvider.class.getName() + "," + ListDoneTodosQueryUseCase.class.getName())

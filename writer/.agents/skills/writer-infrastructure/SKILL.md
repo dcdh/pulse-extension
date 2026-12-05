@@ -193,7 +193,7 @@ This HTTP test verifies command creation and its response. For an application us
 
 ## Application tests
 
-Use plain JUnit for DTO conversion and isolated mapping behavior. Use `@QuarkusTest` for the assembled application, with the actual production endpoints, use cases, and persistence beans. Add test-scoped Quarkus JUnit, RestAssured, and Awaitility dependencies as needed, following the application's Quarkus dependency management. Extension deployment tests use internal `QuarkusUnitTest` archives to test augmentation; an application normally tests its production beans directly with `@QuarkusTest`.
+Use plain JUnit for DTO conversion and isolated mapping behavior. Use `@QuarkusTest` for the assembled application, with the actual production endpoints, use cases, and persistence beans. Add test-scoped Quarkus JUnit, RestAssured, and Awaitility dependencies as needed, following the application's Quarkus dependency management. Extension deployment tests use internal `QuarkusExtensionTest` archives to test augmentation; an application normally tests its production beans directly with `@QuarkusTest`.
 
 Include end-to-end tests that start with a command sent to a REST endpoint and verify its effects through a projection returned by a query REST endpoint when the application uses Pulse Query:
 

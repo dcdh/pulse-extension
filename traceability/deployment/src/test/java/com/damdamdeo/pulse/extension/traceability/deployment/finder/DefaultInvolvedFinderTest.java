@@ -10,7 +10,7 @@ import com.damdamdeo.pulse.extension.core.traceability.DefaultInvolvedFinder;
 import com.damdamdeo.pulse.extension.core.traceability.ExecutedByInvolved;
 import com.damdamdeo.pulse.extension.core.traceability.FinderException;
 import com.damdamdeo.pulse.extension.traceability.deployment.AbstractTraceTest;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DefaultInvolvedFinderTest extends AbstractTraceTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubUsernameEncoder.class,
                     StubOwnedByProvider.class, StubExecutionContextProvider.class, StubUsernameDecoder.class))
             .overrideConfigKey("pulse.traceability.tracing-mode", "INVOLVED")

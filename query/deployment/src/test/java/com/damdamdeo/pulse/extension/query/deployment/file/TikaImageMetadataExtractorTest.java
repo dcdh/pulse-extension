@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.query.file.ContentType;
 import com.damdamdeo.pulse.extension.core.query.file.FileMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.ImageMetadataExtractorException;
 import com.damdamdeo.pulse.extension.query.runtime.file.TikaImageMetadataExtractor;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class TikaImageMetadataExtractorTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar.addAsResource("facture.jpeg")
                     .addAsResource("facture.jpg")
                     .addAsResource("facture.pdf")

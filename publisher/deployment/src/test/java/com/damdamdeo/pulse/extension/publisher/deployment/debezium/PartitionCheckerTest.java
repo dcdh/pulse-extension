@@ -9,7 +9,7 @@ import com.damdamdeo.pulse.extension.publisher.runtime.debezium.InvalidTopic;
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.InvalidTopicsException;
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.PartitionChecker;
 import io.quarkus.runtime.StartupEvent;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PartitionCheckerTest extends AbstractPublisherTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties")
             .overrideConfigKey("quarkus.arc.exclude-types",
                     "com.damdamdeo.pulse.extension.core.usecase.GuardDomainUseCaseTest$StubDomainUseCase,"

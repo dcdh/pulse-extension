@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.traceability.*;
 import com.damdamdeo.pulse.extension.core.traceability.nboftimes.*;
 import com.damdamdeo.pulse.extension.traceability.deployment.AbstractTraceTest;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class DefaultInvolvedWithFullDetailedFinderTest extends AbstractTraceTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubUsernameEncoder.class,
                     StubOwnedByProvider.class, StubExecutionContextProvider.class, StubUsernameDecoder.class))
             .overrideConfigKey("pulse.traceability.tracing-mode", "INVOLVED_WITH_FULL_DETAILS")

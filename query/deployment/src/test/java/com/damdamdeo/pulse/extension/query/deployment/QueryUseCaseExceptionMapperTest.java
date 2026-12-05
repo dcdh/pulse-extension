@@ -4,7 +4,7 @@ package com.damdamdeo.pulse.extension.query.deployment;
 import com.damdamdeo.pulse.extension.core.query.QueryException;
 import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
 import io.quarkiverse.resteasy.problem.HttpProblem;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -22,7 +22,7 @@ import static org.hamcrest.Matchers.is;
 class QueryUseCaseExceptionMapperTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withEmptyApplication()
             .withConfigurationResource("application.properties");
 

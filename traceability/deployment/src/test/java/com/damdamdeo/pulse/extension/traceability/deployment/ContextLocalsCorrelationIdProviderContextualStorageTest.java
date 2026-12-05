@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.traceability.deployment;
 
 import com.damdamdeo.pulse.extension.core.traceability.CorrelationId;
 import com.damdamdeo.pulse.extension.traceability.runtime.ContextLocalsCorrelationIdProviderContextualStorage;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.MethodOrderer;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class ContextLocalsCorrelationIdProviderContextualStorageTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .overrideConfigKey("pulse.traceability.tracing-mode", "INVOLVED_WITH_FULL_DETAILS")
             .withConfigurationResource("application.properties");
 

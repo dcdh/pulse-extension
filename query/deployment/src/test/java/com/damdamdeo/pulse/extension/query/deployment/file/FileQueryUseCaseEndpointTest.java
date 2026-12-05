@@ -9,7 +9,7 @@ import com.damdamdeo.pulse.extension.core.query.file.query.InputFile;
 import com.damdamdeo.pulse.extension.core.query.file.query.UploadQuery;
 import io.quarkus.builder.Version;
 import io.quarkus.maven.dependency.Dependency;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.tika.TikaMetadata;
 import io.quarkus.tika.TikaParser;
 import io.restassured.http.ContentType;
@@ -60,7 +60,7 @@ public class FileQueryUseCaseEndpointTest {
     static String accessToken = null;
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar.addClasses(TestResourceProvider.class, Resource.class,
                             StubUploadedAtProvider.class, FileQuery.class, TokenDownload.class)
                     .addAsResource("facture.jpg"))

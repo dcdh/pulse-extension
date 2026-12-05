@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.query.file.EncryptedCustomMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.MetadataEncryptionException;
 import com.damdamdeo.pulse.extension.query.deployment.StubPassphraseProvider;
 import com.damdamdeo.pulse.extension.query.runtime.file.DefaultCustomMetadataEncryption;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DefaultCustomMetadataEncryptionTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar.addClasses(StubPassphraseProvider.class))
             .withConfigurationResource("application.properties");
 

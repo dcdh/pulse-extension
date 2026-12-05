@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.traceability.deployment.api;
 
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import org.json.JSONException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -17,7 +17,7 @@ import static org.hamcrest.collection.IsMapWithSize.anEmptyMap;
 class TraceabilityInvolvedFinderEndpointTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClass(StubInvolvedFinder.class))
             .overrideConfigKey("pulse.traceability.tracing-mode", "INVOLVED_WITH_FULL_DETAILS")
             .withConfigurationResource("application.properties");

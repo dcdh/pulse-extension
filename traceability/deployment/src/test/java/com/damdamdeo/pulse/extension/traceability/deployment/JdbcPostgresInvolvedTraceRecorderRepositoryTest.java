@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.traceability.deployment;
 
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JdbcPostgresInvolvedTraceRecorderRepositoryTest extends AbstractTraceTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .overrideConfigKey("pulse.traceability.tracing-mode", "INVOLVED")
 //            .withApplicationRoot(javaArchive -> javaArchive.addClass(StubUsernameEncoder.class))
             .withConfigurationResource("application.properties");

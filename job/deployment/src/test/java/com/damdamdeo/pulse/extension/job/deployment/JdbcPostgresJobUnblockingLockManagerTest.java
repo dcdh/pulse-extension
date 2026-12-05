@@ -9,7 +9,7 @@ import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
 import com.damdamdeo.pulse.extension.job.runtime.JdbcPostgresJobUnblockingLockManager;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.InstanceHandle;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -39,7 +39,7 @@ class JdbcPostgresJobUnblockingLockManagerTest {
     private final static Logger LOGGER = Logger.getLogger(JdbcPostgresJobUnblockingLockManagerTest.class.getName());
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClass(InMemoryTodoRepository.class))
             .withConfigurationResource("application.properties");
 

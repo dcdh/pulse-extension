@@ -10,7 +10,7 @@ import com.damdamdeo.pulse.extension.core.encryption.EncryptionException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.apache.kafka.clients.admin.*;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -54,7 +54,7 @@ class PartitionTest extends AbstractPublisherTest {
     private static final String AGGREGATE_ROOT_TOPIC = CdcTopicNaming.from(FROM_APPLICATION, Table.AGGREGATE_ROOT).name();
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties")
             .overrideConfigKey("pulse.debezium.topic-creation.default-partitions", "2");
 

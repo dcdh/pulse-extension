@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.AggregateVersion;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.listener.AbstractOnStoredEventListener;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.junit.jupiter.api.Test;
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class OnStoredEventListenerScopeTest extends AbstractWriterTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest application = new QuarkusUnitTest()
+    static final QuarkusExtensionTest application = new QuarkusExtensionTest()
             .withApplicationRoot(archive -> archive.addClasses(Owner.class, Listener.class))
             .withConfigurationResource("application.properties");
 

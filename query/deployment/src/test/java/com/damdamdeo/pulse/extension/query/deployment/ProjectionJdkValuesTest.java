@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.query.deployment;
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.query.Projection;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ProjectionJdkValuesTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest application = new QuarkusUnitTest()
+    static final QuarkusExtensionTest application = new QuarkusExtensionTest()
             .withApplicationRoot(archive -> archive.addClasses(TestId.class, TestProjection.class, Amount.class)
                     .addClass(captured(java.util.List.of(1)).getClass()))
             .withConfigurationResource("application.properties");

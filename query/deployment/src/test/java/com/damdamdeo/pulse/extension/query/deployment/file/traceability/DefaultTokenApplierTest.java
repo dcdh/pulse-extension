@@ -9,7 +9,7 @@ import com.damdamdeo.pulse.extension.query.deployment.file.Resource;
 import com.damdamdeo.pulse.extension.query.deployment.file.TestResourceProvider;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.ContentTypeTokenApplier;
 import io.quarkus.arc.Unremovable;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.annotation.Priority;
 import jakarta.decorator.Decorator;
 import jakarta.decorator.Delegate;
@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class DefaultTokenApplierTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar.addClasses(TestResourceProvider.class, Resource.class)
                     .addAsResource("facture.jpeg")
                     .addAsResource("facture.jpg")

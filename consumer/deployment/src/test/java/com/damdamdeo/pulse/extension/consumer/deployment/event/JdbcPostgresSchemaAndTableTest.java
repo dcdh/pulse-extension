@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.consumer.deployment.event;
 
 import com.damdamdeo.pulse.extension.consumer.deployment.AbstractConsumerTest;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JdbcPostgresSchemaAndTableTest extends AbstractConsumerTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClass(StatisticsEventHandler.class))
             .overrideConfigKey("quarkus.vault.devservices.enabled", "false")
             .withConfigurationResource("application.properties");

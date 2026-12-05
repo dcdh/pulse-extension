@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.publisher.runtime.debezium.KafkaConnectorCo
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.KafkaConnectorConfigurationGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class KafkaConnectorConfigurationGeneratorTest extends AbstractPublisherTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties")
             .overrideConfigKey("quarkus.arc.exclude-types",
                     "com.damdamdeo.pulse.extension.core.usecase.GuardDomainUseCaseTest$StubDomainUseCase,"

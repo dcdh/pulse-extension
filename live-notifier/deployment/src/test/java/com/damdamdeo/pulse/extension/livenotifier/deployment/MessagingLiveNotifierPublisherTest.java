@@ -9,7 +9,7 @@ import com.damdamdeo.pulse.extension.livenotifier.Consumer;
 import com.damdamdeo.pulse.extension.livenotifier.Record;
 import com.damdamdeo.pulse.extension.livenotifier.runtime.Audience;
 import com.damdamdeo.pulse.extension.livenotifier.runtime.LiveNotifierPublisher;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.header.Headers;
@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class MessagingLiveNotifierPublisherTest extends AbstractMessagingTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClass(StubPassphraseRepository.class))
             .withConfigurationResource("application.properties");
 

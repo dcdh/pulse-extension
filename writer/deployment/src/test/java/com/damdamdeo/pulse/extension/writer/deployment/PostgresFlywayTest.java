@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecute
 import io.quarkus.builder.Version;
 import io.quarkus.logging.Log;
 import io.quarkus.maven.dependency.Dependency;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 class PostgresFlywayTest extends AbstractWriterTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addClasses(
                             StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class)

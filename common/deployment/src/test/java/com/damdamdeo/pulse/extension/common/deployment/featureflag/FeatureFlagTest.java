@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.common.deployment.featureflag;
 
 import com.damdamdeo.pulse.extension.common.runtime.featureflag.ArcFeaturesProvider;
 import com.damdamdeo.pulse.extension.core.featureflag.Feature;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.json.JSONException;
@@ -20,7 +20,7 @@ import static org.hamcrest.Matchers.contains;
 class FeatureFlagTest {
 
     @RegisterExtension
-    static QuarkusUnitTest runner = new QuarkusUnitTest()
+    static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties");
 
     @ApplicationScoped
