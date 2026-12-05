@@ -1,6 +1,5 @@
 package com.damdamdeo.pulse.extension.query.runtime.file.filigrane;
 
-import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.query.file.FileContent;
 import com.damdamdeo.pulse.extension.core.query.file.UnsupportedContentTypeException;
 import com.damdamdeo.pulse.extension.core.query.file.filigrane.FiligraneApplier;
@@ -12,36 +11,34 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.logging.Logger;
 
 @ApplicationScoped
 @Unremovable
 public class DefaultFiligraneApplier implements FiligraneApplier {
 
+    private static final Logger LOGGER = Logger.getLogger(DefaultFiligraneApplier.class.getName());
+
     private final List<ContentTypeFiligraneApplier> contentTypeFiligraneAppliers;
     private final PulseQueryConfig pulseQueryConfig;
-    private final ExecutionContextProvider executionContextProvider;
 
     public DefaultFiligraneApplier(@All final List<ContentTypeFiligraneApplier> contentTypeFiligraneAppliers,
-                                   final PulseQueryConfig pulseQueryConfig,
-                                   final ExecutionContextProvider executionContextProvider) {
+                                   final PulseQueryConfig pulseQueryConfig) {
         this.contentTypeFiligraneAppliers = Objects.requireNonNull(contentTypeFiligraneAppliers);
         this.pulseQueryConfig = Objects.requireNonNull(pulseQueryConfig);
-        this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
     }
 
     @Override
     public FileContent apply(final FileContent fileContent) throws UnableToApplyFiligraneException {
         Objects.requireNonNull(fileContent);
-        final Optional<List<String>> roles = pulseQueryConfig.file().applyToHavingAtLeastOneRole();
-        if (roles.isEmpty() || !executionContextProvider.provide().hasAnyRole(roles.get())) {
+        if (pulseQueryConfig.file().filigrane().isEmpty()) {
+            LOGGER.fine("Filigrane not defined - none applied");
             return fileContent;
         }
 
         for (final ContentTypeFiligraneApplier applier : contentTypeFiligraneAppliers) {
             if (fileContent.contentType().equals(applier.contentType())) {
-                return applier.apply(fileContent, pulseQueryConfig.file().filigrane()
-                        .orElse("Unknown filigrane, please define one."));
+                return applier.apply(fileContent, pulseQueryConfig.file().filigrane().get());
             }
         }
         throw new UnableToApplyFiligraneException(new UnsupportedContentTypeException());

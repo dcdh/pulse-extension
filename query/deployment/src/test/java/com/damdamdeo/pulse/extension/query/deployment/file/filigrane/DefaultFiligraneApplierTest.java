@@ -25,7 +25,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -34,14 +36,14 @@ class DefaultFiligraneApplierTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            .withApplicationRoot((jar) -> jar.addClasses(TestResourceProvider.class, Resource.class)
+            .withApplicationRoot((jar) -> jar.addClasses(FiligraneTestSpy.class,
+                            TestResourceProvider.class, Resource.class)
                     .addAsResource("facture.jpeg")
                     .addAsResource("facture.jpg")
                     .addAsResource("facture.pdf")
                     .addAsResource("facture.png"))
             .withConfigurationResource("application.properties")
-            .overrideRuntimeConfigKey("pulse.query.file.filigrane", "lorem ipsum")
-            .overrideRuntimeConfigKey("pulse.query.file.apply-to-having-at-least-one-role", "role1");
+            .overrideRuntimeConfigKey("pulse.query.file.filigrane", "lorem ipsum");
 
     @Inject
     DefaultFiligraneApplier defaultFiligraneApplier;
@@ -57,24 +59,6 @@ class DefaultFiligraneApplierTest {
     void tearDown() {
         filigraneTestSpy.reset();
         stubExecutionContextProvider.reset();
-    }
-
-    @ApplicationScoped
-    static class FiligraneTestSpy {
-
-        private final List<String> called = new ArrayList<>();
-
-        public void add(String value) {
-            called.add(value);
-        }
-
-        public List<String> getCalled() {
-            return called;
-        }
-
-        public void reset() {
-            called.clear();
-        }
     }
 
     @ApplicationScoped
@@ -124,28 +108,6 @@ class DefaultFiligraneApplierTest {
         @Override
         public ContentType contentType() {
             return delegate.contentType();
-        }
-    }
-
-    @Test
-    void shouldNotApplyWhenNotInRole() {
-        // Given
-        try {
-            final Resource resource = TestResourceProvider.getResourceFromStream("/facture.jpeg");
-            final FileContent fileContent = new FileContent(new FileIdentifier("facture.jpeg"), ContentType.IMAGE_JPEG, resource.contentLength(), resource.payload());
-
-            // When
-            final FileContent applied = defaultFiligraneApplier.apply(fileContent);
-
-            // Then
-            assertAll(
-                    () -> assertThat(applied.id()).isEqualTo(new FileIdentifier("facture.jpeg")),
-                    () -> assertThat(applied.contentType()).isEqualTo(ContentType.IMAGE_JPEG),
-                    () -> assertThat(applied.contentLength().contentLength()).isGreaterThan(1L),
-                    () -> assertThat(filigraneTestSpy.getCalled()).isEmpty()
-            );
-        } catch (final UnableToApplyFiligraneException exception) {
-            throw new RuntimeException(exception);
         }
     }
 
