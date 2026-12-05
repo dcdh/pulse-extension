@@ -3,24 +3,25 @@ package com.damdamdeo.pulse.extension.query.runtime.serialization;
 import com.damdamdeo.pulse.extension.common.runtime.serialization.PulseObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ProjectionIdSerializationTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        new PulseObjectMapperCustomizer().customize(objectMapper);
-        new ProjectionIdObjectMapperCustomizer().customize(objectMapper);
+        final JsonMapper.Builder builder = JsonMapper.builder();
+        new PulseObjectMapperCustomizer().customize(builder);
+        new ProjectionIdObjectMapperCustomizer().customize(builder);
+        objectMapper = builder.build();
     }
 
     @Test
@@ -28,11 +29,12 @@ class ProjectionIdSerializationTest {
         final ProjectionId<UserId> projectionId = ProjectionId.from(UserId.USER_1);
 
         final String json = objectMapper.writeValueAsString(projectionId);
-        final ProjectionId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {});
+        final ProjectionId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {
+        });
 
         assertAll(
                 () -> assertEquals(projectionId, restored),
-                () -> assertEquals(UserId.USER_1.id(), objectMapper.readTree(json).get("id").textValue()));
+                () -> assertEquals(UserId.USER_1.id(), objectMapper.readTree(json).get("id").stringValue()));
     }
 
     @Test
@@ -41,7 +43,8 @@ class ProjectionIdSerializationTest {
         final ProjectionId<UserId> projectionId = ProjectionId.from(() -> id, UserId.USER_1);
 
         final String json = objectMapper.writeValueAsString(projectionId);
-        final ProjectionId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {});
+        final ProjectionId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {
+        });
 
         assertAll(
                 () -> assertEquals(id, restored.id().id()),
@@ -50,7 +53,7 @@ class ProjectionIdSerializationTest {
 
     @Test
     void shouldRejectProjectionIdWithoutConcreteGenericType() {
-        assertThrows(JsonMappingException.class,
+        assertThrows(JacksonException.class,
                 () -> objectMapper.readValue("{}", ProjectionId.class));
     }
 }

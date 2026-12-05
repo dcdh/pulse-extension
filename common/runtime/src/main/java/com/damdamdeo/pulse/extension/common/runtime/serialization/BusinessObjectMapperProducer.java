@@ -4,16 +4,16 @@ import com.damdamdeo.pulse.extension.core.BelongsTo;
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.AnnotationIntrospector;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.quarkus.arc.All;
 import io.quarkus.arc.Unremovable;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Singleton;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,38 +29,55 @@ public final class BusinessObjectMapperProducer {
     @Produces
     @BusinessMapper
     public ObjectMapper produceBusinessMapper(@All List<BusinessObjectMapperCustomizer> customizers) {
-        final ObjectMapper objectMapper = new ObjectMapper();
-        customizers.forEach(customizer -> customizer.customize(objectMapper));
-        return customizeObjectMapper(objectMapper);
+        final JsonMapper.Builder builder = JsonMapper.builder();
+        customizers.forEach(customizer -> customizer.customize(builder));
+        return customizeObjectMapper(builder);
     }
 
-    public static ObjectMapper customizeObjectMapper(final ObjectMapper objectMapper) {
-        Objects.requireNonNull(objectMapper);
-        objectMapper.setVisibility(
-                objectMapper.getSerializationConfig()
-                        .getDefaultVisibilityChecker()
+    public static ObjectMapper customizeObjectMapper(final JsonMapper.Builder builder) {
+        Objects.requireNonNull(builder);
+        return builder
+                .changeDefaultVisibility(visibility -> visibility
                         .withFieldVisibility(ANY)
                         .withGetterVisibility(NONE)
                         .withSetterVisibility(NONE)
-                        .withIsGetterVisibility(NONE));
-        objectMapper.setDefaultPropertyInclusion(JsonInclude.Include.ALWAYS);
-        objectMapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
-        objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        final SimpleModule businessMapperModule = new SimpleModule();
-        businessMapperModule.addSerializer(SequenceNumber.class, new SequenceNumberSerializer());
-        businessMapperModule.addDeserializer(SequenceNumber.class, new SequenceNumberDeserializer());
-        businessMapperModule.addSerializer(OwnedBy.class, new OwnedBySerializer());
-        businessMapperModule.addDeserializer(OwnedBy.class, new OwnedByDeserializer());
-        businessMapperModule.addSerializer(BelongsTo.class, new BelongsToSerializer());
-        businessMapperModule.addDeserializer(BelongsTo.class, new BelongsToDeserializer());
-        objectMapper.registerModule(businessMapperModule);
-        objectMapper.setAnnotationIntrospector(
-                AnnotationIntrospector.pair(
-                        new AggregateRootAnnotationIntrospector(),
-                        objectMapper.getSerializationConfig().getAnnotationIntrospector()));
-        return objectMapper;
+                        .withIsGetterVisibility(NONE))
+                .changeDefaultPropertyInclusion(inclusion -> inclusion
+                        .withValueInclusion(JsonInclude.Include.ALWAYS)
+                        .withContentInclusion(JsonInclude.Include.ALWAYS))
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .addModule(new BusinessJacksonModule())
+                .addModule(new AggregateRootJacksonModule())
+                .build();
     }
 
+    private static final class BusinessJacksonModule extends SimpleModule {
+
+        public BusinessJacksonModule() {
+            super("BusinessJacksonModule");
+            addSerializer(SequenceNumber.class, new SequenceNumberSerializer());
+            addDeserializer(SequenceNumber.class, new SequenceNumberDeserializer());
+            addSerializer(OwnedBy.class, new OwnedBySerializer());
+            addDeserializer(OwnedBy.class, new OwnedByDeserializer());
+            addSerializer(BelongsTo.class, new BelongsToSerializer());
+            addDeserializer(BelongsTo.class, new BelongsToDeserializer());
+        }
+    }
+
+    private static final class AggregateRootJacksonModule extends SimpleModule {
+
+        public AggregateRootJacksonModule() {
+            super("AggregateRootJacksonModule");
+        }
+
+        @Override
+        public void setupModule(final SetupContext context) {
+            super.setupModule(context);
+
+            context.insertAnnotationIntrospector(
+                    new AggregateRootAnnotationIntrospector());
+        }
+    }
 }

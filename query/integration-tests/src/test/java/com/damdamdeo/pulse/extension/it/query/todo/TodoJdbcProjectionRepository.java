@@ -3,11 +3,11 @@ package com.damdamdeo.pulse.extension.it.query.todo;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -43,7 +43,7 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
             statement.setString(1, todoProjection.id().linkTo().id());
             statement.setString(2, objectMapper.writeValueAsString(todoProjection));
             statement.executeUpdate();
-        } catch (final SQLException | JsonProcessingException exception) {
+        } catch (final SQLException | JacksonException exception) {
             throw new IllegalStateException("Unable to store Todo projection", exception);
         }
     }
@@ -59,7 +59,7 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
             try (final ResultSet resultSet = statement.executeQuery()) {
                 return resultSet.next() ? readProjection(resultSet) : null;
             }
-        } catch (final SQLException | JsonProcessingException exception) {
+        } catch (final SQLException | JacksonException exception) {
             throw new IllegalStateException("Unable to retrieve Todo projection", exception);
         }
     }
@@ -76,12 +76,12 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
                 projections.add(readProjection(resultSet));
             }
             return List.copyOf(projections);
-        } catch (final SQLException | JsonProcessingException exception) {
+        } catch (final SQLException | JacksonException exception) {
             throw new IllegalStateException("Unable to list Todo projections", exception);
         }
     }
 
-    private TodoProjection readProjection(final ResultSet resultSet) throws SQLException, JsonProcessingException {
+    private TodoProjection readProjection(final ResultSet resultSet) throws SQLException, JacksonException {
         return objectMapper.readValue(resultSet.getString("projection"), TodoProjection.class);
     }
 

@@ -1,11 +1,13 @@
 package com.damdamdeo.pulse.extension.livenotifier.runtime.consumer.notifier;
 
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 @Unremovable
 public final class UnknownClientProvider implements ClientProvider {
 

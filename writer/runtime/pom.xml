@@ -59,8 +59,8 @@
             <artifactId>jakarta.validation-api</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.quarkiverse.resteasy-problem</groupId>
-            <artifactId>quarkus-resteasy-problem</artifactId>
+            <groupId>io.quarkiverse.httpproblem</groupId>
+            <artifactId>quarkus-http-problem</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

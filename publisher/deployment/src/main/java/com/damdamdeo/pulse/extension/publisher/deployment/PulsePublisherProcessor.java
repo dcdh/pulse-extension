@@ -11,13 +11,12 @@ import com.damdamdeo.pulse.extension.core.ApplicationNaming;
 import com.damdamdeo.pulse.extension.core.consumer.FromApplication;
 import com.damdamdeo.pulse.extension.kafka.deployment.KafkaProcessor;
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
 import io.quarkus.deployment.builditem.ApplicationInfoBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import tools.jackson.core.JacksonException;
 
 import java.util.List;
 import java.util.Map;
@@ -83,13 +82,12 @@ public class PulsePublisherProcessor {
     }
 
     @BuildStep
-    List<ContentBuildItem> contentBuildItems(final ApplicationInfoBuildItem applicationInfoBuildItem) throws JsonProcessingException {
+    List<ContentBuildItem> contentBuildItems(final ApplicationInfoBuildItem applicationInfoBuildItem) throws JacksonException {
         return List.of(
                 new ContentBuildItem(new Title(Title.Level.SECOND, "Publisher Debezium configuration")),
                 new ContentBuildItem(CodeBlock.fromJson(
                         KafkaConnectorConfigurationGenerator.generate(
-                                new FromApplication(new ApplicationNaming(applicationInfoBuildItem.getName())), "localhost", 8083, "datasourceUsername", "datasourcePassword", "database", 1),
-                        new ObjectMapper())),
+                                new FromApplication(new ApplicationNaming(applicationInfoBuildItem.getName())), "localhost", 8083, "datasourceUsername", "datasourcePassword", "database", 1))),
                 new ContentBuildItem(new Admonition(AdmonitionType.NOTE, "host, port, datasourceUsername, datasourcePassword, database, topicCreationDefaultPartitions are determined at runtime"))
         );
     }

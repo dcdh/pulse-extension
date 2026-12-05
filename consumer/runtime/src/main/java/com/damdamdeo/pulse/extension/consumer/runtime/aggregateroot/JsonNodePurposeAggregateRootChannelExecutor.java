@@ -5,14 +5,16 @@ import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.AsyncAggregateR
 import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.DefaultPurposeAggregateRootChannelExecutor;
 import com.damdamdeo.pulse.extension.core.consumer.checker.SequentialEventChecker;
 import com.damdamdeo.pulse.extension.core.encryption.DecryptionService;
-import com.fasterxml.jackson.databind.JsonNode;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
+import tools.jackson.databind.JsonNode;
 
 @Singleton
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class JsonNodePurposeAggregateRootChannelExecutor extends DefaultPurposeAggregateRootChannelExecutor<JsonNode> {
 
     public JsonNodePurposeAggregateRootChannelExecutor(final DecryptionService decryptionService,

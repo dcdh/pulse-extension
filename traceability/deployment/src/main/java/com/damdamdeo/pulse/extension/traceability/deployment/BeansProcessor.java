@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.traceability.runtime.*;
 import com.damdamdeo.pulse.extension.traceability.runtime.api.FinderExceptionMapper;
 import com.damdamdeo.pulse.extension.traceability.runtime.api.TraceabilityInvolvedFinderEndpoint;
 import com.damdamdeo.pulse.extension.traceability.runtime.api.TraceabilityParamConverterProvider;
-import com.damdamdeo.pulse.extension.traceability.runtime.api.serialization.TraceabilityObjectMapperProducer;
+import com.damdamdeo.pulse.extension.traceability.runtime.api.serialization.TraceabilityObjectMapperCustomizer;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -110,7 +110,7 @@ public class BeansProcessor {
 
     @BuildStep(onlyIf = IsTraceabilityEnabled.class)
     AdditionalBeanBuildItem registerTraceabilityObjectMapperProducer() {
-        return AdditionalBeanBuildItem.builder().addBeanClass(TraceabilityObjectMapperProducer.class)
+        return AdditionalBeanBuildItem.builder().addBeanClass(TraceabilityObjectMapperCustomizer.class)
                 .build();
     }
 

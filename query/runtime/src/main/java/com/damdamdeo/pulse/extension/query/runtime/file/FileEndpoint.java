@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedAt;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedBy;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.Token;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.Traceability;
-import io.quarkiverse.resteasy.problem.HttpProblem;
+import io.quarkiverse.httpproblem.HttpProblem;
 import io.quarkus.arc.Unremovable;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;

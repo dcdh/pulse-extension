@@ -35,12 +35,12 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <quarkus.version>3.40.1.2</quarkus.version>
+        <quarkus.version>4.0.1</quarkus.version>
         <surefire-plugin.version>3.5.4</surefire-plugin.version>
-        <quarkus-vault.version>4.7.0</quarkus-vault.version>
-        <quarkus-resteasy-problem.version>3.32.1</quarkus-resteasy-problem.version>
+        <quarkus-vault.version>5.0.0</quarkus-vault.version>
+        <quarkus-http-problem.version>4.0.0</quarkus-http-problem.version>
         <jsonassert.version>1.5.3</jsonassert.version>
-        <jsonschema.version>4.38.0</jsonschema.version>
+        <jsonschema.version>5.0.0</jsonschema.version>
     </properties>
 
     <dependencyManagement>
@@ -60,14 +60,14 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.resteasy-problem</groupId>
-                <artifactId>quarkus-resteasy-problem</artifactId>
-                <version>${quarkus-resteasy-problem.version}</version>
+                <groupId>io.quarkiverse.httpproblem</groupId>
+                <artifactId>quarkus-http-problem</artifactId>
+                <version>${quarkus-http-problem.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.resteasy-problem</groupId>
-                <artifactId>quarkus-resteasy-problem-deployment</artifactId>
-                <version>${quarkus-resteasy-problem.version}</version>
+                <groupId>io.quarkiverse.httpproblem</groupId>
+                <artifactId>quarkus-http-problem-deployment</artifactId>
+                <version>${quarkus-http-problem.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.quarkiverse.vault</groupId>

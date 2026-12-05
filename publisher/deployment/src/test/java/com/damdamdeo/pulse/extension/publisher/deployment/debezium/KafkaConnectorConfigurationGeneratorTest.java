@@ -3,8 +3,6 @@ package com.damdamdeo.pulse.extension.publisher.deployment.debezium;
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.DebeziumConfigurator;
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.KafkaConnectorConfigurationDTO;
 import com.damdamdeo.pulse.extension.publisher.runtime.debezium.KafkaConnectorConfigurationGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
@@ -14,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.regex.Matcher;
 
@@ -66,7 +66,7 @@ class KafkaConnectorConfigurationGeneratorTest extends AbstractPublisherTest {
      * Without them this log will be displayed "Skipping tombstone or message without envelope" and partitioner will stop here.
      */
     @Test
-    void shouldGenerateKafkaConnectorConfiguration() throws JsonProcessingException, JSONException {
+    void shouldGenerateKafkaConnectorConfiguration() throws JacksonException, JSONException {
         // Given
 
         // When
@@ -125,8 +125,8 @@ class KafkaConnectorConfigurationGeneratorTest extends AbstractPublisherTest {
     }
 
     @Test
-    void shouldGeneratedKafkaConnectorConfigurationBeValid() throws JsonProcessingException {
-// https://docs.confluent.io/platform/current/connect/references/restapi.html#put--connector-plugins-(string-name)-config-validate
+    void shouldGeneratedKafkaConnectorConfigurationBeValid() throws JacksonException {
+// https://docs.confluent.io/platform/current/coJsonProcessingExceptionnnect/references/restapi.html#put--connector-plugins-(string-name)-config-validate
         // Given
         final KafkaConnectorConfigurationDTO kafkaConnectorConfigurationDTO = kafkaConnectorConfigurationGenerator.generateConnectorConfiguration();
         final String jsonConfiguration = objectMapper.writeValueAsString(kafkaConnectorConfigurationDTO.config());// must takes config part

@@ -7,9 +7,6 @@ import com.damdamdeo.pulse.extension.build.report.deployment.content.Title;
 import com.damdamdeo.pulse.extension.common.deployment.items.EligibleTypeForSerializationBuildItem;
 import com.damdamdeo.pulse.extension.core.Nullable;
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.victools.jsonschema.generator.*;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
@@ -17,6 +14,8 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.IndexView;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -55,7 +54,6 @@ public class SerializerProcessor {
         final SchemaGeneratorConfig config = schemaGeneratorConfigBuilder.build();
 
         final SchemaGenerator generator = new SchemaGenerator(config);
-        final ObjectMapper objectMapper = new ObjectMapper();
 
         final IndexView index = indexItem.getIndex();
         return Stream.concat(
@@ -92,9 +90,9 @@ public class SerializerProcessor {
                                                 try {
                                                     return Stream.of(
                                                             new Title(Title.Level.FOURTH, jsonSchema.getKey().getSimpleName()),
-                                                            CodeBlock.fromJson(jsonSchema.getValue(), objectMapper));
-                                                } catch (final JsonProcessingException e) {
-                                                    throw new RuntimeException(e);
+                                                            CodeBlock.fromJson(jsonSchema.getValue()));
+                                                } catch (final JacksonException exception) {
+                                                    throw new RuntimeException(exception);
                                                 }
                                             }));
                         })

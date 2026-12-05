@@ -1,14 +1,15 @@
 package com.damdamdeo.pulse.extension.consumer.runtime.event;
 
+import com.damdamdeo.pulse.extension.core.consumer.Purpose;
 import com.damdamdeo.pulse.extension.core.consumer.event.AsyncEventChannelMessageHandler;
 import com.damdamdeo.pulse.extension.core.consumer.event.AsyncEventChannelMessageHandlerProvider;
-import com.damdamdeo.pulse.extension.core.consumer.Purpose;
-import com.fasterxml.jackson.databind.JsonNode;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
+import tools.jackson.databind.JsonNode;
 
 import java.util.HashMap;
 import java.util.List;
@@ -17,7 +18,8 @@ import java.util.Objects;
 
 @Singleton
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class DefaultAsyncEventChannelMessageHandlerProvider implements AsyncEventChannelMessageHandlerProvider<JsonNode> {
 
     private final Instance<AsyncEventChannelMessageHandler<JsonNode>> eventChannelMessageHandlers;

@@ -7,9 +7,6 @@ import com.damdamdeo.pulse.extension.core.consumer.FromApplication;
 import com.damdamdeo.pulse.extension.core.consumer.Table;
 import com.damdamdeo.pulse.extension.core.encryption.Encrypted;
 import com.damdamdeo.pulse.extension.core.encryption.EncryptionException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.apache.kafka.clients.admin.*;
@@ -26,6 +23,9 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
 import java.io.ByteArrayInputStream;
@@ -306,8 +306,8 @@ class PartitionTest extends AbstractPublisherTest {
                 final ConsumerRecord<String, String> first = records.getFirst();
                 final JsonNode jsonNode = objectMapper.readTree(first.value());
                 return jsonNode.get("belongs_to").asText();
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
+            } catch (final JacksonException exception) {
+                throw new RuntimeException(exception);
             }
         }
 

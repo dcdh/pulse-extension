@@ -5,8 +5,6 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.json.JSONException;
@@ -14,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.logging.Logger;
 
@@ -45,7 +45,9 @@ class AggregateRootSerDeTest {
                 },
                 "sequence": "000001"
               },
-              "description": {"description": {"description": "lorem ipsum"}},
+              "description": {
+                "description": "lorem ipsum"
+              },
               "status": "IN_PROGRESS",
               "important": false,
               "owner": {
@@ -60,7 +62,7 @@ class AggregateRootSerDeTest {
             """;
 
     @Test
-    void shouldSerializedTodo() throws JsonProcessingException, JSONException {
+    void shouldSerializedTodo() throws JacksonException, JSONException {
         // Given
         final TodoAggregateRoot givenTodo = new TodoAggregateRoot(
                 TodoId.USER_1_TODO_1,
@@ -78,7 +80,7 @@ class AggregateRootSerDeTest {
     }
 
     @Test
-    void shouldDeserializeTodo() throws JsonProcessingException {
+    void shouldDeserializeTodo() throws JacksonException {
         // Given
 
         // When

@@ -1,11 +1,10 @@
 package com.damdamdeo.pulse.extension.common.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.core.event.EventType;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 public final class EventTypeSerializer extends StdSerializer<EventType> {
 
@@ -14,7 +13,9 @@ public final class EventTypeSerializer extends StdSerializer<EventType> {
     }
 
     @Override
-    public void serialize(final EventType value, final JsonGenerator gen, final SerializerProvider provider) throws IOException {
+    public void serialize(final EventType value,
+                          final JsonGenerator gen,
+                          final SerializationContext context) throws JacksonException {
         gen.writeString(value.type());
     }
 }

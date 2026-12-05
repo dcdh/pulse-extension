@@ -9,10 +9,7 @@ import org.skyscreamer.jsonassert.JSONCompareMode;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.collection.IsEmptyCollection.empty;
-import static org.hamcrest.collection.IsMapWithSize.anEmptyMap;
 
 class TraceabilityInvolvedFinderEndpointTest {
 
@@ -70,20 +67,9 @@ class TraceabilityInvolvedFinderEndpointTest {
                 .log().all()
                 .statusCode(500)
                 .contentType("application/problem+json")
-                .body("detailMessage", equalTo("Internal Server Error"))
-                .body("cause", nullValue())
-                .body("stackTrace", empty())
-                .body("suppressedExceptions", empty())
-                .body("type", nullValue())
+                .body("status", equalTo(500))
                 .body("title", equalTo("Internal Server Error"))
-                .body("statusCode", equalTo(500))
-                .body("detail", nullValue())
-                .body(
-                        "instance",
-                        equalTo("%2Ftraceability%2Ffinder%2FbyIdentifiable%2FBOOM")
-                )
-                .body("parameters", anEmptyMap())
-                .body("headers", anEmptyMap());
+                .body("instance", equalTo("/traceability/finder/byIdentifiable/BOOM"));
     }
 
     @Test

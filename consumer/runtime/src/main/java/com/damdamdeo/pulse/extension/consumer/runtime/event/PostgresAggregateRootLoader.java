@@ -11,16 +11,20 @@ import com.damdamdeo.pulse.extension.core.consumer.event.AggregateRootLoaded;
 import com.damdamdeo.pulse.extension.core.consumer.event.AggregateRootLoader;
 import com.damdamdeo.pulse.extension.core.consumer.event.AggregateRootLoaderException;
 import com.damdamdeo.pulse.extension.core.consumer.event.UnknownAggregateRootException;
-import com.damdamdeo.pulse.extension.core.encryption.*;
+import com.damdamdeo.pulse.extension.core.encryption.Decrypted;
+import com.damdamdeo.pulse.extension.core.encryption.DecryptionException;
+import com.damdamdeo.pulse.extension.core.encryption.DecryptionService;
+import com.damdamdeo.pulse.extension.core.encryption.Encrypted;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -29,7 +33,8 @@ import java.util.Objects;
 
 @Singleton
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class PostgresAggregateRootLoader implements AggregateRootLoader<JsonNode> {
 
     private final DataSource dataSource;
@@ -84,12 +89,12 @@ public final class PostgresAggregateRootLoader implements AggregateRootLoader<Js
                                 belongsTo);
                     }
                     throw new UnknownAggregateRootException(aggregateRootType, aggregateId);
-                } catch (final IOException e) {
-                    throw new AggregateRootLoaderException(aggregateRootType, aggregateId, e);
+                } catch (final JacksonException exception) {
+                    throw new AggregateRootLoaderException(aggregateRootType, aggregateId, exception);
                 }
             }
-        } catch (final SQLException e) {
-            throw new AggregateRootLoaderException(aggregateRootType, aggregateId, e);
+        } catch (final SQLException exception) {
+            throw new AggregateRootLoaderException(aggregateRootType, aggregateId, exception);
         }
     }
 }

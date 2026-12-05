@@ -1,12 +1,14 @@
 package com.damdamdeo.pulse.extension.livenotifier.runtime.consumer;
 
-import com.damdamdeo.pulse.extension.core.encryption.*;
+import com.damdamdeo.pulse.extension.core.encryption.Decrypted;
+import com.damdamdeo.pulse.extension.core.encryption.DecryptionException;
+import com.damdamdeo.pulse.extension.core.encryption.DecryptionService;
+import com.damdamdeo.pulse.extension.core.encryption.Encrypted;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
-import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
 import com.damdamdeo.pulse.extension.core.executedby.UnableToDecodeException;
+import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
 import com.damdamdeo.pulse.extension.livenotifier.runtime.Audience;
 import com.damdamdeo.pulse.extension.livenotifier.runtime.MessagingLiveNotifierPublisher;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.arc.Unremovable;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -17,8 +19,9 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.header.Headers;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -77,8 +80,8 @@ public class MessagingConsumer {
         try {
             final Class<?> clazz = Thread.currentThread().getContextClassLoader().loadClass(className);
             return objectMapper.readValue(data, clazz);
-        } catch (final IOException | ClassNotFoundException e) {
-            throw new RuntimeException("Failed to deserialize Kafka message", e);
+        } catch (final JacksonException | ClassNotFoundException exception) {
+            throw new RuntimeException("Failed to deserialize Kafka message", exception);
         }
     }
 }

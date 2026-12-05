@@ -1,11 +1,10 @@
 package com.damdamdeo.pulse.extension.query.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 public class ProjectionIdSerializer extends StdSerializer<ProjectionId<?>> {
 
@@ -14,12 +13,12 @@ public class ProjectionIdSerializer extends StdSerializer<ProjectionId<?>> {
     }
 
     @Override
-    public void serialize(final ProjectionId<?> value, final JsonGenerator generator,
-                          final SerializerProvider provider) throws IOException {
-        generator.writeStartObject();
-        generator.writeStringField("id", value.id().id());
-        generator.writeFieldName("linkTo");
-        provider.defaultSerializeValue(value.linkTo(), generator);
-        generator.writeEndObject();
+    public void serialize(final ProjectionId<?> value, final JsonGenerator gen, final SerializationContext context) throws JacksonException {
+        gen.writeStartObject();
+        gen.writeStringProperty("id", value.id().id());
+        gen.writeName("linkTo");
+        context.findValueSerializer(value.linkTo().getClass())
+                .serialize(value.linkTo(), gen, context);
+        gen.writeEndObject();
     }
 }

@@ -3,9 +3,9 @@ package com.damdamdeo.pulse.extension.it.api.todo;
 import com.damdamdeo.pulse.extension.core.Description;
 import com.damdamdeo.pulse.extension.core.Status;
 import com.damdamdeo.pulse.extension.core.Todo;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.util.StdConverter;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.util.StdConverter;
 
 public record TodoDTO(String todoId,
                       @JsonSerialize(converter = DescriptionToString.class)

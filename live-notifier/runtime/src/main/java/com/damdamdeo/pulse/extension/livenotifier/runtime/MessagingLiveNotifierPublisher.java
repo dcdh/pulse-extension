@@ -7,14 +7,14 @@ import com.damdamdeo.pulse.extension.core.encryption.UnknownPassphraseException;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameEncoder;
 import com.damdamdeo.pulse.extension.core.executedby.UnableToEncodeException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.smallrye.reactive.messaging.MutinyEmitter;
 import io.smallrye.reactive.messaging.kafka.api.OutgoingKafkaRecordMetadata;
 import jakarta.inject.Inject;
 import org.apache.kafka.common.header.internals.RecordHeaders;
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Message;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -76,7 +76,7 @@ public abstract class MessagingLiveNotifierPublisher<T> implements LiveNotifierP
                 LOGGER.fine("Unknown passphrase for %s - notification will not be sent".formatted(ownedBy.id()));
             }
             throw new PublicationException(exception);
-        } catch (final JsonProcessingException | UnableToEncodeException exception) {
+        } catch (final JacksonException | UnableToEncodeException exception) {
             if (exception instanceof UnableToEncodeException && exception.getCause() instanceof UnknownPassphraseException) {
                 LOGGER.fine("Unknown passphrase for %s - notification will not be sent".formatted(ownedBy.id()));
             } else {

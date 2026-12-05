@@ -6,17 +6,19 @@ import com.damdamdeo.pulse.extension.core.command.CommandCallable;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.Transaction;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.narayana.jta.QuarkusTransactionException;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import java.util.Objects;
 
 @ApplicationScoped
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class DefaultQuarkusTransaction implements Transaction {
 
     @Override

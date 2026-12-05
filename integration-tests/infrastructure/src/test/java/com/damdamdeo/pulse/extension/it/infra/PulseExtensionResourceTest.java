@@ -83,20 +83,20 @@ class PulseExtensionResourceTest {
                 .log().all()
                 .statusCode(200)
                 // fromApplication
-                .body("fromApplication.applicationNaming.name", equalTo("TodoTaking"))
+                .body("fromApplication", equalTo("TodoTaking"))
                 // purpose
-                .body("purpose.name", equalTo("statistics"))
+                .body("purpose", equalTo("statistics"))
                 // aggregate root
-                .body("aggregateRootType.type", equalTo("User"))
+                .body("aggregateRootType", equalTo("User"))
                 .body("aggregateId", matchesPattern(UUID_PATTERN))
                 // version
-                .body("currentVersionInConsumption.version", equalTo(0))
+                .body("currentVersionInConsumption", equalTo(0))
                 // storedAt
                 .body("storedAt", notNullValue())
                 // event
-                .body("eventType.type", equalTo("UserRegistered"))
+                .body("eventType", equalTo("UserRegistered"))
                 // encrypted payload
-                .body("encrypted.payload", not(emptyOrNullString()))
+                .body("encrypted", not(emptyOrNullString()))
                 // ownership
                 .body("ownedBy", equalTo("U000001"))
                 .body("belongsTo", equalTo("U000001"))
@@ -105,11 +105,11 @@ class PulseExtensionResourceTest {
                 // decryptable event payload
                 .body("decryptableEventPayload.decrypted", equalTo(true))
                 // aggregateRootLoaded
-                .body("aggregateRootLoaded.aggregateRootType.type", equalTo("User"))
+                .body("aggregateRootLoaded.aggregateRootType", equalTo("User"))
                 .body("aggregateRootLoaded.aggregateId", matchesPattern(UUID_PATTERN))
-                .body("aggregateRootLoaded.lastAggregateVersion.version", equalTo(0))
+                .body("aggregateRootLoaded.lastAggregateVersion", equalTo(0))
                 // encrypted aggregate payload
-                .body("aggregateRootLoaded.encryptedAggregateRootPayload.payload", not(emptyOrNullString()))
+                .body("aggregateRootLoaded.encryptedAggregateRootPayload", not(emptyOrNullString()))
                 // decryptable aggregate payload
                 .body("aggregateRootLoaded.decryptableAggregateRootPayload.decrypted",
                         equalTo(true))

@@ -7,16 +7,15 @@ import com.damdamdeo.pulse.extension.query.runtime.PulseQueryConfig;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.encryptable.deserializer.EncryptedAnnotationIntrospector;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.encryptable.serializer.EncryptableSerializerModifier;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.hashable.HashableSerializerModifier;
-import com.fasterxml.jackson.databind.AnnotationIntrospector;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import io.quarkus.jackson.ObjectMapperCustomizer;
+import io.quarkus.jackson.JsonMapperBuilderCustomizer;
 import jakarta.enterprise.context.ApplicationScoped;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 import java.util.Objects;
 
 @ApplicationScoped
-public class EncryptionModuleCustomizer implements ObjectMapperCustomizer {
+public class EncryptionModuleCustomizer implements JsonMapperBuilderCustomizer {
 
     private final PulseQueryConfig pulseQueryConfig;
     private final EncryptionService encryptionService;
@@ -34,19 +33,41 @@ public class EncryptionModuleCustomizer implements ObjectMapperCustomizer {
     }
 
     @Override
-    public void customize(final ObjectMapper objectMapper) {
-        Objects.requireNonNull(objectMapper);
-        final SimpleModule hashableModule = new SimpleModule();
-        hashableModule.setSerializerModifier(new HashableSerializerModifier(hasher));
-        objectMapper.registerModule(hashableModule);
-        final SimpleModule encryptableModule = new SimpleModule();
-        encryptableModule.setSerializerModifier(new EncryptableSerializerModifier(pulseQueryConfig, encryptionService));
-        objectMapper.registerModule(encryptableModule);
-        final SimpleModule module = new SimpleModule();
-        objectMapper.registerModule(module);
-        objectMapper.setAnnotationIntrospector(AnnotationIntrospector.pair(
-                new EncryptedAnnotationIntrospector(pulseQueryConfig, decryptionService),
-                objectMapper.getDeserializationConfig().getAnnotationIntrospector()
-        ));
+    public void customize(final JsonMapper.Builder builder) {
+        Objects.requireNonNull(builder);
+        // Jackson prepends modifiers, so encryption must be registered after hashing.
+        builder.addModule(new HashableSimpleModule(hasher))
+                .addModule(new EncryptionSimpleModule(pulseQueryConfig, encryptionService, decryptionService));
+    }
+
+    private static final class EncryptionSimpleModule extends SimpleModule {
+
+        private final PulseQueryConfig pulseQueryConfig;
+        private final DecryptionService decryptionService;
+
+        public EncryptionSimpleModule(final PulseQueryConfig pulseQueryConfig,
+                                      final EncryptionService encryptionService,
+                                      final DecryptionService decryptionService) {
+            super("EncryptionSimpleModule");
+            this.pulseQueryConfig = Objects.requireNonNull(pulseQueryConfig);
+            this.decryptionService = Objects.requireNonNull(decryptionService);
+            setSerializerModifier(new EncryptableSerializerModifier(pulseQueryConfig, encryptionService));
+        }
+
+        @Override
+        public void setupModule(final SetupContext context) {
+            super.setupModule(context);
+
+            context.insertAnnotationIntrospector(
+                    new EncryptedAnnotationIntrospector(pulseQueryConfig, decryptionService));
+        }
+    }
+
+    private static final class HashableSimpleModule extends SimpleModule {
+
+        public HashableSimpleModule(final Hasher hasher) {
+            super("HashableSimpleModule");
+            setSerializerModifier(new HashableSerializerModifier(hasher));
+        }
     }
 }

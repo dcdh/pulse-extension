@@ -9,7 +9,6 @@ import com.damdamdeo.pulse.extension.core.consumer.FromApplication;
 import com.damdamdeo.pulse.extension.livenotifier.deployment.items.EventBuildItem;
 import com.damdamdeo.pulse.extension.livenotifier.runtime.LiveNotifierTopicNaming;
 import com.damdamdeo.pulse.extension.livenotifier.runtime.MessagingLiveNotifierPublisher;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
@@ -21,6 +20,8 @@ import io.quarkus.deployment.pkg.builditem.OutputTargetBuildItem;
 import io.quarkus.gizmo.ClassCreator;
 import io.quarkus.gizmo.SignatureBuilder;
 import io.quarkus.gizmo.Type;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
 import com.damdamdeo.pulse.extension.kafka.deployment.KafkaProcessor;
@@ -87,7 +88,8 @@ public class MessagingLiveNotifierPublisherProcessor {
                             .build()) {
                         beanClassCreator.addAnnotation(Singleton.class);
                         beanClassCreator.addAnnotation(Unremovable.class);
-                        beanClassCreator.addAnnotation(DefaultBean.class);
+                        beanClassCreator.addAnnotation(Reserve.class);
+                        beanClassCreator.addAnnotation(Priority.class).addValue("value", 0);
 
                         writeGeneratedClass(beanClassCreator, outputTargetBuildItem);
                     }

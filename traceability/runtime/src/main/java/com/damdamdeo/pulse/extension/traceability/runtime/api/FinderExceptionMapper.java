@@ -4,8 +4,9 @@ import com.damdamdeo.pulse.extension.core.UnauthorizedException;
 import com.damdamdeo.pulse.extension.core.traceability.FinderException;
 import com.damdamdeo.pulse.extension.core.traceability.OwnedByProviderException;
 import com.damdamdeo.pulse.extension.core.traceability.TraceRepositoryException;
-import io.quarkiverse.resteasy.problem.ExceptionMapperBase;
-import io.quarkiverse.resteasy.problem.HttpProblem;
+import io.quarkiverse.httpproblem.ExceptionMapperBase;
+import io.quarkiverse.httpproblem.HttpProblem;
+import io.quarkiverse.httpproblem.postprocessing.PostProcessorsRegistry;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.core.Response;
@@ -15,6 +16,10 @@ import jakarta.ws.rs.ext.Provider;
 @Provider
 @Priority(Priorities.USER)
 public class FinderExceptionMapper extends ExceptionMapperBase<FinderException> implements ExceptionMapper<FinderException> {
+
+    public FinderExceptionMapper(final PostProcessorsRegistry postProcessorsRegistry) {
+        super(postProcessorsRegistry);
+    }
 
     @Override
     protected HttpProblem toProblem(final FinderException exception) {

@@ -1,17 +1,19 @@
 package com.damdamdeo.pulse.extension.encryption.storage.runtime;
 
 import com.damdamdeo.pulse.extension.core.encryption.Passphrase;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.runtime.StartupEvent;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.inject.Reserve;
 
 import java.util.Objects;
 import java.util.logging.Logger;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 @Unremovable
 public class DefaultPassphraseObfuscator implements PassphraseObfuscator {
 

@@ -2,9 +2,10 @@ package com.damdamdeo.pulse.extension.obfuscator.runtime;
 
 import com.damdamdeo.pulse.extension.core.obfuscator.UnableToDeObfuscateException;
 import com.damdamdeo.pulse.extension.core.obfuscator.UnableToObfuscateException;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Inject;
 
 import javax.sql.DataSource;
@@ -18,7 +19,8 @@ import java.util.UUID;
 
 @ApplicationScoped
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public class JdbcPostgresObfuscatorRepository implements ObfuscatorRepository {
 
     @Inject

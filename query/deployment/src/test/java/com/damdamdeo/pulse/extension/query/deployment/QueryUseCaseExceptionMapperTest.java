@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.query.deployment;
 
 import com.damdamdeo.pulse.extension.core.query.QueryException;
 import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
-import io.quarkiverse.resteasy.problem.HttpProblem;
+import io.quarkiverse.httpproblem.HttpProblem;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -200,7 +200,6 @@ class QueryUseCaseExceptionMapperTest {
                                 ]
                             },
                             "FileInfo": {
-                                "type": "object",
                                 "required": [
                                     "fileIdentifier",
                                     "filename",
@@ -211,6 +210,7 @@ class QueryUseCaseExceptionMapperTest {
                                     "ownedBy",
                                     "metadata"
                                 ],
+                                "type": "object",
                                 "properties": {
                                     "fileIdentifier": {
                                         "type": "string"
@@ -252,92 +252,92 @@ class QueryUseCaseExceptionMapperTest {
                                 }
                             },
                             "HttpProblem": {
-                                "type": "object",
-                                "additionalProperties": true,
                                 "description": "HTTP Problem Response according to RFC9457 and RFC7807",
+                                "additionalProperties": true,
+                                "type": "object",
                                 "properties": {
                                     "type": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A optional URI reference that identifies the problem type",
                                         "examples": [
                                             "https://example.com/errors/not-found"
-                                        ],
-                                        "description": "A optional URI reference that identifies the problem type"
+                                        ]
                                     },
                                     "title": {
                                         "type": "string",
+                                        "description": "A optional, short, human-readable summary of the problem type",
                                         "examples": [
                                             "Not Found"
-                                        ],
-                                        "description": "A optional, short, human-readable summary of the problem type"
+                                        ]
                                     },
                                     "status": {
                                         "type": "integer",
                                         "format": "int32",
+                                        "description": "The HTTP status code for this occurrence of the problem",
                                         "examples": [
                                             404
-                                        ],
-                                        "description": "The HTTP status code for this occurrence of the problem"
+                                        ]
                                     },
                                     "detail": {
                                         "type": "string",
+                                        "description": "A optional human-readable explanation specific to this occurrence of the problem",
                                         "examples": [
                                             "Record not found"
-                                        ],
-                                        "description": "A optional human-readable explanation specific to this occurrence of the problem"
+                                        ]
                                     },
                                     "instance": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A URI reference that identifies the specific occurrence of the problem",
                                         "examples": [
                                             "https://api.example.com/errors/123"
-                                        ],
-                                        "description": "A URI reference that identifies the specific occurrence of the problem"
+                                        ]
                                     }
                                 }
                             },
                             "HttpValidationProblem": {
-                                "type": "object",
-                                "additionalProperties": true,
                                 "description": "HTTP Validation Problem Response according to RFC9457 and RFC7807",
+                                "additionalProperties": true,
+                                "type": "object",
                                 "properties": {
                                     "type": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A optional URI reference that identifies the problem type",
                                         "examples": [
                                             "https://example.com/errors/not-found"
-                                        ],
-                                        "description": "A optional URI reference that identifies the problem type"
+                                        ]
                                     },
                                     "title": {
                                         "type": "string",
+                                        "description": "A optional, short, human-readable summary of the problem type",
                                         "examples": [
                                             "Not Found"
-                                        ],
-                                        "description": "A optional, short, human-readable summary of the problem type"
+                                        ]
                                     },
                                     "status": {
                                         "type": "integer",
                                         "format": "int32",
+                                        "description": "The HTTP status code for this occurrence of the problem",
                                         "examples": [
                                             404
-                                        ],
-                                        "description": "The HTTP status code for this occurrence of the problem"
+                                        ]
                                     },
                                     "detail": {
                                         "type": "string",
+                                        "description": "A optional human-readable explanation specific to this occurrence of the problem",
                                         "examples": [
                                             "Record not found"
-                                        ],
-                                        "description": "A optional human-readable explanation specific to this occurrence of the problem"
+                                        ]
                                     },
                                     "instance": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A URI reference that identifies the specific occurrence of the problem",
                                         "examples": [
                                             "https://api.example.com/errors/123"
-                                        ],
-                                        "description": "A URI reference that identifies the specific occurrence of the problem"
+                                        ]
                                     },
                                     "violations": {
                                         "type": "array",
@@ -349,13 +349,13 @@ class QueryUseCaseExceptionMapperTest {
                                 }
                             },
                             "Traceability": {
-                                "type": "object",
                                 "required": [
                                     "token",
                                     "fileIdentifier",
                                     "downloadedBy",
                                     "downloadedAt"
                                 ],
+                                "type": "object",
                                 "properties": {
                                     "token": {
                                         "type": "string"
@@ -377,28 +377,28 @@ class QueryUseCaseExceptionMapperTest {
                                 "properties": {
                                     "field": {
                                         "type": "string",
+                                        "description": "The field for which the validation failed",
                                         "examples": [
                                             "#/profile/email"
-                                        ],
-                                        "description": "The field for which the validation failed"
+                                        ]
                                     },
                                     "in": {
                                         "type": "string",
+                                        "description": "Part of the http request where the validation error occurred such as query, path, header, form, body",
                                         "examples": [
                                             "query",
                                             "path",
                                             "header",
                                             "form",
                                             "body"
-                                        ],
-                                        "description": "Part of the http request where the validation error occurred such as query, path, header, form, body"
+                                        ]
                                     },
                                     "message": {
                                         "type": "string",
+                                        "description": "Description of the validation error",
                                         "examples": [
                                             "Invalid email format"
-                                        ],
-                                        "description": "Description of the validation error"
+                                        ]
                                     }
                                 }
                             }
@@ -566,11 +566,11 @@ class QueryUseCaseExceptionMapperTest {
                                         "required": false,
                                         "schema": {
                                             "type": "string",
+                                            "default": "INLINE",
                                             "enum": [
                                                 "INLINE",
                                                 "ATTACHMENT"
-                                            ],
-                                            "default": "INLINE"
+                                            ]
                                         },
                                         "name": "contentDisposition",
                                         "in": "query"
@@ -595,16 +595,16 @@ class QueryUseCaseExceptionMapperTest {
                                             "Content-Length": {
                                                 "description": "File length.",
                                                 "schema": {
-                                                    "type": "integer",
-                                                    "format": "int64"
+                                                    "format": "int64",
+                                                    "type": "integer"
                                                 }
                                             }
                                         },
                                         "content": {
                                             "*/*": {
                                                 "schema": {
-                                                    "type": "string",
-                                                    "format": "binary"
+                                                    "format": "binary",
+                                                    "type": "string"
                                                 }
                                             }
                                         }

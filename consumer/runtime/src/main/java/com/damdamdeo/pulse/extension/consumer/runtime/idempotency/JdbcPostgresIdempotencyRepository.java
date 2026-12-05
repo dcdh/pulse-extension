@@ -3,8 +3,9 @@ package com.damdamdeo.pulse.extension.consumer.runtime.idempotency;
 import com.damdamdeo.pulse.extension.core.consumer.CurrentVersionInConsumption;
 import com.damdamdeo.pulse.extension.core.consumer.LastConsumedAggregateVersion;
 import com.damdamdeo.pulse.extension.core.consumer.idempotency.*;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import jakarta.transaction.Transactional.TxType;
@@ -20,7 +21,8 @@ import java.util.logging.Logger;
 
 @Singleton
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 @Transactional(TxType.MANDATORY)
 public final class JdbcPostgresIdempotencyRepository implements IdempotencyRepository {
 

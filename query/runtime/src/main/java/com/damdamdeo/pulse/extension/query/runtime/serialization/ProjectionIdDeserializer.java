@@ -2,19 +2,11 @@ package com.damdamdeo.pulse.extension.query.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.deser.ContextualDeserializer;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.*;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
-import java.io.IOException;
-
-public class ProjectionIdDeserializer extends StdDeserializer<ProjectionId<?>> implements ContextualDeserializer {
+public class ProjectionIdDeserializer extends StdDeserializer<ProjectionId<?>> {
 
     private final JavaType aggregateType;
 
@@ -28,26 +20,24 @@ public class ProjectionIdDeserializer extends StdDeserializer<ProjectionId<?>> i
     }
 
     @Override
-    public JsonDeserializer<?> createContextual(final DeserializationContext context,
-                                                final BeanProperty property) throws JsonMappingException {
+    public ValueDeserializer<?> createContextual(final DeserializationContext context, final BeanProperty property) {
         final JavaType projectionType = context.getContextualType();
         final JavaType linkToType = projectionType == null ? null : projectionType.containedType(0);
         if (linkToType == null || linkToType.isAbstract() || !linkToType.isTypeOrSubTypeOf(AggregateId.class)) {
-            return context.reportBadDefinition(projectionType,
-                    "ProjectionId requires a concrete AggregateId type parameter");
+            return context.reportBadDefinition(projectionType, "ProjectionId requires a concrete AggregateId type parameter");
         }
         return new ProjectionIdDeserializer(linkToType);
     }
 
     @Override
-    public ProjectionId<?> deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
+    public ProjectionId<?> deserialize(final JsonParser parser, final DeserializationContext context) {
         final JsonNode json = parser.readValueAsTree();
-        if (!json.path("id").isTextual() || !json.hasNonNull("linkTo")) {
+        if (!json.path("id").isString() || !json.hasNonNull("linkTo")) {
             return context.reportInputMismatch(ProjectionId.class, "ProjectionId requires id and linkTo properties");
         }
-        final String id = json.get("id").textValue();
+        final String id = json.get("id").stringValue();
         final AggregateId linkTo;
-        try (final JsonParser linkToParser = json.get("linkTo").traverse(parser.getCodec())) {
+        try (final JsonParser linkToParser = json.get("linkTo").traverse(context)) {
             linkToParser.nextToken();
             linkTo = context.readValue(linkToParser, aggregateType);
         }

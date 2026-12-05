@@ -5,11 +5,10 @@ import com.damdamdeo.pulse.extension.core.encryption.EncryptionService;
 import com.damdamdeo.pulse.extension.core.encryption.MasterKey;
 import com.damdamdeo.pulse.extension.core.encryption.Passphrase;
 import com.damdamdeo.pulse.extension.query.runtime.PulseQueryConfig;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import com.fasterxml.jackson.databind.util.TokenBuffer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.ser.BeanPropertyWriter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -33,18 +32,18 @@ public final class EncryptablePropertyWriter extends BeanPropertyWriter {
     }
 
     @Override
-    public void serializeAsField(final Object bean, final JsonGenerator gen, final SerializerProvider provider) throws Exception {
+    public void serializeAsProperty(final Object bean,
+                                    final JsonGenerator gen,
+                                    final SerializationContext context) throws Exception {
         final Object encryptable = get(bean);
         if (encryptable == null) {
             return;
         }
-        final TokenBuffer buffer = new TokenBuffer(gen.getCodec(), false);
-        final JsonSerializer<Object> delegateSerializer = provider.findValueSerializer(encryptable.getClass(), this);
-        delegateSerializer.serialize(encryptable, buffer, provider);
+        final ValueSerializer<Object> delegateSerializer = context.findValueSerializer(encryptable.getClass());
 
         final ByteArrayOutputStream bytesOut = new ByteArrayOutputStream();
-        try (final JsonGenerator bufferGen = gen.getCodec().getFactory().createGenerator(bytesOut)) {
-            buffer.serialize(bufferGen);
+        try (final JsonGenerator bufferGen = context.createGenerator(bytesOut)) {
+            delegateSerializer.serialize(encryptable, bufferGen, context);
         }
 
         byte[] jsonBytes = bytesOut.toByteArray();
@@ -59,10 +58,11 @@ public final class EncryptablePropertyWriter extends BeanPropertyWriter {
         final Passphrase passphrase = new MasterKey(pulseQueryConfig.masterKey()).toPassphrase();
         final Encrypted<byte[]> encrypted = encryptionService.encrypt(new ByteArrayInputStream(jsonBytes), passphrase,
                 encryptedPayload -> {
-                    try (final InputStream payload1 = encryptedPayload.payload()) {
-                        return Encrypted.of(payload1.readAllBytes());
+                    try (final InputStream payload = encryptedPayload.payload()) {
+                        return Encrypted.of(payload.readAllBytes());
                     }
                 });
-        gen.writeBinaryField(getName() + ENCRYPTED_FIELD_SUFFIX, encrypted.payload());
+        gen.writeName(getName() + ENCRYPTED_FIELD_SUFFIX);
+        gen.writeBinary(encrypted.payload());
     }
 }

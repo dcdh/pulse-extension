@@ -9,9 +9,10 @@ import com.damdamdeo.pulse.extension.core.encryption.Encrypted;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.UnableToDecodeException;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Inject;
 import org.bouncycastle.util.encoders.Base64;
 
@@ -20,7 +21,8 @@ import java.util.Objects;
 // TODO move in core
 @ApplicationScoped
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public class DefaultUsernameDecoder implements UsernameDecoder {
 
     @Inject

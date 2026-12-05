@@ -15,8 +15,6 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,6 +25,8 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -110,8 +110,8 @@ class JdbcPostgresExecutedByResolverTest {
                 }
                 version++;
             }
-        } catch (UnableToProvidePassphraseException | SQLException | JsonProcessingException e) {
-            throw new RuntimeException(e);
+        } catch (final UnableToProvidePassphraseException | SQLException | JacksonException exception) {
+            throw new RuntimeException(exception);
         }
     }
 

@@ -3,7 +3,6 @@ package com.damdamdeo.pulse.extension.writer.deployment.serialization;
 import com.damdamdeo.pulse.extension.common.runtime.serialization.BusinessMapper;
 import com.damdamdeo.pulse.extension.core.Owner;
 import com.damdamdeo.pulse.extension.core.TodoChecklistId;
-import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.TodoItem;
 import com.damdamdeo.pulse.extension.core.event.MultipleTodoItemsAdded;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
@@ -11,8 +10,6 @@ import com.damdamdeo.pulse.extension.core.event.TodoMarkedAsDone;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.json.JSONException;
@@ -20,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 import java.time.Month;
@@ -110,7 +109,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldSerializeTime() throws JsonProcessingException, JSONException {
+    void shouldSerializeTime() throws JacksonException, JSONException {
         // Given
         final EventWithTime givenEventWithTime = new EventWithTime(LocalDateTime.of(2026, Month.MAY, 22, 23, 30, 8));
 
@@ -127,7 +126,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldSerializeSimpleTypes() throws JsonProcessingException, JSONException {
+    void shouldSerializeSimpleTypes() throws JacksonException, JSONException {
         // Given
         final NewTodoCreated givenNewTodoCreated = new NewTodoCreated("lorem ipsum", Owner.USER_1);
 
@@ -151,7 +150,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldDeserializeSimpleTypes() throws JsonProcessingException {
+    void shouldDeserializeSimpleTypes() throws JacksonException {
         // Given
         // language=json
         final String given = """
@@ -173,7 +172,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldSerializeListType() throws JsonProcessingException, JSONException {
+    void shouldSerializeListType() throws JacksonException, JSONException {
         // Given
         final MultipleTodoItemsAdded givenMultipleTodoItemsAdded = new MultipleTodoItemsAdded(
                 List.of(
@@ -194,7 +193,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldDeserializeListType() throws JsonProcessingException {
+    void shouldDeserializeListType() throws JacksonException {
         // Given
 
         // When
@@ -214,7 +213,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldSerializeEmptyBean() throws JsonProcessingException, JSONException {
+    void shouldSerializeEmptyBean() throws JacksonException, JSONException {
         // Given
         final TodoMarkedAsDone givenTodoMarkedAsDone = new TodoMarkedAsDone();
 
@@ -228,7 +227,7 @@ class EventSerDeTest extends AbstractWriterTest {
     }
 
     @Test
-    void shouldDeserializeEmptyBean() throws JsonProcessingException {
+    void shouldDeserializeEmptyBean() throws JacksonException {
         // Given
         // language=json
         final String given = "{}";

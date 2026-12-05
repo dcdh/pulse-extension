@@ -102,6 +102,7 @@ Leave a blank line between the class declaration and its first field, and betwee
 quarkus.index-dependency.pulse-core-tests.group-id=com.damdamdeo.pulse
 quarkus.index-dependency.pulse-core-tests.artifact-id=pulse-core
 quarkus.index-dependency.pulse-core-tests.classifier=tests
+quarkus.index-dependency.pulse-core-tests.type=test-jar
 ```
 
 - Discovery also activates generated query guards. Respect the use case's permissions in tests. `ListDoneTodosQueryUseCase` permits specific jobs; its endpoint test supplies an authorized job through a test-only alternative `ExecutionContextProvider` rather than bypassing guards or changing domain permissions.

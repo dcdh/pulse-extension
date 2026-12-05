@@ -1,26 +1,19 @@
 package com.damdamdeo.pulse.extension.it.query.todo;
 
-import com.damdamdeo.pulse.extension.core.Description;
-import com.damdamdeo.pulse.extension.core.Owner;
-import com.damdamdeo.pulse.extension.core.Status;
-import com.damdamdeo.pulse.extension.core.TodoChecklistId;
-import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.UserId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 class TodoObjectMapperCustomizerQuarkusTest {
@@ -29,7 +22,7 @@ class TodoObjectMapperCustomizerQuarkusTest {
     ObjectMapper objectMapper;
 
     @Test
-    void shouldRoundTripProjectionThroughJson() throws Exception {
+    void shouldRoundTripProjectionThroughJson() throws JacksonException {
         // Given
         final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
                 new Description("Description confidentielle"), Status.IN_PROGRESS, true,

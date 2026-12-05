@@ -6,9 +6,10 @@ import com.damdamdeo.pulse.extension.core.query.file.EncryptedFileMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.FileMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.FileMetadataEncryption;
 import com.damdamdeo.pulse.extension.core.query.file.MetadataEncryptionException;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 import org.msgpack.core.MessageBufferPacker;
 import org.msgpack.core.MessagePack;
 import org.msgpack.core.MessageUnpacker;
@@ -19,7 +20,8 @@ import java.io.InputStream;
 import java.util.*;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 @Unremovable
 public class DefaultFileMetadataEncryption implements FileMetadataEncryption {
 

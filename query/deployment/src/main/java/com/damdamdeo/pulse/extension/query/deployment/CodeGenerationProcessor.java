@@ -5,13 +5,11 @@ import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesP
 import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
 import com.damdamdeo.pulse.extension.core.query.MultipleResultQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
-import com.damdamdeo.pulse.extension.core.query.Projection;
 import com.damdamdeo.pulse.extension.core.query.SingleResultQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.guard.MultipleResultGuardQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.guard.PaginatedResultGuardQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.guard.SingleResultGuardQueryUseCase;
 import com.damdamdeo.pulse.extension.core.traceability.TraceAppender;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;

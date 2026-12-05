@@ -3,12 +3,13 @@ package com.damdamdeo.pulse.extension.consumer.runtime.aggregateroot;
 import com.damdamdeo.pulse.extension.core.consumer.Purpose;
 import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.AsyncAggregateRootChannelMessageHandler;
 import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.AsyncAggregateRootChannelMessageHandlerProvider;
-import com.fasterxml.jackson.databind.JsonNode;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
+import tools.jackson.databind.JsonNode;
 
 import java.util.HashMap;
 import java.util.List;
@@ -17,7 +18,8 @@ import java.util.Objects;
 
 @Singleton
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class DefaultAsyncAggregateRootChannelMessageHandlerProvider implements AsyncAggregateRootChannelMessageHandlerProvider<JsonNode> {
 
     private final Instance<AsyncAggregateRootChannelMessageHandler<JsonNode>> aggregateRootChannelMessageHandlers;

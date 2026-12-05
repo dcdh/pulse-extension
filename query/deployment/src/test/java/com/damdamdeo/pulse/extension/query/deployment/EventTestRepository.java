@@ -8,10 +8,10 @@ import com.damdamdeo.pulse.extension.core.encryption.UnableToProvidePassphraseEx
 import com.damdamdeo.pulse.extension.core.event.Event;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -84,8 +84,8 @@ public class EventTestRepository {
             } catch (final SQLException e) {
                 throw new RuntimeException(e);
             }
-        } catch (UnableToProvidePassphraseException | SQLException | JsonProcessingException e) {
-            throw new RuntimeException(e);
+        } catch (final UnableToProvidePassphraseException | SQLException | JacksonException exception) {
+            throw new RuntimeException(exception);
         }
     }
 }

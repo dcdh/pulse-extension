@@ -41,7 +41,6 @@ class OpenapiValidationTest {
                                 ]
                             },
                             "FileInfo": {
-                                "type": "object",
                                 "required": [
                                     "fileIdentifier",
                                     "filename",
@@ -52,6 +51,7 @@ class OpenapiValidationTest {
                                     "ownedBy",
                                     "metadata"
                                 ],
+                                "type": "object",
                                 "properties": {
                                     "fileIdentifier": {
                                         "type": "string"
@@ -93,92 +93,92 @@ class OpenapiValidationTest {
                                 }
                             },
                             "HttpProblem": {
-                                "type": "object",
-                                "additionalProperties": true,
                                 "description": "HTTP Problem Response according to RFC9457 and RFC7807",
+                                "additionalProperties": true,
+                                "type": "object",
                                 "properties": {
                                     "type": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A optional URI reference that identifies the problem type",
                                         "examples": [
                                             "https://example.com/errors/not-found"
-                                        ],
-                                        "description": "A optional URI reference that identifies the problem type"
+                                        ]
                                     },
                                     "title": {
                                         "type": "string",
+                                        "description": "A optional, short, human-readable summary of the problem type",
                                         "examples": [
                                             "Not Found"
-                                        ],
-                                        "description": "A optional, short, human-readable summary of the problem type"
+                                        ]
                                     },
                                     "status": {
                                         "type": "integer",
                                         "format": "int32",
+                                        "description": "The HTTP status code for this occurrence of the problem",
                                         "examples": [
                                             404
-                                        ],
-                                        "description": "The HTTP status code for this occurrence of the problem"
+                                        ]
                                     },
                                     "detail": {
                                         "type": "string",
+                                        "description": "A optional human-readable explanation specific to this occurrence of the problem",
                                         "examples": [
                                             "Record not found"
-                                        ],
-                                        "description": "A optional human-readable explanation specific to this occurrence of the problem"
+                                        ]
                                     },
                                     "instance": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A URI reference that identifies the specific occurrence of the problem",
                                         "examples": [
                                             "https://api.example.com/errors/123"
-                                        ],
-                                        "description": "A URI reference that identifies the specific occurrence of the problem"
+                                        ]
                                     }
                                 }
                             },
                             "HttpValidationProblem": {
-                                "type": "object",
-                                "additionalProperties": true,
                                 "description": "HTTP Validation Problem Response according to RFC9457 and RFC7807",
+                                "additionalProperties": true,
+                                "type": "object",
                                 "properties": {
                                     "type": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A optional URI reference that identifies the problem type",
                                         "examples": [
                                             "https://example.com/errors/not-found"
-                                        ],
-                                        "description": "A optional URI reference that identifies the problem type"
+                                        ]
                                     },
                                     "title": {
                                         "type": "string",
+                                        "description": "A optional, short, human-readable summary of the problem type",
                                         "examples": [
                                             "Not Found"
-                                        ],
-                                        "description": "A optional, short, human-readable summary of the problem type"
+                                        ]
                                     },
                                     "status": {
                                         "type": "integer",
                                         "format": "int32",
+                                        "description": "The HTTP status code for this occurrence of the problem",
                                         "examples": [
                                             404
-                                        ],
-                                        "description": "The HTTP status code for this occurrence of the problem"
+                                        ]
                                     },
                                     "detail": {
                                         "type": "string",
+                                        "description": "A optional human-readable explanation specific to this occurrence of the problem",
                                         "examples": [
                                             "Record not found"
-                                        ],
-                                        "description": "A optional human-readable explanation specific to this occurrence of the problem"
+                                        ]
                                     },
                                     "instance": {
                                         "type": "string",
-                                        "format": "uri",
+                                        "format": "uri-reference",
+                                        "description": "A URI reference that identifies the specific occurrence of the problem",
                                         "examples": [
                                             "https://api.example.com/errors/123"
-                                        ],
-                                        "description": "A URI reference that identifies the specific occurrence of the problem"
+                                        ]
                                     },
                                     "violations": {
                                         "type": "array",
@@ -190,13 +190,13 @@ class OpenapiValidationTest {
                                 }
                             },
                             "Traceability": {
-                                "type": "object",
                                 "required": [
                                     "token",
                                     "fileIdentifier",
                                     "downloadedBy",
                                     "downloadedAt"
                                 ],
+                                "type": "object",
                                 "properties": {
                                     "token": {
                                         "type": "string"
@@ -218,28 +218,28 @@ class OpenapiValidationTest {
                                 "properties": {
                                     "field": {
                                         "type": "string",
+                                        "description": "The field for which the validation failed",
                                         "examples": [
                                             "#/profile/email"
-                                        ],
-                                        "description": "The field for which the validation failed"
+                                        ]
                                     },
                                     "in": {
                                         "type": "string",
+                                        "description": "Part of the http request where the validation error occurred such as query, path, header, form, body",
                                         "examples": [
                                             "query",
                                             "path",
                                             "header",
                                             "form",
                                             "body"
-                                        ],
-                                        "description": "Part of the http request where the validation error occurred such as query, path, header, form, body"
+                                        ]
                                     },
                                     "message": {
                                         "type": "string",
+                                        "description": "Description of the validation error",
                                         "examples": [
                                             "Invalid email format"
-                                        ],
-                                        "description": "Description of the validation error"
+                                        ]
                                     }
                                 }
                             }
@@ -294,11 +294,11 @@ class OpenapiValidationTest {
                                         "required": false,
                                         "schema": {
                                             "type": "string",
+                                            "default": "INLINE",
                                             "enum": [
                                                 "INLINE",
                                                 "ATTACHMENT"
-                                            ],
-                                            "default": "INLINE"
+                                            ]
                                         },
                                         "name": "contentDisposition",
                                         "in": "query"
@@ -323,16 +323,16 @@ class OpenapiValidationTest {
                                             "Content-Length": {
                                                 "description": "File length.",
                                                 "schema": {
-                                                    "type": "integer",
-                                                    "format": "int64"
+                                                    "format": "int64",
+                                                    "type": "integer"
                                                 }
                                             }
                                         },
                                         "content": {
                                             "*/*": {
                                                 "schema": {
-                                                    "type": "string",
-                                                    "format": "binary"
+                                                    "format": "binary",
+                                                    "type": "string"
                                                 }
                                             }
                                         }

@@ -4,7 +4,6 @@ import com.damdamdeo.pulse.extension.core.event.EventRepository;
 import com.damdamdeo.pulse.extension.core.event.InternalQueryEventStore;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.writer.deployment.items.AggregateRootBuildItem;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
@@ -12,6 +11,8 @@ import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.pkg.builditem.OutputTargetBuildItem;
 import io.quarkus.gizmo.*;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
 
 import java.lang.reflect.Modifier;
@@ -39,7 +40,8 @@ public class QueryEventStoreProcessor {
                     .build()) {
                 beanClassCreator.addAnnotation(Singleton.class);
                 beanClassCreator.addAnnotation(Unremovable.class);
-                beanClassCreator.addAnnotation(DefaultBean.class);
+                beanClassCreator.addAnnotation(Reserve.class);
+                beanClassCreator.addAnnotation(Priority.class).addValue("value", 0);
 
                 try (final MethodCreator constructor = beanClassCreator.getMethodCreator("<init>", void.class,
                         EventRepository.class, ExecutionContextProvider.class)) {

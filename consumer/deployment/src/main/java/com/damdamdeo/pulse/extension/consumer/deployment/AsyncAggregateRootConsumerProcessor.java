@@ -18,8 +18,6 @@ import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.AggregateRootKe
 import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.AggregateRootValue;
 import com.damdamdeo.pulse.extension.core.consumer.aggregateroot.PurposeAggregateRootChannelExecutor;
 import com.damdamdeo.pulse.extension.core.consumer.idempotency.IdempotencyRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
@@ -33,12 +31,15 @@ import io.quarkus.deployment.builditem.RunTimeConfigurationDefaultBuildItem;
 import io.quarkus.deployment.pkg.builditem.OutputTargetBuildItem;
 import io.quarkus.gizmo.*;
 import io.smallrye.common.annotation.Blocking;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.IndexView;
+import tools.jackson.databind.JsonNode;
 
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
@@ -160,7 +161,8 @@ public class AsyncAggregateRootConsumerProcessor {
                             .build()) {
                         beanClassCreator.addAnnotation(Singleton.class);
                         beanClassCreator.addAnnotation(Unremovable.class);
-                        beanClassCreator.addAnnotation(DefaultBean.class);
+                        beanClassCreator.addAnnotation(Reserve.class);
+                        beanClassCreator.addAnnotation(Priority.class).addValue("value", 0);
 
                         try (final MethodCreator constructor = beanClassCreator.getMethodCreator("<init>", void.class,
                                 PurposeAggregateRootChannelExecutor.class, IdempotencyRepository.class)) {

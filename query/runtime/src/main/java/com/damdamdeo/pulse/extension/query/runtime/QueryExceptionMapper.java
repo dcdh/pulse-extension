@@ -1,8 +1,9 @@
 package com.damdamdeo.pulse.extension.query.runtime;
 
 import com.damdamdeo.pulse.extension.core.query.QueryException;
-import io.quarkiverse.resteasy.problem.ExceptionMapperBase;
-import io.quarkiverse.resteasy.problem.HttpProblem;
+import io.quarkiverse.httpproblem.ExceptionMapperBase;
+import io.quarkiverse.httpproblem.HttpProblem;
+import io.quarkiverse.httpproblem.postprocessing.PostProcessorsRegistry;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.core.Response;
@@ -12,6 +13,10 @@ import jakarta.ws.rs.ext.Provider;
 @Provider
 @Priority(Priorities.USER)
 public class QueryExceptionMapper extends ExceptionMapperBase<QueryException> implements ExceptionMapper<QueryException> {
+
+    public QueryExceptionMapper(final PostProcessorsRegistry postProcessorsRegistry) {
+        super(postProcessorsRegistry);
+    }
 
     @Override
     protected HttpProblem toProblem(final QueryException exception) {

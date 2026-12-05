@@ -1,8 +1,8 @@
 package com.damdamdeo.pulse.extension.build.report.deployment.content;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
 import java.util.Objects;
@@ -27,11 +27,11 @@ public record CodeBlock(String source, String content) implements Content {
         return new CodeBlock("yaml", content);
     }
 
-    public static CodeBlock fromJson(final Object objectToJsonStringify, final ObjectMapper objectMapper) throws JsonProcessingException {
+    public static CodeBlock fromJson(final Object objectToJsonStringify) throws JacksonException {
         Objects.requireNonNull(objectToJsonStringify);
-        Objects.requireNonNull(objectMapper);
-        final String prettyPrintContent = objectMapper
+        final String prettyPrintContent =  JsonMapper.builder()
                 .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                .build()
                 .writerWithDefaultPrettyPrinter()
                 .writeValueAsString(objectToJsonStringify);
         return new CodeBlock("json", prettyPrintContent);

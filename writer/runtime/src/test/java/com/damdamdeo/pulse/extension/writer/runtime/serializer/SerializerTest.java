@@ -6,12 +6,12 @@ import com.damdamdeo.pulse.extension.core.event.Event;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.json.JsonException;
 import org.json.JSONException;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -148,7 +148,7 @@ class SerializerTest {
         }
     }
 
-    static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    static final JsonMapper.Builder OBJECT_MAPPER = JsonMapper.builder();
 
     static {
         OBJECT_MAPPER.addMixIn(TodoAggregateRoot.class, TodoMixin.class);
@@ -235,7 +235,7 @@ class SerializerTest {
                     """;
 
     @Test
-    void shouldSerializeTodo() throws JsonProcessingException, JSONException {
+    void shouldSerializeTodo() throws JsonException, JSONException {
         // Given
         final TodoAggregateRoot given = new TodoAggregateRoot(TodoId.USER_1_TODO_1,
                 new Description("lorem ipsum"),
@@ -244,7 +244,7 @@ class SerializerTest {
                 Owner.USER_1);
 
         // When
-        final String serialized = OBJECT_MAPPER.writeValueAsString(given);
+        final String serialized = OBJECT_MAPPER.build().writeValueAsString(given);
 
         // Then
         System.out.println(serialized);
@@ -252,11 +252,11 @@ class SerializerTest {
     }
 
     @Test
-    void shouldDeserializedTodo() throws JsonProcessingException {
+    void shouldDeserializedTodo() throws JsonException {
         // Given
 
         // When
-        final TodoAggregateRoot deserializedTodo = OBJECT_MAPPER.readValue(TODO, TodoAggregateRoot.class);
+        final TodoAggregateRoot deserializedTodo = OBJECT_MAPPER.build().readValue(TODO, TodoAggregateRoot.class);
 
         // Then
         assertThat(deserializedTodo).isEqualTo(new TodoAggregateRoot(
@@ -269,7 +269,7 @@ class SerializerTest {
     }
 
     @Test
-    void shouldSerializeFullTodo() throws JsonProcessingException, JSONException {
+    void shouldSerializeFullTodo() throws JsonException, JSONException {
         // Given
         final FullTodo given = new FullTodo(
                 TodoId.USER_1_TODO_1,
@@ -285,18 +285,18 @@ class SerializerTest {
         );
 
         // When
-        final String serialized = OBJECT_MAPPER.writeValueAsString(given);
+        final String serialized = OBJECT_MAPPER.build().writeValueAsString(given);
 
         // Then
         JSONAssert.assertEquals(FULL_TODO, serialized, JSONCompareMode.STRICT);
     }
 
     @Test
-    void shouldDeserializedFullTodo() throws JsonProcessingException {
+    void shouldDeserializedFullTodo() throws JsonException {
         // Given
 
         // When
-        final FullTodo deserializedFullTodo = OBJECT_MAPPER.readValue(FULL_TODO, FullTodo.class);
+        final FullTodo deserializedFullTodo = OBJECT_MAPPER.build().readValue(FULL_TODO, FullTodo.class);
 
         // Then
         assertThat(deserializedFullTodo).isEqualTo(new FullTodo(
@@ -315,11 +315,16 @@ class SerializerTest {
     }
 
     @Test
-    void should() throws JsonProcessingException {
+    void should() throws JsonException {
         // System.out.println(OBJECT_MAPPER.writeValueAsString(new CommandeEnCoursDePrise(new NombreDeConvives(10))));
-        CommandeEnCoursDePrise commandeEnCoursDePrise = OBJECT_MAPPER.readValue(
+        CommandeEnCoursDePrise commandeEnCoursDePrise = OBJECT_MAPPER.build().readValue(
+                // language=json
                 """
-                        {"nombreDeConvives":{"nombre":10}}
+                        {
+                          "nombreDeConvives": {
+                            "nombre":10
+                          }
+                        }
                         """, CommandeEnCoursDePrise.class);
         assertThat(commandeEnCoursDePrise).isEqualTo(new CommandeEnCoursDePrise(new NombreDeConvives(10)));
     }

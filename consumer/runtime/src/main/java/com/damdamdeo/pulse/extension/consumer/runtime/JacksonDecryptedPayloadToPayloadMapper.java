@@ -2,18 +2,20 @@ package com.damdamdeo.pulse.extension.consumer.runtime;
 
 import com.damdamdeo.pulse.extension.core.consumer.DecryptedPayloadToPayloadMapper;
 import com.damdamdeo.pulse.extension.core.encryption.Decrypted;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.util.Objects;
 
 @Singleton
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class JacksonDecryptedPayloadToPayloadMapper implements DecryptedPayloadToPayloadMapper<JsonNode> {
 
     private final ObjectMapper objectMapper;
@@ -23,7 +25,7 @@ public final class JacksonDecryptedPayloadToPayloadMapper implements DecryptedPa
     }
 
     @Override
-    public JsonNode map(final Decrypted<byte[]> decrypted) throws IOException {
+    public JsonNode map(final Decrypted<byte[]> decrypted) throws JacksonException {
         Objects.requireNonNull(decrypted);
         return objectMapper.readTree(decrypted.payload());
     }

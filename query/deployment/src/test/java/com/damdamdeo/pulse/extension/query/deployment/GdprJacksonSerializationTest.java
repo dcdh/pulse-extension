@@ -5,8 +5,6 @@ import com.damdamdeo.pulse.extension.core.TodoChecklistId;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.Sensitive;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.json.JSONException;
@@ -16,6 +14,8 @@ import org.skyscreamer.jsonassert.Customization;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.skyscreamer.jsonassert.comparator.CustomComparator;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -150,7 +150,7 @@ class GdprJacksonSerializationTest {
             2L);
 
     @Test
-    void shouldSerialize() throws JsonProcessingException, JSONException {
+    void shouldSerialize() throws JacksonException, JSONException {
         // Given
 
         // When
@@ -178,7 +178,7 @@ class GdprJacksonSerializationTest {
     }
 
     @Test
-    void shouldDeserialize() throws JsonProcessingException {
+    void shouldDeserialize() throws JacksonException {
         // Given
 
         // When
@@ -189,7 +189,7 @@ class GdprJacksonSerializationTest {
     }
 
     @Test
-    void shouldSerializeDeserialize() throws JsonProcessingException {
+    void shouldSerializeDeserialize() throws JacksonException {
         // Given
 
         // When

@@ -7,8 +7,10 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.it.query.todo.TodoObjectMapperCustomizer;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 
@@ -29,10 +31,10 @@ class TodoDTOTest {
             }
             """;
 
-    private final ObjectMapper objectMapper = TodoObjectMapperCustomizer.internal(new ObjectMapper());
+    private final ObjectMapper objectMapper = TodoObjectMapperCustomizer.internal(JsonMapper.builder());
 
     @Test
-    void shouldRoundTripDtoWithPlainDescriptionDespiteSensitiveMixin() throws Exception {
+    void shouldRoundTripDtoWithPlainDescriptionDespiteSensitiveMixin() throws JacksonException {
         // Given
         final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
                 new Description("Description publique"), Status.DONE, true, List.of(), Owner.USER_1);

@@ -5,16 +5,15 @@ import com.damdamdeo.pulse.extension.core.query.file.*;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedAt;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedBy;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.Token;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
 import java.util.Map;
 import java.util.function.Function;
 
-public final class FileValueObjectSerializer extends JsonSerializer<Object> {
+public final class FileValueObjectSerializer extends ValueSerializer<Object> {
 
     private static final Map<Class<?>, Function<Object, Object>> SERIALIZERS = Map.of(
             FileIdentifier.class, value -> ((FileIdentifier) value).id(),
@@ -29,13 +28,20 @@ public final class FileValueObjectSerializer extends JsonSerializer<Object> {
     );
 
     @Override
-    public void serialize(final Object value, final JsonGenerator generator, final SerializerProvider serializers)
-            throws IOException {
+    public void serialize(final Object value,
+                          final JsonGenerator generator,
+                          final SerializationContext context) throws JacksonException {
         final Function<Object, Object> serializer = SERIALIZERS.get(value.getClass());
         if (serializer == null) {
-            throw JsonMappingException.from(generator, "Unable to serialize type: " + value.getClass().getName());
+            context.reportMappingProblem("Unable to serialize type: %s", value.getClass().getName());
+            return;
         }
         final Object serializedValue = serializer.apply(value);
-        serializers.defaultSerializeValue(serializedValue, generator);
+        if (serializedValue == null) {
+            context.defaultSerializeNullValue(generator);
+        } else {
+            context.findValueSerializer(serializedValue.getClass())
+                    .serialize(serializedValue, generator, context);
+        }
     }
 }

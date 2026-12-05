@@ -1,17 +1,20 @@
 package com.damdamdeo.pulse.extension.common.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
-import java.io.IOException;
+public class SequenceNumberDeserializer extends StdDeserializer<SequenceNumber> {
 
-public class SequenceNumberDeserializer extends JsonDeserializer<SequenceNumber> {
+    protected SequenceNumberDeserializer() {
+        super(SequenceNumber.class);
+    }
 
     @Override
     public SequenceNumber deserialize(final JsonParser p,
-                                      final DeserializationContext ctxt) throws IOException {
+                                      final DeserializationContext ctxt) throws JacksonException {
         return new SequenceNumber(p.getValueAsString());
     }
 }

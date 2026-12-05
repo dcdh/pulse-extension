@@ -3,16 +3,18 @@ package com.damdamdeo.pulse.extension.hasher.runtime;
 import com.damdamdeo.pulse.extension.core.event.Identifiable;
 import com.damdamdeo.pulse.extension.core.hashing.Hash;
 import com.damdamdeo.pulse.extension.core.hashing.Hasher;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 import org.apache.commons.codec.digest.DigestUtils;
 
 import java.util.Objects;
 
 @ApplicationScoped
 @Unremovable
-@DefaultBean
+@Reserve
+@Priority(0)
 public class Sha3256DefaultHasher implements Hasher {
 
     private final HasherConfig hasherConfig;

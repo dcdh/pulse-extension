@@ -1,27 +1,23 @@
 package com.damdamdeo.pulse.extension.it.query.todo;
 
 import com.damdamdeo.pulse.extension.common.runtime.serialization.PulseObjectMapperCustomizer;
-import com.damdamdeo.pulse.extension.core.Description;
-import com.damdamdeo.pulse.extension.core.Owner;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.Status;
-import com.damdamdeo.pulse.extension.core.TodoChecklistId;
-import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.UserId;
+import com.damdamdeo.pulse.extension.core.encryption.*;
+import com.damdamdeo.pulse.extension.core.hashing.Hasher;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
-import com.damdamdeo.pulse.extension.core.encryption.*;
-import com.damdamdeo.pulse.extension.core.hashing.Hasher;
 import com.damdamdeo.pulse.extension.query.runtime.PulseQueryConfig;
-import com.damdamdeo.pulse.extension.query.runtime.serialization.ProjectionIdObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.EncryptionModuleCustomizer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.Assertions;
+import com.damdamdeo.pulse.extension.query.runtime.serialization.ProjectionIdObjectMapperCustomizer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -65,10 +61,12 @@ class TodoObjectMapperCustomizerTest {
     @BeforeEach
     void setUp() {
         when(config.masterKey()).thenReturn(MASTER_KEY);
-        objectMapper = TodoObjectMapperCustomizer.internal(new ObjectMapper());
-        new PulseObjectMapperCustomizer().customize(objectMapper);
-        new ProjectionIdObjectMapperCustomizer().customize(objectMapper);
-        new EncryptionModuleCustomizer(hasher, config, encryptionService, decryptionService).customize(objectMapper);
+        final JsonMapper.Builder builder = JsonMapper.builder();
+        TodoObjectMapperCustomizer.internal(builder);
+        new PulseObjectMapperCustomizer().customize(builder);
+        new ProjectionIdObjectMapperCustomizer().customize(builder);
+        new EncryptionModuleCustomizer(hasher, config, encryptionService, decryptionService).customize(builder);
+        objectMapper = builder.build();
     }
 
     @Test

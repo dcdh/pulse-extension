@@ -30,8 +30,8 @@
             <artifactId>quarkus-rest-jackson-deployment</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.quarkiverse.resteasy-problem</groupId>
-            <artifactId>quarkus-resteasy-problem-deployment</artifactId>
+            <groupId>io.quarkiverse.httpproblem</groupId>
+            <artifactId>quarkus-http-problem-deployment</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

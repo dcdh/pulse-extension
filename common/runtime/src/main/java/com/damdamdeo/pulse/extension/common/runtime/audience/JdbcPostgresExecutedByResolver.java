@@ -8,8 +8,9 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
 import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
-import io.quarkus.arc.DefaultBean;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Inject;
 
 import javax.sql.DataSource;
@@ -19,7 +20,8 @@ import java.util.Objects;
 import java.util.Set;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 public final class JdbcPostgresExecutedByResolver implements ExecutedByResolver {
 
     @Inject

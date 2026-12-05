@@ -2,7 +2,6 @@ package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.writer.deployment.items.AggregateRootBuildItem;
 import com.damdamdeo.pulse.extension.writer.runtime.JdbcPostgresEventRepository;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
@@ -13,6 +12,8 @@ import io.quarkus.gizmo.ClassCreator;
 import io.quarkus.gizmo.MethodCreator;
 import io.quarkus.gizmo.SignatureBuilder;
 import io.quarkus.gizmo.Type;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
 
 import java.lang.reflect.Modifier;
@@ -40,7 +41,8 @@ public class EventRepositoriesProcessor {
                     .build()) {
                 beanClassCreator.addAnnotation(Singleton.class);
                 beanClassCreator.addAnnotation(Unremovable.class);
-                beanClassCreator.addAnnotation(DefaultBean.class);
+                beanClassCreator.addAnnotation(Reserve.class);
+                beanClassCreator.addAnnotation(Priority.class).addValue("value", 0);
 
                 try (final MethodCreator getAggregateClass = beanClassCreator.getMethodCreator("getAggregateClass", Class.class)) {
                     getAggregateClass.setModifiers(Modifier.PROTECTED);

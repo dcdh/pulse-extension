@@ -6,9 +6,10 @@ import com.damdamdeo.pulse.extension.core.query.file.CustomMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.CustomMetadataEncryption;
 import com.damdamdeo.pulse.extension.core.query.file.EncryptedCustomMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.MetadataEncryptionException;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.Unremovable;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 import org.msgpack.core.MessageBufferPacker;
 import org.msgpack.core.MessagePack;
 import org.msgpack.core.MessageUnpacker;
@@ -21,7 +22,8 @@ import java.util.Map;
 import java.util.Objects;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 @Unremovable
 public class DefaultCustomMetadataEncryption implements CustomMetadataEncryption {
 

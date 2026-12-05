@@ -5,11 +5,11 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.encryption.*;
 import com.damdamdeo.pulse.extension.core.event.*;
 import com.damdamdeo.pulse.extension.core.executedby.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import org.apache.commons.lang3.Validate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -108,7 +108,7 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K>, K 
             aggregatePreparedStatement.setString(6, ownedBy.id());
             aggregatePreparedStatement.setString(7, aggregateRoot.belongsTo().id());
             aggregatePreparedStatement.executeUpdate();
-        } catch (final JsonProcessingException | SQLException | UnableToProvidePassphraseException |
+        } catch (final JacksonException | SQLException | UnableToProvidePassphraseException |
                        UnableToEncodeException exception) {
             throw new EventStoreException(exception);
         }
@@ -148,7 +148,7 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K>, K 
                                         eventClazzDiscovery.from(resultSet.getString("event_type")));
                         events.add(new ExecutedByEvent<>(event, executedBy));
                     }
-                } catch (final ClassNotFoundException | IOException | DecryptionException exception) {
+                } catch (final ClassNotFoundException | JacksonException | DecryptionException exception) {
                     throw new EventStoreException(exception);
                 }
                 return events;
@@ -184,7 +184,7 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K>, K 
                                     eventClazzDiscovery.from(resultSet.getString("event_type")));
                     events.add(new ExecutedByEvent<>(event, executedBy));
                 }
-            } catch (ClassNotFoundException | IOException | DecryptionException exception) {
+            } catch (final ClassNotFoundException | JacksonException | DecryptionException exception) {
                 throw new EventStoreException(exception);
             }
             return events;
@@ -217,7 +217,7 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K>, K 
                 } else {
                     return Optional.empty();
                 }
-            } catch (IOException | DecryptionException exception) {
+            } catch (final JacksonException | DecryptionException exception) {
                 throw new EventStoreException(exception);
             }
         } catch (final SQLException exception) {

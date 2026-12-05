@@ -1,11 +1,11 @@
 package com.damdamdeo.pulse.extension.common.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
-import java.io.IOException;
 import java.util.Objects;
 
 public final class OwnedByDeserializer extends StdDeserializer<OwnedBy> {
@@ -15,7 +15,8 @@ public final class OwnedByDeserializer extends StdDeserializer<OwnedBy> {
     }
 
     @Override
-    public OwnedBy deserialize(final JsonParser p, final DeserializationContext ctxt) throws IOException {
+    public OwnedBy deserialize(final JsonParser p,
+                               final DeserializationContext ctxt) throws JacksonException {
         Objects.requireNonNull(p);
         Objects.requireNonNull(ctxt);
         return new OwnedBy(p.getValueAsString());
