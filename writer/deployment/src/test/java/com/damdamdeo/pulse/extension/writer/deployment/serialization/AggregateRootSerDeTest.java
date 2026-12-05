@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.writer.deployment.serialization;
 
-import com.damdamdeo.pulse.extension.common.runtime.serialization.BusinessMapper;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.Domain;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
@@ -33,7 +33,7 @@ class AggregateRootSerDeTest {
             .withConfigurationResource("application.properties");
 
     @Inject
-    @BusinessMapper
+    @Domain
     ObjectMapper objectMapper;
 
     // language=json

@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.common.deployment.audience;
 
 import com.damdamdeo.pulse.extension.common.runtime.audience.JdbcPostgresExecutedByResolver;
-import com.damdamdeo.pulse.extension.common.runtime.serialization.BusinessMapper;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.Domain;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.encryption.Passphrase;
 import com.damdamdeo.pulse.extension.core.encryption.PassphraseProvider;
@@ -75,7 +75,7 @@ class JdbcPostgresExecutedByResolverTest {
     }
 
     @Inject
-    @BusinessMapper
+    @Domain
     ObjectMapper objectMapper;
 
     public void insert(final Event<?> event, final AggregateRoot<?> aggregateRoot, final OwnedBy ownedBy, final ExecutedBy executedBy) {

@@ -4,7 +4,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
 
-public abstract class MixinRegistrationBusinessObjectMapperCustomizer implements BusinessObjectMapperCustomizer {
+public abstract class MixinRegistrationDomainObjectMapperCustomizer implements DomainObjectMapperCustomizer {
 
     @Override
     public void customize(final JsonMapper.Builder builder) {

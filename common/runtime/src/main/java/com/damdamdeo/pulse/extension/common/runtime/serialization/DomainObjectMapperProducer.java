@@ -24,11 +24,11 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
 // In common because used by writer AND query test modules
 @Singleton
 @Unremovable
-public final class BusinessObjectMapperProducer {
+public final class DomainObjectMapperProducer {
 
     @Produces
-    @BusinessMapper
-    public ObjectMapper produceBusinessMapper(@All List<BusinessObjectMapperCustomizer> customizers) {
+    @Domain
+    public ObjectMapper produceBusinessMapper(@All List<DomainObjectMapperCustomizer> customizers) {
         final JsonMapper.Builder builder = JsonMapper.builder();
         customizers.forEach(customizer -> customizer.customize(builder));
         return customizeObjectMapper(builder);

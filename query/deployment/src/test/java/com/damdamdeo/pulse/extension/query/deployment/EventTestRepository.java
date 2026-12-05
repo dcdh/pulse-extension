@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
-import com.damdamdeo.pulse.extension.common.runtime.serialization.BusinessMapper;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.Domain;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
 import com.damdamdeo.pulse.extension.core.encryption.Passphrase;
 import com.damdamdeo.pulse.extension.core.encryption.PassphraseProvider;
@@ -31,7 +31,7 @@ public class EventTestRepository {
     PassphraseProvider passphraseProvider;
 
     @Inject
-    @BusinessMapper
+    @Domain
     ObjectMapper objectMapper;
 
     public void insert(final Event<?> event, final AggregateRoot<?> aggregateRoot, final OwnedBy ownedBy, final ExecutedBy executedBy) {

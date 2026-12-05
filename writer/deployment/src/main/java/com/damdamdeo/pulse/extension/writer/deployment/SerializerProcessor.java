@@ -31,7 +31,7 @@ public class SerializerProcessor {
                                                                      final CombinedIndexBuildItem indexItem) {
         final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
 
-        // Cf. BusinessObjectMapperProducer
+        // Cf. DomainObjectMapperProducer
         final SchemaGeneratorConfigBuilder schemaGeneratorConfigBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2020_12, OptionPreset.PLAIN_JSON);
         schemaGeneratorConfigBuilder
                 .without(Option.PUBLIC_STATIC_FIELDS)

@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.writer.deployment.serialization;
 
-import com.damdamdeo.pulse.extension.common.runtime.serialization.BusinessMapper;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.Domain;
 import com.damdamdeo.pulse.extension.core.Owner;
 import com.damdamdeo.pulse.extension.core.TodoChecklistId;
 import com.damdamdeo.pulse.extension.core.command.TodoItem;
@@ -41,7 +41,7 @@ class EventSerDeTest extends AbstractWriterTest {
             .withConfigurationResource("application.properties");
 
     @Inject
-    @BusinessMapper
+    @Domain
     ObjectMapper objectMapper;
 
     private final String listOfTodos =

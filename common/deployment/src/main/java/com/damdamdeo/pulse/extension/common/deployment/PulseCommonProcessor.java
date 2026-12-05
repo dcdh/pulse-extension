@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.build.report.deployment.content.CodeBlock;
 import com.damdamdeo.pulse.extension.build.report.deployment.content.Title;
 import com.damdamdeo.pulse.extension.common.deployment.items.ValidationErrorBuildItem;
 import com.damdamdeo.pulse.extension.common.runtime.SmallryeConfigApplicationNamingProvider;
-import com.damdamdeo.pulse.extension.common.runtime.serialization.BusinessObjectMapperProducer;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.DomainObjectMapperProducer;
 import com.damdamdeo.pulse.extension.common.runtime.serialization.CommonObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.common.runtime.serialization.PulseObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.compose.deployment.ComposeProcessor;
@@ -44,7 +44,7 @@ public class PulseCommonProcessor {
                 .addBeanClasses(
                         PulseObjectMapperCustomizer.class,
                         CommonObjectMapperCustomizer.class,
-                        BusinessObjectMapperProducer.class,
+                        DomainObjectMapperProducer.class,
                         SmallryeConfigApplicationNamingProvider.class)
                 .build());
         return additionalBeanBuildItems;
