@@ -39,7 +39,8 @@ public class BeansProcessor {
 
     @BuildStep
     AdditionalIndexedClassesBuildItem additionalIndexedClasses() {
-        return new AdditionalIndexedClassesBuildItem(QueryExceptionMapper.class.getName());
+        return new AdditionalIndexedClassesBuildItem(QueryExceptionMapper.class.getName(),
+                FileHttpCacheFilter.class.getName());
     }
 
     @BuildStep

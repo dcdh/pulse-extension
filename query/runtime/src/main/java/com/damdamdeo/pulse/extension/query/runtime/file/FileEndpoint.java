@@ -49,6 +49,7 @@ public class FileEndpoint {
 
     @GET
     @Path("{fileIdentifier}/download")
+    @CacheProcessing
     @Operation(
             summary = "Download a file",
             description = "Download a file identified by his identifier."

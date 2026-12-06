@@ -2,9 +2,9 @@ package com.damdamdeo.pulse.extension.query.deployment.file;
 
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.file.CustomMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.FileIdentifier;
 import com.damdamdeo.pulse.extension.core.query.file.Filename;
-import com.damdamdeo.pulse.extension.core.query.file.CustomMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.query.InputFile;
 import com.damdamdeo.pulse.extension.core.query.file.query.UploadQuery;
 import io.quarkus.builder.Version;
@@ -39,7 +39,8 @@ import java.util.Objects;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.greaterThan;
 
 /**
@@ -68,6 +69,7 @@ public class FileQueryUseCaseEndpointTest {
             .overrideRuntimeConfigKey("quarkus.cache.caffeine.\"file\".expire-after-write", "5s")
             // should trigger the schedule task
             .overrideRuntimeConfigKey("pulse.query.file.cleanup.every", "5s")
+            .overrideRuntimeConfigKey("pulse.query.file.cache-max-age", "60M")
             .overrideConfigKey("quarkus.oidc.client-id", "account")
             .setForcedDependencies(List.of(
                     Dependency.of("io.quarkus", "quarkus-oidc", Version.getVersion())
@@ -156,8 +158,10 @@ public class FileQueryUseCaseEndpointTest {
                 .log().all()
                 .get("/file/{fileIdentifier}/download")
                 .then()
+                .log().headers()
                 //.log().all() // file content
                 .statusCode(200)
+                .header("Cache-Control", "private, max-age=3600, must-revalidate")
                 .extract()
                 .asInputStream()) {
             Files.copy(inputStream, outputFile, StandardCopyOption.REPLACE_EXISTING);
