@@ -68,7 +68,8 @@ public class CodeGenerationProcessor {
                         final org.jboss.jandex.Type queryInterface = queryClassInfo.interfaceTypes().stream()
                                 .filter(t -> t.name().equals(DotName.createSimple(targetClass)))
                                 .findFirst()
-                                .orElseThrow();
+                                .orElseThrow(() -> new IllegalStateException(
+                                        "Should not be here %s %s!".formatted(targetClass, queryClassInfo)));
                         final ParameterizedType parameterizedType = queryInterface.asParameterizedType();
                         final Class<?> aggregateIdClass = classLoader.loadClass(
                                 parameterizedType.arguments().getFirst().name().toString());
