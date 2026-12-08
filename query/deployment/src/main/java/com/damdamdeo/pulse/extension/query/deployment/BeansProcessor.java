@@ -1,5 +1,6 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
+import com.damdamdeo.pulse.extension.core.AggregateVersion;
 import com.damdamdeo.pulse.extension.core.query.GenericQuery;
 import com.damdamdeo.pulse.extension.core.query.MultipleResultQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
@@ -40,7 +41,8 @@ public class BeansProcessor {
     @BuildStep
     AdditionalIndexedClassesBuildItem additionalIndexedClasses() {
         return new AdditionalIndexedClassesBuildItem(QueryExceptionMapper.class.getName(),
-                FileHttpCacheFilter.class.getName());
+                FileHttpCacheFilter.class.getName(),
+                AggregateVersion.class.getName());
     }
 
     @BuildStep
