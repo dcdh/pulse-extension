@@ -62,7 +62,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldReturnResultWhenEveryoneAllowsAccess() throws QueryException {
+    void shouldReturnResultWhenEveryoneAllowsAccess() throws QueryUseCaseException {
         // Given
         when(decorated.permissions()).thenReturn(List.of(new Everyone<>()));
         when(decorated.execute(INPUT)).thenReturn(result);
@@ -82,7 +82,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws QueryException {
+    void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws QueryUseCaseException {
         // Given
         when(decorated.execute(INPUT)).thenReturn(result);
         final VisibilityRoleRestricted<TodoId> visibilityRoleRestricted = new VisibilityRoleRestricted<>();
@@ -105,7 +105,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldExecutePermissionsInPriorityOrder() throws QueryException {
+    void shouldExecutePermissionsInPriorityOrder() throws QueryUseCaseException {
         // Given
         when(decorated.execute(INPUT)).thenReturn(result);
         final VisibilityRoleRestricted<TodoId> visibilityRoleRestricted = new VisibilityRoleRestricted<>();
@@ -128,7 +128,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws QueryException {
+    void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws QueryUseCaseException {
         // Given
         when(decorated.permissions()).thenReturn(List.of(new Everyone<>(), new VisibilityRoleRestricted<>()));
         when(decorated.execute(INPUT)).thenReturn(result);
@@ -146,7 +146,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldThrowUnauthorizedExceptionWhenNoAudienceAllowsAccess() throws QueryException {
+    void shouldThrowUnauthorizedExceptionWhenNoAudienceAllowsAccess() throws QueryUseCaseException {
         // Given
         doReturn(Set.of(ProjectionId.from(TodoId.USER_1_TODO_1))).when(result).projectionIds();
         when(decorated.execute(INPUT)).thenReturn(result);
@@ -160,7 +160,7 @@ class GuardQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> guardQuery.execute(INPUT))
-                        .isExactlyInstanceOf(QueryException.class)
+                        .isExactlyInstanceOf(QueryUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(UnauthorizedException.class),
                 () -> verify(decorated).permissions(),
@@ -177,7 +177,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldAppendTraceWhenAccessIsGranted() throws QueryException, TraceAppenderException {
+    void shouldAppendTraceWhenAccessIsGranted() throws QueryUseCaseException, TraceAppenderException {
         // Given
         when(decorated.permissions()).thenReturn(List.of(new Everyone<>()));
         when(decorated.execute(INPUT)).thenReturn(result);
@@ -192,7 +192,7 @@ class GuardQueryUseCaseTest {
     }
 
     @Test
-    void shouldThrowInfrastructureFailureWhenTraceAppendingFails() throws QueryException, TraceAppenderException {
+    void shouldThrowInfrastructureFailureWhenTraceAppendingFails() throws QueryUseCaseException, TraceAppenderException {
         // Given
         when(decorated.permissions()).thenReturn(List.of(new Everyone<>()));
         when(decorated.execute(INPUT)).thenReturn(result);
@@ -202,10 +202,10 @@ class GuardQueryUseCaseTest {
                         eq(TraceabilityDetails.INVOLVED_ONLY));
 
         // When / Then
-        final QueryException exception = assertThrows(QueryException.class, () -> guardQuery.execute(INPUT));
+        final QueryUseCaseException exception = assertThrows(QueryUseCaseException.class, () -> guardQuery.execute(INPUT));
 
         assertAll(
-                () -> assertEquals(QueryExceptionCode.INFRASTRUCTURE_FAILURE, exception.queryExceptionCode()),
+                () -> assertEquals(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE, exception.queryUseCaseExceptionCode()),
                 () -> verify(decorated).execute(INPUT),
                 () -> verify(decorated).traceabilityDetails(),
                 () -> verify(traceAppender).append(any(Input.class), any(), any(), any())

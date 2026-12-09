@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.job.JobName;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -30,7 +30,7 @@ class ExecutedBySpecificJobTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByIsSpecificJobName() throws QueryException {
+    void shouldAllowWhenExecutedByIsSpecificJobName() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificJob<TodoId> permission = new ExecutedBySpecificJob<>(new JobName("SampleJob"));
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -49,7 +49,7 @@ class ExecutedBySpecificJobTest {
     }
 
     @Test
-    void shouldDisallowWhenExecutedByIsSpecificJobName() throws QueryException {
+    void shouldDisallowWhenExecutedByIsSpecificJobName() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificJob<TodoId> permission = new ExecutedBySpecificJob<>(new JobName("SampleJob"));
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);

@@ -9,8 +9,8 @@ import com.damdamdeo.pulse.extension.core.command.CreationalCommand;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.usecase.permission.AnyEndUser;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 
@@ -33,7 +33,7 @@ public abstract class AbstractRegistrationDomainUseCase<K extends AggregateId, C
     }
 
     @Override
-    public final Handled<A, K> execute(final C registrationCommand) throws UseCaseException {
+    public final Handled<A, K> execute(final C registrationCommand) throws DomainUseCaseException {
         Objects.requireNonNull(registrationCommand);
         try {
             final ConnectionIdentifier connectionIdentifier = connectionIdentifierProvider.provide();
@@ -42,21 +42,21 @@ public abstract class AbstractRegistrationDomainUseCase<K extends AggregateId, C
             onUserNameRegistered(handled, registrationCommand);
             return handled;
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
-            throw new UseCaseException(exception, UseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
-            final UseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
-                case BUSINESS_FAILURE -> UseCaseExceptionCode.BUSINESS_FAILURE;
-                case INFRASTRUCTURE_FAILURE -> UseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
+            final DomainUseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
+                case BUSINESS_FAILURE -> DomainUseCaseExceptionCode.BUSINESS_FAILURE;
+                case INFRASTRUCTURE_FAILURE -> DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
             };
-            throw new UseCaseException(commandException, useCaseExceptionCode);
+            throw new DomainUseCaseException(commandException, useCaseExceptionCode);
         } catch (final DuplicateConnectionIdentifierException exception) {
-            throw new UseCaseException(exception, UseCaseExceptionCode.BUSINESS_FAILURE);
+            throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.BUSINESS_FAILURE);
         }
     }
 
     protected abstract K from(SequenceNumber sequenceNumber);
 
-    protected abstract void onUserNameRegistered(Handled<A, K> handled, C registrationCommand) throws UseCaseException;
+    protected abstract void onUserNameRegistered(Handled<A, K> handled, C registrationCommand) throws DomainUseCaseException;
 
     @Override
     public final List<Permission<K, C>> permissions() {

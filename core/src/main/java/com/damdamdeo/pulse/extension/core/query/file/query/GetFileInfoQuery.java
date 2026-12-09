@@ -35,13 +35,13 @@ public final class GetFileInfoQuery implements GenericQuery<FileIdentifier, File
     }
 
     @Override
-    public FileInfo execute(final FileIdentifier fileIdentifier) throws QueryException {
+    public FileInfo execute(final FileIdentifier fileIdentifier) throws QueryUseCaseException {
         Objects.requireNonNull(fileIdentifier);
         try {
             final ExecutionContext provided = executionContextProvider.provide();
             final List<String> visibilityRoles = backendUserVisibilityRolesProvider.provide();
             if (!provided.hasAnyRole(visibilityRoles)) {
-                throw new QueryException(new UnauthorizedException());
+                throw new QueryUseCaseException(new UnauthorizedException());
             }
             final EncryptedFileInfo encryptedFileInfo = fileRepository.getFileInfoByFileIdentifier(fileIdentifier);
             return new FileInfo(
@@ -57,7 +57,7 @@ public final class GetFileInfoQuery implements GenericQuery<FileIdentifier, File
                     customMetadataEncryption.decrypt(encryptedFileInfo.encryptedCustomMetadata())
             );
         } catch (final FileRepositoryException | MetadataEncryptionException exception) {
-            throw new QueryException(exception, QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 }

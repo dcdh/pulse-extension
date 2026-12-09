@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.AggregateIdDecomposer;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -43,7 +43,7 @@ class InExecutedByTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByIsEligible() throws UseCaseException, UnableToResolveException {
+    void shouldAllowWhenExecutedByIsEligible() throws DomainUseCaseException, UnableToResolveException {
         // Given
         final AggregateId aggregateId = TodoChecklistId.USER_1_TODO_1_1;
         final Set<AggregateId> uncompoundedAggregateIds = Set.of(TodoChecklistId.USER_1_TODO_1_1, TodoId.USER_1_TODO_1);
@@ -70,7 +70,7 @@ class InExecutedByTest {
     }
 
     @Test
-    void shouldReturnFalseWhenExecutedByIsNotEligible() throws UseCaseException, UnableToResolveException {
+    void shouldReturnFalseWhenExecutedByIsNotEligible() throws DomainUseCaseException, UnableToResolveException {
         // Given
         final ExecutedBy anotherExecutedBy = new ExecutedBy.EndUser(new Username("bob@mail.com"));
         final AggregateId aggregateId = TodoChecklistId.USER_1_TODO_1_1;
@@ -98,7 +98,7 @@ class InExecutedByTest {
     }
 
     @Test
-    void shouldResolveUncompoundedAggregateIds() throws UseCaseException, UnableToResolveException {
+    void shouldResolveUncompoundedAggregateIds() throws DomainUseCaseException, UnableToResolveException {
         // Given
         final AggregateId aggregateId = TodoChecklistId.USER_1_TODO_1_1;
         final Set<AggregateId> uncompoundedAggregateIds = Set.of(TodoChecklistId.USER_1_TODO_1_1, TodoId.USER_1_TODO_1);
@@ -135,8 +135,8 @@ class InExecutedByTest {
         when(executedByResolver.resolve(uncompoundedAggregateIds)).thenThrow(cause);
 
         // When
-        final UseCaseException exception = assertThrows(
-                UseCaseException.class,
+        final DomainUseCaseException exception = assertThrows(
+                DomainUseCaseException.class,
                 () -> new InExecutedBy<TodoChecklistId, AddNewTodoItem>().allow(TodoChecklistId.USER_1_TODO_1_1,
                         new AddNewTodoItem(TodoId.USER_1_TODO_1, "lorem ipsum"), permissionExecutionContext));
 

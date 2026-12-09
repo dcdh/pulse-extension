@@ -346,6 +346,46 @@ class OpenapiValidationTest {
                                                 }
                                             }
                                         }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "tags": [
@@ -381,6 +421,46 @@ class OpenapiValidationTest {
                                     },
                                     "500": {
                                         "description": "Internal Server Error",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
                                         "content": {
                                             "application/problem+json": {
                                                 "schema": {
@@ -426,6 +506,46 @@ class OpenapiValidationTest {
                                     },
                                     "500": {
                                         "description": "Internal Server Error",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
                                         "content": {
                                             "application/problem+json": {
                                                 "schema": {

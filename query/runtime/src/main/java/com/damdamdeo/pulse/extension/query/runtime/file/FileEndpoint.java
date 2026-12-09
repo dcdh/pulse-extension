@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.query.runtime.file;
 
 
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.query.file.*;
 import com.damdamdeo.pulse.extension.core.query.file.query.DownloadInput;
 import com.damdamdeo.pulse.extension.core.query.file.query.DownloadQuery;
@@ -111,7 +111,7 @@ public class FileEndpoint {
                             defaultValue = "INLINE"
                     )
             )
-            @QueryParam("contentDisposition") @DefaultValue("INLINE") final ContentDisposition contentDisposition) throws QueryException {
+            @QueryParam("contentDisposition") @DefaultValue("INLINE") final ContentDisposition contentDisposition) throws QueryUseCaseException {
         final FileContent content = downloadQuery.execute(new DownloadInput(fileIdentifier));
         return Response
                 .ok((StreamingOutput) output -> {
@@ -232,7 +232,7 @@ public class FileEndpoint {
                     required = true,
                     schema = @Schema(type = SchemaType.STRING)
             )
-            @PathParam("fileIdentifier") final FileIdentifier fileIdentifier) throws QueryException {
+            @PathParam("fileIdentifier") final FileIdentifier fileIdentifier) throws QueryUseCaseException {
         return FileInfoDTO.from(getFileInfoQuery.execute(fileIdentifier));
     }
 
@@ -271,7 +271,7 @@ public class FileEndpoint {
                     required = true,
                     schema = @Schema(type = SchemaType.STRING)
             )
-            @PathParam("fileIdentifier") final FileIdentifier fileIdentifier) throws QueryException {
+            @PathParam("fileIdentifier") final FileIdentifier fileIdentifier) throws QueryUseCaseException {
         return getTraceByFileIdentifierQuery.execute(fileIdentifier).stream().map(TraceabilityDTO::from).toList();
     }
 }

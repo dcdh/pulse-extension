@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.usecase.CreateTodoDomainUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.MarkTodoAsDoneUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import io.quarkus.scheduler.Scheduler;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
@@ -42,7 +42,7 @@ class ScheduledJobRegistrarTest {
 
     @Test
     @RunOnVertxContext(runOnEventLoop = false)
-    void shouldExecuteScheduledJob() throws UseCaseException {
+    void shouldExecuteScheduledJob() throws DomainUseCaseException {
         // Given
         final Handled<TodoAggregateRoot, TodoId> loremIpsum = createTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
         markTodoAsDoneUseCase.execute(new MarkTodoAsDone(loremIpsum.id()));

@@ -24,12 +24,12 @@ public abstract class PaginatedResultGuardQueryUseCase<A extends AggregateId, I 
     }
 
     @Override
-    public final R execute(final I input, final Pagination pagination) throws QueryException {
+    public final R execute(final I input, final Pagination pagination) throws QueryUseCaseException {
         Objects.requireNonNull(input);
         Objects.requireNonNull(pagination);
         return internalExecution(new QueryCallable<R>() {
             @Override
-            public R execute() throws QueryException {
+            public R execute() throws QueryUseCaseException {
                 return decorated.execute(input, pagination);
             }
         }, input);

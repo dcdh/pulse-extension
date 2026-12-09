@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.core.usecase.permission;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -18,7 +18,7 @@ class EveryoneTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldReturnDecoratedResultWhenExecute() throws UseCaseException {
+    void shouldReturnDecoratedResultWhenExecute() throws DomainUseCaseException {
         // Given
 
         // When

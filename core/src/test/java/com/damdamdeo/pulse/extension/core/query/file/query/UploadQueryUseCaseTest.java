@@ -11,8 +11,8 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameEncoder;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
-import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.file.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -116,8 +116,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.CONFLICT)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.CONFLICT)
                         .hasCauseInstanceOf(FileAlreadyUploadedException.class),
                 () -> verify(fileRepository).exists(inputFile.fileIdentifier()),
                 () -> verifyNoInteractions(executionContextProvider, encryptionService, imageMetadataExtractor, uploadedAtProvider),
@@ -133,8 +133,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.FAIL_FAST_CONDITION_NOT_MET)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.FAIL_FAST_CONDITION_NOT_MET)
                         .hasCauseInstanceOf(MaxFileSizeReachedException.class),
                 () -> verifyNoInteractions(fileRepository, executionContextProvider, encryptionService, imageMetadataExtractor, uploadedAtProvider)
         );
@@ -153,8 +153,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                         .cause()
                         .isSameAs(exception),
                 () -> verify(fileRepository).exists(inputFile.fileIdentifier()),
@@ -178,8 +178,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                         .cause()
                         .isSameAs(exception),
                 () -> verify(imageMetadataExtractor).extract(any(InputStream.class), eq(inputFile.contentType())),
@@ -199,8 +199,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                         .cause()
                         .isSameAs(exception),
                 () -> verify(fileRepository).exists(inputFile.fileIdentifier()),
@@ -233,8 +233,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                         .cause()
                         .isSameAs(exception),
                 () -> verify(fileRepository).store(any(EncryptedFileInfo.class), eq(encrypted)),
@@ -264,8 +264,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                         .cause()
                         .isSameAs(exception),
                 () -> verify(fileRepository).exists(any()),
@@ -299,8 +299,8 @@ public class UploadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(inputFile))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                         .cause()
                         .isSameAs(exception),
                 () -> verify(fileRepository).exists(any()),

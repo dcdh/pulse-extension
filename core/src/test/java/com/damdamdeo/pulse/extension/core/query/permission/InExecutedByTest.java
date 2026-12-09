@@ -42,7 +42,7 @@ class InExecutedByTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByIsEligible() throws QueryException, UnableToResolveException {
+    void shouldAllowWhenExecutedByIsEligible() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
         final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
@@ -75,7 +75,7 @@ class InExecutedByTest {
     }
 
     @Test
-    void shouldDisallowWhenExecutedByIsNotEligible() throws QueryException, UnableToResolveException {
+    void shouldDisallowWhenExecutedByIsNotEligible() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
         final ExecutedBy anotherExecutedBy = new ExecutedBy.EndUser(new Username("bob@mail.com"));
@@ -108,7 +108,7 @@ class InExecutedByTest {
     }
 
     @Test
-    void shouldResolveUncompoundedAggregateIds() throws QueryException, UnableToResolveException {
+    void shouldResolveUncompoundedAggregateIds() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
         final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
@@ -139,7 +139,7 @@ class InExecutedByTest {
     }
 
     @Test
-    void shouldThrowQueryExceptionWhenExecutedByCannotBeResolved() throws QueryException, UnableToResolveException {
+    void shouldThrowQueryExceptionWhenExecutedByCannotBeResolved() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
         final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
@@ -153,13 +153,13 @@ class InExecutedByTest {
         when(executedByResolver.resolve(uncompoundedAggregateIds)).thenThrow(cause);
 
         // When
-        final QueryException exception = Assertions.assertThrows(
-                QueryException.class,
+        final QueryUseCaseException exception = Assertions.assertThrows(
+                QueryUseCaseException.class,
                 () -> permission.allow(projectionId, permissionExecutionContext));
 
         // Then
         assertAll(
-                () -> assertEquals(QueryExceptionCode.INFRASTRUCTURE_FAILURE, exception.queryExceptionCode()),
+                () -> assertEquals(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE, exception.queryUseCaseExceptionCode()),
                 () -> assertSame(cause, exception.getCause()),
                 () -> verify(permissionExecutionContext).executionContextProvider(),
                 () -> verify(permissionExecutionContext).aggregateIdDecomposer(),

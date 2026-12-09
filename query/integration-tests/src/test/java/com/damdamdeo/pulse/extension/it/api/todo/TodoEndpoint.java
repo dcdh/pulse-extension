@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.it.api.todo;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.ListDoneTodos;
 import com.damdamdeo.pulse.extension.core.query.ListDoneTodosQueryUseCase;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -26,7 +26,7 @@ public class TodoEndpoint {
 
     @GET
     @Path("/done")
-    public List<TodoDTO> listDoneTodos() throws QueryException {
+    public List<TodoDTO> listDoneTodos() throws QueryUseCaseException {
         return listDoneTodosQueryUseCase.execute(new ListDoneTodos(), Pagination.all()).projections().stream()
                 .map(TodoDTO::new)
                 .toList();

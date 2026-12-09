@@ -8,8 +8,8 @@ import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
 
 import java.util.Objects;
 
@@ -28,7 +28,7 @@ public abstract class AbstractUpdateUserNameUseCase<K extends AggregateId, C ext
     }
 
     @Override
-    public final Handled<A, K> execute(final C updateUserNameCommand) throws UseCaseException {
+    public final Handled<A, K> execute(final C updateUserNameCommand) throws DomainUseCaseException {
         Objects.requireNonNull(updateUserNameCommand);
         try {
             final ConnectionIdentifier connectionIdentifier = connectionIdentifierProvider.provide();
@@ -41,15 +41,15 @@ public abstract class AbstractUpdateUserNameUseCase<K extends AggregateId, C ext
             onUserNameUpdated(handled, updateUserNameCommand);
             return handled;
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
-            throw new UseCaseException(exception, UseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
-            final UseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
-                case BUSINESS_FAILURE -> UseCaseExceptionCode.BUSINESS_FAILURE;
-                case INFRASTRUCTURE_FAILURE -> UseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
+            final DomainUseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
+                case BUSINESS_FAILURE -> DomainUseCaseExceptionCode.BUSINESS_FAILURE;
+                case INFRASTRUCTURE_FAILURE -> DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
             };
-            throw new UseCaseException(commandException, useCaseExceptionCode);
+            throw new DomainUseCaseException(commandException, useCaseExceptionCode);
         }
     }
 
-    protected abstract void onUserNameUpdated(Handled<A, K> handled, C updateUserNameCommand) throws UseCaseException;
+    protected abstract void onUserNameUpdated(Handled<A, K> handled, C updateUserNameCommand) throws DomainUseCaseException;
 }

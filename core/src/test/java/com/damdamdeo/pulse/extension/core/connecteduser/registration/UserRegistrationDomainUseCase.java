@@ -8,7 +8,7 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProvider;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepository;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 
 import java.util.Objects;
 
@@ -26,7 +26,7 @@ public class UserRegistrationDomainUseCase extends AbstractRegistrationDomainUse
     }
 
     @Override
-    protected void onUserNameRegistered(final Handled<User, UserId> handled, final RegisterUser registrationCommand) throws UseCaseException {
+    protected void onUserNameRegistered(final Handled<User, UserId> handled, final RegisterUser registrationCommand) throws DomainUseCaseException {
         Objects.requireNonNull(handled);
         Objects.requireNonNull(registrationCommand);
     }

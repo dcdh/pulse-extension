@@ -20,7 +20,7 @@ public class ListDoneTodosQueryUseCase implements PaginatedResultQueryUseCase<To
     }
 
     @Override
-    public MultiplePageableResult<TodoId, TodoProjection> execute(final ListDoneTodos input, final Pagination pagination) throws QueryException {
+    public MultiplePageableResult<TodoId, TodoProjection> execute(final ListDoneTodos input, final Pagination pagination) throws QueryUseCaseException {
         Objects.requireNonNull(input);
         Objects.requireNonNull(pagination);
         final List<TodoProjection> doneTodos = todoRepository.findAll().stream()

@@ -39,7 +39,7 @@ class GuardQueryUseCaseTest {
     static class NoAudienceQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection>> {
 
         @Override
-        public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryException {
+        public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryUseCaseException {
             return new MultipleResult<>(List.of());
         }
 
@@ -78,7 +78,7 @@ class GuardQueryUseCaseTest {
         StubQueryUseCaseCaller stubQueryUseCaseCaller;
 
         @Override
-        public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryException {
+        public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryUseCaseException {
             Objects.requireNonNull(input);
             stubQueryUseCaseCaller.add("execute");
             return delegate.execute(input);
@@ -97,8 +97,8 @@ class GuardQueryUseCaseTest {
     @Test
     void shouldFailWhenNoAudienceIsDefined() {
         assertThatThrownBy(() -> noAudienceQueryUseCase.execute(new ListTodos()))
-                .isExactlyInstanceOf(QueryException.class)
-                .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.FORBIDDEN)
+                .isExactlyInstanceOf(QueryUseCaseException.class)
+                .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.FORBIDDEN)
                 .cause()
                 .isExactlyInstanceOf(UnauthorizedException.class);
         assertThat(stubQueryUseCaseCaller.called()).containsExactly("permissions", "permissions", "execute");

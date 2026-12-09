@@ -22,20 +22,20 @@ public abstract class AbstractCreationalDomainUseCase<K extends AggregateId, C e
     }
 
     @Override
-    public final Handled<A, K> execute(final C command) throws UseCaseException {
+    public final Handled<A, K> execute(final C command) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         try {
             final C processedCommand = onBefore(command);
             final Handled<A, K> handled = commandHandler.handle(creational(processedCommand), processedCommand, duplicateAggregateException());
             return onAfter(command, handled);
         } catch (final UseCaseExecutionException useCaseExecutionException) {
-            throw new UseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
+            throw new DomainUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final CommandException commandException) {
-            final UseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
-                case BUSINESS_FAILURE -> UseCaseExceptionCode.BUSINESS_FAILURE;
-                case INFRASTRUCTURE_FAILURE -> UseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
+            final DomainUseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
+                case BUSINESS_FAILURE -> DomainUseCaseExceptionCode.BUSINESS_FAILURE;
+                case INFRASTRUCTURE_FAILURE -> DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
             };
-            throw new UseCaseException(commandException, useCaseExceptionCode);
+            throw new DomainUseCaseException(commandException, useCaseExceptionCode);
         }
     }
 

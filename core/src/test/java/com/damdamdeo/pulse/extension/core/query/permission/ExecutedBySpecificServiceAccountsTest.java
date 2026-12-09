@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -33,7 +33,7 @@ class ExecutedBySpecificServiceAccountsTest {
     private static final ExecutedBy.ServiceAccount PAYMENT = new ExecutedBy.ServiceAccount("payment");
 
     @Test
-    void shouldAllowWhenExecutedByIsOneOfSpecificServiceAccounts() throws QueryException {
+    void shouldAllowWhenExecutedByIsOneOfSpecificServiceAccounts() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId> permission = new ExecutedBySpecificServiceAccounts<>("checkout", "payment");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -52,7 +52,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByMatchesSecondSpecificServiceAccount() throws QueryException {
+    void shouldAllowWhenExecutedByMatchesSecondSpecificServiceAccount() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId> permission = new ExecutedBySpecificServiceAccounts<>("checkout", "payment");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -71,7 +71,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldDisallowWhenExecutedByIsNotOneOfSpecificServiceAccounts() throws QueryException {
+    void shouldDisallowWhenExecutedByIsNotOneOfSpecificServiceAccounts() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId> permission = new ExecutedBySpecificServiceAccounts<>("checkout", "payment");
         final ExecutedBy.ServiceAccount charlie = new ExecutedBy.ServiceAccount("charlie");
@@ -91,7 +91,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldDisallowWhenSpecificServiceAccountsAreEmpty() throws QueryException {
+    void shouldDisallowWhenSpecificServiceAccountsAreEmpty() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId> permission = new ExecutedBySpecificServiceAccounts<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -110,7 +110,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldNotMatchEndUserWithSameName() throws QueryException {
+    void shouldNotMatchEndUserWithSameName() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId> permission = new ExecutedBySpecificServiceAccounts<>("checkout");
         final ExecutedBy.EndUser endUser = new ExecutedBy.EndUser(new Username("alice@mail.com"));

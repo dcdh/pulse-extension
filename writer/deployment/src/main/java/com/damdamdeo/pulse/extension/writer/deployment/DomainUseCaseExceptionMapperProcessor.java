@@ -1,13 +1,13 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.writer.runtime.BusinessExceptionMapper;
+import com.damdamdeo.pulse.extension.writer.runtime.DomainUseCaseExceptionMapper;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
 
-public class BusinessExceptionMapperProcessor {
+public class DomainUseCaseExceptionMapperProcessor {
 
     @BuildStep
     AdditionalIndexedClassesBuildItem additionalIndexedClasses() {
-        return new AdditionalIndexedClassesBuildItem(BusinessExceptionMapper.class.getName());
+        return new AdditionalIndexedClassesBuildItem(DomainUseCaseExceptionMapper.class.getName());
     }
 }

@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProvider;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepository;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 
@@ -23,7 +23,7 @@ public class UserUpdateUserNameUseCase extends AbstractUpdateUserNameUseCase<Use
     }
 
     @Override
-    protected void onUserNameUpdated(final Handled<User, UserId> handled, final UserUpdateUsername updateUserNameCommand) throws UseCaseException {
+    protected void onUserNameUpdated(final Handled<User, UserId> handled, final UserUpdateUsername updateUserNameCommand) throws DomainUseCaseException {
         Objects.requireNonNull(handled);
         Objects.requireNonNull(updateUserNameCommand);
     }

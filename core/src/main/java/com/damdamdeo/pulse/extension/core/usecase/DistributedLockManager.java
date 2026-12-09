@@ -9,5 +9,5 @@ public interface DistributedLockManager {
 
     <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> Handled<A, K> executeWithLock(C command,
                                                                                                             UseCaseExecutor<K, C, A> useCaseExecutor)
-            throws LockingException, UseCaseException;
+            throws LockingException, DomainUseCaseException;
 }

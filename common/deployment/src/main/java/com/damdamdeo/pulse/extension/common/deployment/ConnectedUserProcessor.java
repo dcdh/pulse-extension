@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.common.deployment;
 import com.damdamdeo.pulse.extension.common.runtime.connecteduser.ConnectedUserNotAvailableUserProvider;
 import com.damdamdeo.pulse.extension.common.runtime.connecteduser.QuarkusOidcConnectedUserProvider;
 import com.damdamdeo.pulse.extension.core.connecteduser.DefaultConnectedUserFacade;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.AnnotationsTransformerBuildItem;
 import io.quarkus.arc.processor.DotNames;
@@ -43,7 +43,7 @@ public class ConnectedUserProcessor {
     AnnotationsTransformerBuildItem addTransactionalToUseCases(final CombinedIndexBuildItem combinedIndexBuildItem) {
         final IndexView index = combinedIndexBuildItem.getIndex();
         final AnnotationValue valueUseCaseException = AnnotationValue.createClassValue("", Type.create(
-                DotName.createSimple(UseCaseException.class),
+                DotName.createSimple(DomainUseCaseException.class),
                 Type.Kind.CLASS
         ));
         // RuntimeException likes TechnicalException are always rolled back.

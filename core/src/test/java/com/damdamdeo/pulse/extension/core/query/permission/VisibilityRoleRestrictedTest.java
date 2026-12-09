@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesP
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.Input;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -37,7 +37,7 @@ class VisibilityRoleRestrictedTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByHasOneOfVisibilityRoles() throws QueryException {
+    void shouldAllowWhenExecutedByHasOneOfVisibilityRoles() throws QueryUseCaseException {
         // Given
         final VisibilityRoleRestricted<TodoId> permission = new VisibilityRoleRestricted<>();
         final List<String> visibilityRoles = List.of("ADMIN", "USER");
@@ -62,7 +62,7 @@ class VisibilityRoleRestrictedTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByHasFirstVisibilityRole() throws QueryException {
+    void shouldAllowWhenExecutedByHasFirstVisibilityRole() throws QueryUseCaseException {
         // Given
         final VisibilityRoleRestricted<TodoId> permission = new VisibilityRoleRestricted<>();
         final List<String> visibilityRoles = List.of("ADMIN", "USER");
@@ -86,7 +86,7 @@ class VisibilityRoleRestrictedTest {
     }
 
     @Test
-    void shouldDisallowWhenExecutedByHasNoneOfVisibilityRoles() throws QueryException {
+    void shouldDisallowWhenExecutedByHasNoneOfVisibilityRoles() throws QueryUseCaseException {
         // Given
         final VisibilityRoleRestricted<TodoId> permission = new VisibilityRoleRestricted<>();
         final List<String> visibilityRoles = List.of("ADMIN", "USER");
@@ -112,7 +112,7 @@ class VisibilityRoleRestrictedTest {
     }
 
     @Test
-    void shouldDisallowWhenVisibilityRolesAreEmpty() throws QueryException {
+    void shouldDisallowWhenVisibilityRolesAreEmpty() throws QueryUseCaseException {
         // Given
         final VisibilityRoleRestricted<TodoId> permission = new VisibilityRoleRestricted<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);

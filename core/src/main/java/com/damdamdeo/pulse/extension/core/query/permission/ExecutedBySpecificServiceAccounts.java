@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.Objects;
 import java.util.Set;
@@ -21,7 +21,7 @@ public record ExecutedBySpecificServiceAccounts<A extends AggregateId>(
 
     @Override
     public boolean allow(final ProjectionId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
-            throws QueryException {
+            throws QueryUseCaseException {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();

@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,7 +46,7 @@ class OrPermissionTest {
 
     @ParameterizedTest
     @MethodSource("provide")
-    void shouldAllowPermissionOnAggregateCommandPermissionExecutionContext(final Owner givenOwner, final boolean givenUserValidity, final boolean expected) throws UseCaseException {
+    void shouldAllowPermissionOnAggregateCommandPermissionExecutionContext(final Owner givenOwner, final boolean givenUserValidity, final boolean expected) throws DomainUseCaseException {
         // Given
         doReturn(givenOwner).when(ownerQuery).getByTodoId(TodoId.USER_1_TODO_1);
         doReturn(givenUserValidity).when(userValidity).isValid(userId);
@@ -61,7 +61,7 @@ class OrPermissionTest {
 
     @ParameterizedTest
     @MethodSource("provide")
-    void shouldAllowPermissionOnCommandPermissionExecutionContext(final Owner givenOwner, final boolean givenUserValidity, final boolean expected) throws UseCaseException {
+    void shouldAllowPermissionOnCommandPermissionExecutionContext(final Owner givenOwner, final boolean givenUserValidity, final boolean expected) throws DomainUseCaseException {
         // Given
         doReturn(givenOwner).when(ownerQuery).getByTodoId(TodoId.USER_1_TODO_1);
         doReturn(givenUserValidity).when(userValidity).isValid(userId);

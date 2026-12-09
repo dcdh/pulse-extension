@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.hashing.Hash;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -68,7 +68,7 @@ class AbstractRegistrationDomainUseCaseTest {
         when(connectionIdentifierProvider.provide()).thenThrow(cause);
 
         // When
-        final UseCaseException exception = assertThrows(UseCaseException.class, () -> useCase.execute(command));
+        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertAll(
@@ -93,7 +93,7 @@ class AbstractRegistrationDomainUseCaseTest {
                 .store(connectionIdentifier, user.id());
 
         // When
-        final UseCaseException exception = assertThrows(UseCaseException.class, () -> useCase.execute(command));
+        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertAll(
@@ -117,7 +117,7 @@ class AbstractRegistrationDomainUseCaseTest {
                 .store(connectionIdentifier, user.id());
 
         // When
-        final UseCaseException exception = assertThrows(UseCaseException.class, () -> useCase.execute(command));
+        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertSame(cause, exception.getCause());

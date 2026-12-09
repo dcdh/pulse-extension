@@ -54,7 +54,7 @@ class GuardDomainUseCaseTest {
     DistributedLockManager distributedLockManager = new DistributedLockManager() {
 
         @Override
-        public <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> Handled<A, K> executeWithLock(final C command, final UseCaseExecutor<K, C, A> useCaseExecutor) throws LockingException, UseCaseException {
+        public <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> Handled<A, K> executeWithLock(final C command, final UseCaseExecutor<K, C, A> useCaseExecutor) throws LockingException, DomainUseCaseException {
             if (INPUT_LOCKING_EXCEPTION.equals(command)) {
                 throw new LockingException(new RuntimeException("BOOM"));
             }
@@ -116,7 +116,7 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldReturnResultWhenEveryoneAllowsAccess() throws UseCaseException, CommandException {
+    void shouldReturnResultWhenEveryoneAllowsAccess() throws DomainUseCaseException, CommandException {
         // Given
         decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
@@ -138,7 +138,7 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws UseCaseException, CommandException {
+    void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws DomainUseCaseException, CommandException {
         // Given
         decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
@@ -160,7 +160,7 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldExecutePermissionsInPriorityOrder() throws UseCaseException, CommandException {
+    void shouldExecutePermissionsInPriorityOrder() throws DomainUseCaseException, CommandException {
         // Given
         decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
@@ -181,7 +181,7 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws UseCaseException, CommandException {
+    void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws DomainUseCaseException, CommandException {
         // Given
         decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
@@ -218,7 +218,7 @@ class GuardDomainUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> guardDomainUseCase.execute(INPUT))
-                        .isExactlyInstanceOf(UseCaseException.class)
+                        .isExactlyInstanceOf(DomainUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(UnauthorizedException.class),
                 () -> assertThat(decorated.called()).containsExactly("permissions"),
@@ -240,7 +240,7 @@ class GuardDomainUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> guardDomainUseCase.execute(INPUT))
-                        .isExactlyInstanceOf(UseCaseException.class)
+                        .isExactlyInstanceOf(DomainUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(CommandException.class)
                         .cause()
@@ -262,7 +262,7 @@ class GuardDomainUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> guardDomainUseCase.execute(INPUT_LOCKING_EXCEPTION))
-                        .isExactlyInstanceOf(UseCaseException.class)
+                        .isExactlyInstanceOf(DomainUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(LockingException.class)
                         .cause()

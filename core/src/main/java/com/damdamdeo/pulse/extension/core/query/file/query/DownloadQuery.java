@@ -12,8 +12,8 @@ import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
 import com.damdamdeo.pulse.extension.core.query.GenericQuery;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
-import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
 import com.damdamdeo.pulse.extension.core.query.file.EncryptedFileInfo;
 import com.damdamdeo.pulse.extension.core.query.file.FileContent;
@@ -27,6 +27,8 @@ import com.damdamdeo.pulse.extension.core.query.file.traceability.TokenApplierEx
 import java.util.List;
 import java.util.Objects;
 
+// TODO extract into another module File
+// TODO do not use a QueryUseCaseException, use a DownloadException instead
 public final class DownloadQuery implements GenericQuery<DownloadInput, FileContent> {
 
     private final FileRepository fileRepository;
@@ -57,7 +59,7 @@ public final class DownloadQuery implements GenericQuery<DownloadInput, FileCont
     }
 
     @Override
-    public FileContent execute(final DownloadInput downloadInput) throws QueryException {
+    public FileContent execute(final DownloadInput downloadInput) throws QueryUseCaseException {
         Objects.requireNonNull(downloadInput);
         try {
             final ExecutionContext provided = executionContextProvider.provide();
@@ -68,7 +70,7 @@ public final class DownloadQuery implements GenericQuery<DownloadInput, FileCont
             if (!uploader
                     && !provided.hasAnyRole(visibilityRoles)
                     && executedByResolver.resolve(encryptedFileInfo.ownedBy()).stream().noneMatch(executedByEligible -> provided.executedBy().equals(executedByEligible))) {
-                throw new QueryException(new UnauthorizedException());
+                throw new QueryUseCaseException(new UnauthorizedException());
             }
             final FileContent fileContent = fileRepository.getFileContentByFileIdentifier(downloadInput.fileIdentifier());
             final Decrypted<FileContent> decryptedFileContent = decryptionService.decrypt(Encrypted.of(fileContent.content(), fileContent.contentLength().contentLength()), encryptedFileInfo.ownedBy(),
@@ -83,7 +85,7 @@ public final class DownloadQuery implements GenericQuery<DownloadInput, FileCont
             return tokenApplier.apply(filigranedFileContent, encryptedFileInfo.ownedBy());
         } catch (final FileRepositoryException | UnableToResolveException
                        | DecryptionException | TokenApplierException | UnableToApplyFiligraneException exception) {
-            throw new QueryException(exception, QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 }

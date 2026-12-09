@@ -46,7 +46,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
     }
 
     @Override
-    public final Handled<A, K> execute(final C command) throws UseCaseException {
+    public final Handled<A, K> execute(final C command) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         final List<Permission<K, C>> permissions = decorated.permissions();
         final PermissionExecutionContext context = new PermissionExecutionContext(executionContextProvider,
@@ -69,7 +69,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                             try {
                                 final Handled<A, K> executed = distributedLockManager.executeWithLock(command, new UseCaseExecutor<K, C, A>() {
                                     @Override
-                                    public Handled<A, K> execute(final C command) throws UseCaseException {
+                                    public Handled<A, K> execute(final C command) throws DomainUseCaseException {
                                         Objects.requireNonNull(command);
                                         return decorated.execute(command);
                                     }
@@ -77,23 +77,23 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                                 traceAppender.append(command, executed.events(), ExecutionStatus.SUCCESS);
                                 return executed;
                             } catch (final LockingException exception) {
-                                throw new UseCaseException(exception, UseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+                                throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
                             }
                         }
                     }
                     traceAppender.append(command, List.of(), ExecutionStatus.FAILED_UNAUTHORIZED);
                     throw new UnauthorizedException();
-                } catch (final UseCaseException exception) {
-                    if (UseCaseExceptionCode.BUSINESS_FAILURE.equals(exception.useCaseExceptionCode())) {
+                } catch (final DomainUseCaseException exception) {
+                    if (DomainUseCaseExceptionCode.BUSINESS_FAILURE.equals(exception.domainUseCaseExceptionCode())) {
                         traceAppender.append(command, List.of(), ExecutionStatus.FAILED_BUSINESS);
                     }
                     throw exception;
                 }
             }
         } catch (final UnauthorizedException exception) {
-            throw new UseCaseException(new UnauthorizedException());
+            throw new DomainUseCaseException(new UnauthorizedException());
         } catch (final TraceAppenderException exception) {
-            throw new UseCaseException(exception, UseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 

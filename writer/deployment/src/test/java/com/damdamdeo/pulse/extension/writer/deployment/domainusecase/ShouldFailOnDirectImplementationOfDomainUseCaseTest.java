@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
@@ -44,7 +44,7 @@ class ShouldFailOnDirectImplementationOfDomainUseCaseTest {
     static class CreateTodoDomainUseCase implements DomainUseCase<TodoId, CreateTodo, TodoAggregateRoot> {
 
         @Override
-        public Handled<TodoAggregateRoot, TodoId> execute(final CreateTodo command) throws UseCaseException {
+        public Handled<TodoAggregateRoot, TodoId> execute(final CreateTodo command) throws DomainUseCaseException {
             throw new IllegalStateException("Should not be called");
         }
 

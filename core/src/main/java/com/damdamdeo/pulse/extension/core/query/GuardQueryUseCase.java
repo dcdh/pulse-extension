@@ -38,7 +38,7 @@ public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, 
         this.traceAppender = Objects.requireNonNull(traceAppender);
     }
 
-    protected final R internalExecution(final QueryCallable<R> queryCallable, final Input input) throws QueryException {
+    protected final R internalExecution(final QueryCallable<R> queryCallable, final Input input) throws QueryUseCaseException {
         Objects.requireNonNull(queryCallable);
         Objects.requireNonNull(input);
         final List<Permission<A>> permissions = decorated.permissions();
@@ -67,10 +67,10 @@ public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, 
             } else {
                 traceAppender.append(input, result.projections(), ExecutionStatus.FAILED_UNAUTHORIZED,
                         decorated.traceabilityDetails());
-                throw new QueryException(new UnauthorizedException());
+                throw new QueryUseCaseException(new UnauthorizedException());
             }
         } catch (final TraceAppenderException exception) {
-            throw new QueryException(exception, QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 

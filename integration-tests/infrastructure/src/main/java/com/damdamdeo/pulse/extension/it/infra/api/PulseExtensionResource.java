@@ -21,9 +21,9 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProviderException;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepositoryException;
 import com.damdamdeo.pulse.extension.core.query.MultipleResult;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import com.damdamdeo.pulse.extension.it.domain.CreationalWorkflow;
 import com.damdamdeo.pulse.extension.it.domain.InitialiserCommand;
 import com.damdamdeo.pulse.extension.it.domain.ListTodos;
@@ -186,7 +186,7 @@ public class PulseExtensionResource {
                     databaseConnectionIdentifiers,
                     aggregateRoots,
                     events, vaultKeys)).build();
-        } catch (final UseCaseException exception) {
+        } catch (final DomainUseCaseException exception) {
             return Response.serverError().entity(exception.getMessage()).build();
         }
     }
@@ -222,7 +222,7 @@ public class PulseExtensionResource {
 
     @GET
     @Path("/failingProjectionQuery")
-    public MultipleResult<TodoId, TodoProjection> failingProjectionQuery() throws QueryException {
+    public MultipleResult<TodoId, TodoProjection> failingProjectionQuery() throws QueryUseCaseException {
         return failingProjectionQuery.execute(new ListTodos());
     }
 }

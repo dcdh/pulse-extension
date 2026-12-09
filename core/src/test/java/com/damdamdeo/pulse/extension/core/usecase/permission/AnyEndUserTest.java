@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.core.usecase.permission;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -20,7 +20,7 @@ class AnyEndUserTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenEndUserExecute() throws UseCaseException {
+    void shouldAllowWhenEndUserExecute() throws DomainUseCaseException {
         // Given
         when(permissionExecutionContext.isEndUser()).thenReturn(true);
 
@@ -35,7 +35,7 @@ class AnyEndUserTest {
     }
 
     @Test
-    void shouldReturnFalseWhenNotAnEndUser() throws UseCaseException {
+    void shouldReturnFalseWhenNotAnEndUser() throws DomainUseCaseException {
         // Given
         when(permissionExecutionContext.isEndUser()).thenReturn(false);
 

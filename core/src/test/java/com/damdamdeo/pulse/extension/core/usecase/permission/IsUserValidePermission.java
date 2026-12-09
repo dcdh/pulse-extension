@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 
 import java.util.Objects;
 
@@ -19,7 +19,7 @@ public final class IsUserValidePermission<C extends Command<TodoId>> extends Spe
     }
 
     @Override
-    public boolean allow(final TodoId aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws UseCaseException {
+    public boolean allow(final TodoId aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
@@ -27,7 +27,7 @@ public final class IsUserValidePermission<C extends Command<TodoId>> extends Spe
     }
 
     @Override
-    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws UseCaseException {
+    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
         return userValidity.isValid(userId);

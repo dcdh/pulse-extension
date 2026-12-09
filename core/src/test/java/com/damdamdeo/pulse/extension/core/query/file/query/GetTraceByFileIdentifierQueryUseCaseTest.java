@@ -9,8 +9,8 @@ import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
-import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
 import com.damdamdeo.pulse.extension.core.query.file.FileIdentifier;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.*;
@@ -122,8 +122,8 @@ class GetTraceByFileIdentifierQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(fileIdentifier))
-                        .isInstanceOf(QueryException.class)
-                        .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.FORBIDDEN)
+                        .isInstanceOf(QueryUseCaseException.class)
+                        .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.FORBIDDEN)
                         .hasCauseInstanceOf(UnauthorizedException.class),
                 () -> verify(executionContextProvider).provide(),
                 () -> verify(backendUserVisibilityRolesProvider).provide(),
@@ -149,8 +149,8 @@ class GetTraceByFileIdentifierQueryUseCaseTest {
 
         // When / Then
         assertThatThrownBy(() -> query.execute(GIVEN_FILE_IDENTIFIER))
-                .isInstanceOf(QueryException.class)
-                .hasFieldOrPropertyWithValue("queryExceptionCode", QueryExceptionCode.INFRASTRUCTURE_FAILURE)
+                .isInstanceOf(QueryUseCaseException.class)
+                .hasFieldOrPropertyWithValue("queryUseCaseExceptionCode", QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE)
                 .cause()
                 .isInstanceOf(TokenRepositoryException.class)
                 .isSameAs(repositoryException);

@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.core.query.permission;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -20,7 +20,7 @@ class AnyEndUserTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenEndUserExecute() throws QueryException {
+    void shouldAllowWhenEndUserExecute() throws QueryUseCaseException {
         // Given
         final AnyEndUser<TodoId> permission = new AnyEndUser<>();
         when(permissionExecutionContext.isEndUser()).thenReturn(true);
@@ -35,7 +35,7 @@ class AnyEndUserTest {
     }
 
     @Test
-    void shouldDisallowWhenNotAnEndUser() throws QueryException {
+    void shouldDisallowWhenNotAnEndUser() throws QueryUseCaseException {
         // Given
         final AnyEndUser<TodoId> permission = new AnyEndUser<>();
         when(permissionExecutionContext.isEndUser()).thenReturn(false);

@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -64,7 +64,7 @@ class AbstractUpdateUserNameUseCaseTest {
         when(connectionIdentifierProvider.provide()).thenThrow(cause);
 
         // When
-        final UseCaseException exception = assertThrows(UseCaseException.class, () -> useCase.execute(command));
+        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertAll(
@@ -88,7 +88,7 @@ class AbstractUpdateUserNameUseCaseTest {
                 .store(connectionIdentifier, user.id());
 
         // When
-        final UseCaseException exception = assertThrows(UseCaseException.class, () -> useCase.execute(command));
+        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertSame(cause, exception.getCause());

@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface DomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> {
 
-    Handled<A, K> execute(C command) throws UseCaseException;
+    Handled<A, K> execute(C command) throws DomainUseCaseException;
 
     List<Permission<K, C>> permissions();
 }

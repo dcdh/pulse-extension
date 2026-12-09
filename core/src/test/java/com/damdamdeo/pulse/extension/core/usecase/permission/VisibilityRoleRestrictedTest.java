@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -33,7 +33,7 @@ class VisibilityRoleRestrictedTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByHasOneOfVisibilityRoles() throws UseCaseException {
+    void shouldAllowWhenExecutedByHasOneOfVisibilityRoles() throws DomainUseCaseException {
         // Given
         final List<String> visibilityRoles = List.of("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -56,7 +56,7 @@ class VisibilityRoleRestrictedTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByHasFirstVisibilityRole() throws UseCaseException {
+    void shouldAllowWhenExecutedByHasFirstVisibilityRole() throws DomainUseCaseException {
         // Given
         final List<String> visibilityRoles = List.of("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -78,7 +78,7 @@ class VisibilityRoleRestrictedTest {
     }
 
     @Test
-    void shouldReturnFalseWhenExecutedByHasNoneOfVisibilityRoles() throws UseCaseException {
+    void shouldReturnFalseWhenExecutedByHasNoneOfVisibilityRoles() throws DomainUseCaseException {
         // Given
         final List<String> visibilityRoles = List.of("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -101,7 +101,7 @@ class VisibilityRoleRestrictedTest {
     }
 
     @Test
-    void shouldReturnFalseWhenVisibilityRolesAreEmpty() throws UseCaseException {
+    void shouldReturnFalseWhenVisibilityRolesAreEmpty() throws DomainUseCaseException {
         // Given
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
         when(permissionExecutionContext.backendUserVisibilityRolesProvider()).thenReturn(backendUserVisibilityRolesProvider);

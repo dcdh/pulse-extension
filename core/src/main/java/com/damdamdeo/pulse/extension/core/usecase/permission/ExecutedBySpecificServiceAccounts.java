@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 
 import java.util.Objects;
 import java.util.Set;
@@ -20,7 +20,7 @@ public record ExecutedBySpecificServiceAccounts<K extends AggregateId, C extends
     }
 
     @Override
-    public boolean allow(final K aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws UseCaseException {
+    public boolean allow(final K aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
@@ -28,7 +28,7 @@ public record ExecutedBySpecificServiceAccounts<K extends AggregateId, C extends
     }
 
     @Override
-    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws UseCaseException {
+    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();

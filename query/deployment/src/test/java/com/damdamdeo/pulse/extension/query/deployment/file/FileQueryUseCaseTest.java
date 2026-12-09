@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.query.file.*;
 import com.damdamdeo.pulse.extension.core.query.file.query.*;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedAt;
@@ -123,7 +123,7 @@ class FileQueryUseCaseTest {
                     OwnedBy.from(GIVEN_FILE_IDENTIFIER),
                     new CustomMetadata(Map.of("key", "value"))
             ));
-        } catch (final QueryException exception) {
+        } catch (final QueryUseCaseException exception) {
             throw new RuntimeException(exception);
         }
 
@@ -133,7 +133,7 @@ class FileQueryUseCaseTest {
 
     @Test
     @Order(2)
-    void shouldDownloadFile() throws QueryException {
+    void shouldDownloadFile() throws QueryUseCaseException {
         // Given
         final DownloadInput givenDownloadInput = new DownloadInput(GIVEN_FILE_IDENTIFIER);
 
@@ -166,7 +166,7 @@ class FileQueryUseCaseTest {
 
     @Test
     @Order(3)
-    void shouldGetFileInfo() throws QueryException {
+    void shouldGetFileInfo() throws QueryUseCaseException {
         // Given
 
         // When
@@ -183,7 +183,7 @@ class FileQueryUseCaseTest {
 
     @Test
     @Order(4)
-    void shouldListTraceByFileIdentifier() throws QueryException {
+    void shouldListTraceByFileIdentifier() throws QueryUseCaseException {
         // Given
 
         // When
@@ -209,7 +209,7 @@ class FileQueryUseCaseTest {
 
     @Test
     @Order(5)
-    void shouldUploadQueryInParallel() throws QueryException {
+    void shouldUploadQueryInParallel() throws QueryUseCaseException {
         // Given
         final int nbOfFiles = 10;
         final List<Runnable> uploads = new ArrayList<>();
@@ -227,7 +227,7 @@ class FileQueryUseCaseTest {
                             OwnedBy.from(fileIdentifier),
                             new CustomMetadata(Map.of("key", "value"))
                     ));
-                } catch (final QueryException e) {
+                } catch (final QueryUseCaseException e) {
                     throw new RuntimeException(e);
                 }
             });
@@ -255,7 +255,7 @@ class FileQueryUseCaseTest {
                                     reusable.reset();
                                     return ImageMD5.computeWithoutMetadata(reusable);
                                 }
-                            } catch (final QueryException | IOException exception) {
+                            } catch (final QueryUseCaseException | IOException exception) {
                                 throw new CompletionException(exception);
                             }
                         }, managedExecutor))

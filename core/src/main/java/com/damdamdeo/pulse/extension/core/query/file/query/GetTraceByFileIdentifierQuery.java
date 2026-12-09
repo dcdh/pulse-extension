@@ -31,13 +31,13 @@ public final class GetTraceByFileIdentifierQuery implements GenericQuery<FileIde
     }
 
     @Override
-    public List<Traceability> execute(final FileIdentifier fileIdentifier) throws QueryException {
+    public List<Traceability> execute(final FileIdentifier fileIdentifier) throws QueryUseCaseException {
         Objects.requireNonNull(fileIdentifier);
         try {
             final ExecutionContext provided = executionContextProvider.provide();
             final List<String> visibilityRoles = backendUserVisibilityRolesProvider.provide();
             if (!provided.hasAnyRole(visibilityRoles)) {
-                throw new QueryException(new UnauthorizedException());
+                throw new QueryUseCaseException(new UnauthorizedException());
             }
             final List<EncryptedTraceability> encryptedTraceabilityData = tokenRepository.listByFileIdentifierOrderByDownloadedAtAsc(fileIdentifier);
             final List<Traceability> traceabilityData = new ArrayList<>(encryptedTraceabilityData.size());
@@ -52,7 +52,7 @@ public final class GetTraceByFileIdentifierQuery implements GenericQuery<FileIde
             }
             return traceabilityData;
         } catch (final TokenRepositoryException exception) {
-            throw new QueryException(exception, QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 }

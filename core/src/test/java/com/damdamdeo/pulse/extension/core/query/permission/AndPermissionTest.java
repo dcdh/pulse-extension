@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.permission.UserValidity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,7 +48,7 @@ public class AndPermissionTest {
 
     @ParameterizedTest
     @MethodSource("provide")
-    void shouldAllowPermissionOnAggregateIdPermissionExecutionContext(final Owner givenOwner, final boolean givenOwnerValidity, final boolean expected) throws QueryException {
+    void shouldAllowPermissionOnAggregateIdPermissionExecutionContext(final Owner givenOwner, final boolean givenOwnerValidity, final boolean expected) throws QueryUseCaseException {
         // Given
         doReturn(givenOwner).when(ownerQuery).getByTodoId(TodoId.USER_1_TODO_1);
         doReturn(givenOwnerValidity).when(userValidity).isValid(userId);

@@ -196,8 +196,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, exception ->
-                                assertThat(exception.queryExceptionCode()).isEqualTo(QueryExceptionCode.FORBIDDEN))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, exception ->
+                                assertThat(exception.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.FORBIDDEN))
                         .hasCauseInstanceOf(UnauthorizedException.class),
                 () -> verify(executionContextProvider).provide(),
                 () -> verify(backendUserVisibilityRolesProvider).provide(),
@@ -219,8 +219,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, failure ->
-                                assertThat(failure.queryExceptionCode()).isEqualTo(QueryExceptionCode.INFRASTRUCTURE_FAILURE))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, failure ->
+                                assertThat(failure.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE))
                         .cause()
                         .isSameAs(exception),
                 () -> verify(fileRepository).getFileInfoByFileIdentifier(input.fileIdentifier()),
@@ -243,8 +243,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, failure ->
-                                assertThat(failure.queryExceptionCode()).isEqualTo(QueryExceptionCode.INFRASTRUCTURE_FAILURE))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, failure ->
+                                assertThat(failure.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE))
                         .cause()
                         .isSameAs(exception),
                 () -> verify(executionContextProvider).provide(),
@@ -274,8 +274,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, failure ->
-                                assertThat(failure.queryExceptionCode()).isEqualTo(QueryExceptionCode.INFRASTRUCTURE_FAILURE))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, failure ->
+                                assertThat(failure.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE))
                         .cause()
                         .isSameAs(exception),
                 () -> verify(executionContextProvider).provide(),
@@ -304,8 +304,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, failure ->
-                                assertThat(failure.queryExceptionCode()).isEqualTo(QueryExceptionCode.INFRASTRUCTURE_FAILURE))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, failure ->
+                                assertThat(failure.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE))
                         .cause()
                         .isSameAs(exception),
                 () -> verify(executionContextProvider).provide(),
@@ -341,8 +341,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, failure ->
-                                assertThat(failure.queryExceptionCode()).isEqualTo(QueryExceptionCode.INFRASTRUCTURE_FAILURE))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, failure ->
+                                assertThat(failure.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE))
                         .cause()
                         .isSameAs(exception),
                 () -> verify(executionContextProvider).provide(),
@@ -377,8 +377,8 @@ class DownloadQueryUseCaseTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> query.execute(input))
-                        .isInstanceOfSatisfying(QueryException.class, failure ->
-                                assertThat(failure.queryExceptionCode()).isEqualTo(QueryExceptionCode.INFRASTRUCTURE_FAILURE))
+                        .isInstanceOfSatisfying(QueryUseCaseException.class, failure ->
+                                assertThat(failure.queryUseCaseExceptionCode()).isEqualTo(QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE))
                         .cause()
                         .isSameAs(exception),
                 () -> verify(executionContextProvider).provide(),

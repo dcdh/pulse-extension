@@ -1,9 +1,9 @@
 package com.damdamdeo.pulse.extension.core.query.guard;
 
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 @FunctionalInterface
 public interface QueryCallable<T> {
 
-    T execute() throws QueryException;
+    T execute() throws QueryUseCaseException;
 }

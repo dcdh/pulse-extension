@@ -6,8 +6,8 @@ import com.damdamdeo.pulse.extension.core.encryption.EncryptionService;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.*;
 import com.damdamdeo.pulse.extension.core.query.GenericQuery;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
-import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.file.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,7 +55,7 @@ public final class UploadQuery implements GenericQuery<InputFile, FileIdentifier
     }
 
     @Override
-    public FileIdentifier execute(final InputFile inputFile) throws QueryException {
+    public FileIdentifier execute(final InputFile inputFile) throws QueryUseCaseException {
         Objects.requireNonNull(inputFile);
         try {
             inputFile.contentLength().checkValid();
@@ -95,12 +95,12 @@ public final class UploadQuery implements GenericQuery<InputFile, FileIdentifier
                 Files.deleteIfExists(temp);
             }
         } catch (final UnableToEncodeException | FileAlreadyUploadedException exception) {
-            throw new QueryException(exception, QueryExceptionCode.CONFLICT);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.CONFLICT);
         } catch (final MaxFileSizeReachedException exception) {
-            throw new QueryException(exception, QueryExceptionCode.FAIL_FAST_CONDITION_NOT_MET);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.FAIL_FAST_CONDITION_NOT_MET);
         } catch (final FileRepositoryException | EncryptionException | ImageMetadataExtractorException
                        | MetadataEncryptionException | UnableToCopyException | IOException exception) {
-            throw new QueryException(exception, QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 }

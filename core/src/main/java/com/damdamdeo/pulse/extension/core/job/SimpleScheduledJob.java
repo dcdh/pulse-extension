@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -70,7 +70,7 @@ public abstract class SimpleScheduledJob<A extends AggregateId, I extends Input,
                                     final C command = process(projection);
                                     try {
                                         domainUseCase.execute(command);
-                                    } catch (final UseCaseException exception) {
+                                    } catch (final DomainUseCaseException exception) {
                                         if (exception.isBusinessFailure()) {
                                             LOGGER.warning("Job %s fail to process domain use case with business failure - continue to process other commands".formatted(jobName));
                                         }
@@ -80,7 +80,7 @@ public abstract class SimpleScheduledJob<A extends AggregateId, I extends Input,
                                 hasMore = executed.hasNext();
                             } while (hasMore);
                             LOGGER.info("Job %s finished".formatted(jobName));
-                        } catch (final QueryException exception) {
+                        } catch (final QueryUseCaseException exception) {
                             throw new JobExecutionException(exception);
                         } finally {
                             executionContextOverloader.clean(jobName);

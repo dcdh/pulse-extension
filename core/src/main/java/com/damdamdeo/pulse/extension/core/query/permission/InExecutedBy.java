@@ -6,8 +6,8 @@ import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
-import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
 
 import java.util.Objects;
@@ -17,7 +17,7 @@ public final class InExecutedBy<A extends AggregateId> implements CompositePermi
 
     @Override
     public boolean allow(final ProjectionId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
-            throws QueryException {
+            throws QueryUseCaseException {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(permissionExecutionContext);
         try {
@@ -27,7 +27,7 @@ public final class InExecutedBy<A extends AggregateId> implements CompositePermi
             final Set<ExecutedBy> executedByEligibles = permissionExecutionContext.executedByResolver().resolve(uncompounded);
             return executedByEligibles.contains(executionContext.executedBy());
         } catch (final UnableToResolveException exception) {
-            throw new QueryException(exception, QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new QueryUseCaseException(exception, QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 }

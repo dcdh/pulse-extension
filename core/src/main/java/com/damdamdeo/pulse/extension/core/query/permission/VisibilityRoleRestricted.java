@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.List;
 import java.util.Objects;
@@ -13,7 +13,7 @@ public final class VisibilityRoleRestricted<A extends AggregateId> implements Co
 
     @Override
     public boolean allow(final ProjectionId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
-            throws QueryException {
+            throws QueryUseCaseException {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();

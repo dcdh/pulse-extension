@@ -4,14 +4,14 @@ import java.util.Objects;
 
 public final class UseCaseExecutionException extends Exception {
 
-    private final UseCaseExceptionCode useCaseExceptionCode;
+    private final DomainUseCaseExceptionCode useCaseExceptionCode;
 
-    public UseCaseExecutionException(final Throwable cause, final UseCaseExceptionCode useCaseExceptionCode) {
+    public UseCaseExecutionException(final Throwable cause, final DomainUseCaseExceptionCode useCaseExceptionCode) {
         super(cause);
         this.useCaseExceptionCode = Objects.requireNonNull(useCaseExceptionCode);
     }
 
-    public UseCaseExceptionCode useCaseExceptionCode() {
+    public DomainUseCaseExceptionCode useCaseExceptionCode() {
         return useCaseExceptionCode;
     }
 }

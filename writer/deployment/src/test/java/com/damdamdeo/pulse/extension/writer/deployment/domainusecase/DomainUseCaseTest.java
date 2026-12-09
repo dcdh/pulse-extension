@@ -83,15 +83,15 @@ class DomainUseCaseTest extends AbstractWriterTest {
     @Test
     void shouldFailWhenNoAudienceIsDefined() {
         assertThatThrownBy(() -> noAudienceCreateTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)))
-                .isExactlyInstanceOf(UseCaseException.class)
-                .hasFieldOrPropertyWithValue("useCaseExceptionCode", UseCaseExceptionCode.FORBIDDEN)
+                .isExactlyInstanceOf(DomainUseCaseException.class)
+                .hasFieldOrPropertyWithValue("domainUseCaseExceptionCode", DomainUseCaseExceptionCode.FORBIDDEN)
                 .cause()
                 .isExactlyInstanceOf(UnauthorizedException.class);
     }
 
     @Order(1)
     @Test
-    void shouldCreateTodo() throws UseCaseException {
+    void shouldCreateTodo() throws DomainUseCaseException {
         // Given
 
         // When
@@ -116,7 +116,7 @@ class DomainUseCaseTest extends AbstractWriterTest {
 
         // When
         assertThatThrownBy(() -> useCaseExceptionTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)))
-                .isInstanceOf(UseCaseException.class)
+                .isInstanceOf(DomainUseCaseException.class)
                 .hasRootCauseInstanceOf(RuntimeException.class)
                 .hasRootCauseMessage("Something wrong happened");
 
@@ -157,7 +157,7 @@ class DomainUseCaseTest extends AbstractWriterTest {
 
         @Override
         protected CreateTodo onBefore(final CreateTodo command) throws UseCaseExecutionException {
-            throw new UseCaseExecutionException(new RuntimeException("Something wrong happened"), UseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new UseCaseExecutionException(new RuntimeException("Something wrong happened"), DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
 
         @Override

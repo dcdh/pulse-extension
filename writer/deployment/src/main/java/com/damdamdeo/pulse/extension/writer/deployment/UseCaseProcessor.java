@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractReg
 import com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameUseCase;
 import com.damdamdeo.pulse.extension.core.query.AggregateIdDecomposer;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.AnnotationsTransformerBuildItem;
 import io.quarkus.arc.processor.DotNames;
@@ -42,7 +42,7 @@ public class UseCaseProcessor {
     AnnotationsTransformerBuildItem addTransactionalToUseCases(final CombinedIndexBuildItem combinedIndexBuildItem) {
         final IndexView index = combinedIndexBuildItem.getIndex();
         final AnnotationValue valueUseCaseException = AnnotationValue.createClassValue("", Type.create(
-                DotName.createSimple(UseCaseException.class),
+                DotName.createSimple(DomainUseCaseException.class),
                 Type.Kind.CLASS
         ));
         // RuntimeException likes TechnicalException are always rolled back.

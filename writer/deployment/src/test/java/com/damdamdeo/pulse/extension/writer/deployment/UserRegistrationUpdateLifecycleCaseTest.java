@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationDomainUseCase;
 import com.damdamdeo.pulse.extension.core.connecteduser.update.UserUpdateUserNameUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
 import io.quarkus.builder.Version;
@@ -63,7 +63,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
         @POST
         @Path("register")
         @Produces(MediaType.APPLICATION_JSON)
-        public UserDTO register() throws UseCaseException {
+        public UserDTO register() throws DomainUseCaseException {
             final Handled<User, UserId> registered = userRegistrationDomainUseCase.execute(new RegisterUser());
             return UserDTO.from(registered.aggregateRoot());
         }
@@ -71,7 +71,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
         @POST
         @Path("update")
         @Produces(MediaType.APPLICATION_JSON)
-        public UserDTO update() throws UseCaseException {
+        public UserDTO update() throws DomainUseCaseException {
             final Handled<User, UserId> updated = userUpdateUserNameUseCase.execute(new UserUpdateUsername(UserId.USER_1));
             return UserDTO.from(updated.aggregateRoot());
         }

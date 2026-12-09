@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -33,7 +33,7 @@ class ExecutedBySpecificEndUsersTest {
     private static final ExecutedBy.EndUser BOB = new ExecutedBy.EndUser(new Username("bob@mail.com"));
 
     @Test
-    void shouldAllowWhenExecutedByIsOneOfSpecificEndUsers() throws QueryException {
+    void shouldAllowWhenExecutedByIsOneOfSpecificEndUsers() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId> permission = new ExecutedBySpecificEndUsers<>(ALICE, BOB);
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -53,7 +53,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByMatchesSecondSpecificEndUser() throws QueryException {
+    void shouldAllowWhenExecutedByMatchesSecondSpecificEndUser() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId> permission = new ExecutedBySpecificEndUsers<>(ALICE, BOB);
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -73,7 +73,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldDisallowWhenExecutedByIsNotOneOfSpecificEndUsers() throws QueryException {
+    void shouldDisallowWhenExecutedByIsNotOneOfSpecificEndUsers() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId> permission = new ExecutedBySpecificEndUsers<>(ALICE, BOB);
         final ExecutedBy.EndUser charlie = new ExecutedBy.EndUser(new Username("charlie@mail.com"));
@@ -94,7 +94,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldDisallowWhenSpecificEndUsersAreEmpty() throws QueryException {
+    void shouldDisallowWhenSpecificEndUsersAreEmpty() throws QueryUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId> permission = new ExecutedBySpecificEndUsers<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -114,7 +114,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldMatchEndUserUsingValue() throws QueryException {
+    void shouldMatchEndUserUsingValue() throws QueryUseCaseException {
         // Given
         final ExecutedBy.EndUser configuredEndUser = new ExecutedBy.EndUser(new Username("alice@mail.com"));
         final ExecutedBy.EndUser executionEndUser = new ExecutedBy.EndUser(new Username("alice@mail.com"));

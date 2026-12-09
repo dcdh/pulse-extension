@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.Input;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -31,7 +31,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByHasOneOfTheRequiredRoles() throws QueryException {
+    void shouldAllowWhenExecutedByHasOneOfTheRequiredRoles() throws QueryUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId> permission = new ExecutedByHasAtLeastOneRole<>("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -52,7 +52,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByHasFirstRequiredRole() throws QueryException {
+    void shouldAllowWhenExecutedByHasFirstRequiredRole() throws QueryUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId> permission = new ExecutedByHasAtLeastOneRole<>("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -72,7 +72,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     }
 
     @Test
-    void shouldDisallowWhenExecutedByHasNoneOfTheRequiredRoles() throws QueryException {
+    void shouldDisallowWhenExecutedByHasNoneOfTheRequiredRoles() throws QueryUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId> permission = new ExecutedByHasAtLeastOneRole<>("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -93,7 +93,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     }
 
     @Test
-    void shouldDisallowWhenRequiredRolesAreEmpty() throws QueryException {
+    void shouldDisallowWhenRequiredRolesAreEmpty() throws QueryUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId> permission = new ExecutedByHasAtLeastOneRole<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);

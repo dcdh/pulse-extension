@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.query.deployment.file;
 
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.query.file.CustomMetadata;
 import com.damdamdeo.pulse.extension.core.query.file.FileIdentifier;
 import com.damdamdeo.pulse.extension.core.query.file.Filename;
@@ -100,7 +100,7 @@ public class FileQueryUseCaseEndpointTest {
                         OwnedBy.from(GIVEN_FILE_IDENTIFIER),
                         new CustomMetadata(Map.of("key", "value"))
                 )).id();
-            } catch (final QueryException exception) {
+            } catch (final QueryUseCaseException exception) {
                 throw new RuntimeException(exception);
             }
         }

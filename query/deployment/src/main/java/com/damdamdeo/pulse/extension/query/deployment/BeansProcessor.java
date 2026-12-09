@@ -14,7 +14,7 @@ import com.damdamdeo.pulse.extension.core.query.file.query.UploadQuery;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DefaultDownloadedAtProvider;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DefaultTokenGenerator;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.DownloadedAtProvider;
-import com.damdamdeo.pulse.extension.query.runtime.QueryExceptionMapper;
+import com.damdamdeo.pulse.extension.query.runtime.QueryUseCaseExceptionMapper;
 import com.damdamdeo.pulse.extension.query.runtime.file.*;
 import com.damdamdeo.pulse.extension.query.runtime.file.filigrane.*;
 import com.damdamdeo.pulse.extension.query.runtime.file.traceability.*;
@@ -40,7 +40,7 @@ public class BeansProcessor {
 
     @BuildStep
     AdditionalIndexedClassesBuildItem additionalIndexedClasses() {
-        return new AdditionalIndexedClassesBuildItem(QueryExceptionMapper.class.getName(),
+        return new AdditionalIndexedClassesBuildItem(QueryUseCaseExceptionMapper.class.getName(),
                 FileHttpCacheFilter.class.getName(),
                 AggregateVersion.class.getName());
     }

@@ -8,8 +8,8 @@ import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -139,9 +139,9 @@ class ScheduledJobTest {
     @Test
     void shouldWrapQueryExceptionAndAlwaysCleanContext() throws Exception {
         // given
-        final QueryException queryException = new QueryException(
+        final QueryUseCaseException queryException = new QueryUseCaseException(
                 new RuntimeException("query failure"),
-                QueryExceptionCode.INFRASTRUCTURE_FAILURE
+                QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE
         );
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size()))).willThrow(queryException);
@@ -166,9 +166,9 @@ class ScheduledJobTest {
         final TestCommand ignoredCommand = new TestCommand(new TestId("ignored"));
         final TestProjection failingProjection = new TestProjection(ProjectionId.from(failingCommand.aggregateId()));
         final TestProjection ignoredProjection = new TestProjection(ProjectionId.from(ignoredCommand.aggregateId()));
-        final UseCaseException useCaseException = new UseCaseException(
+        final DomainUseCaseException useCaseException = new DomainUseCaseException(
                 new RuntimeException("domain failure"),
-                UseCaseExceptionCode.BUSINESS_FAILURE
+                DomainUseCaseExceptionCode.BUSINESS_FAILURE
         );
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size())))

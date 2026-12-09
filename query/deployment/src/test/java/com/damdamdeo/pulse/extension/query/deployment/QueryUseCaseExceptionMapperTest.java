@@ -1,8 +1,7 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
-
-import com.damdamdeo.pulse.extension.core.query.QueryException;
-import com.damdamdeo.pulse.extension.core.query.QueryExceptionCode;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import io.quarkiverse.httpproblem.HttpProblem;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.ws.rs.POST;
@@ -39,8 +38,8 @@ class QueryUseCaseExceptionMapperTest {
         )
         @POST
         @Path("unknow")
-        public void unknow() throws QueryException {
-            throw new QueryException(new RuntimeException("Something wrong happened"), QueryExceptionCode.UNKNOWN);
+        public void unknow() throws QueryUseCaseException {
+            throw new QueryUseCaseException(new RuntimeException("Something wrong happened"), QueryUseCaseExceptionCode.UNKNOWN);
         }
 
         @APIResponse(
@@ -53,8 +52,8 @@ class QueryUseCaseExceptionMapperTest {
         )
         @POST
         @Path("forbidden")
-        public void forbidden() throws QueryException {
-            throw new QueryException(new RuntimeException("Something wrong happened"), QueryExceptionCode.FORBIDDEN);
+        public void forbidden() throws QueryUseCaseException {
+            throw new QueryUseCaseException(new RuntimeException("Something wrong happened"), QueryUseCaseExceptionCode.FORBIDDEN);
         }
 
         @APIResponse(
@@ -67,8 +66,8 @@ class QueryUseCaseExceptionMapperTest {
         )
         @POST
         @Path("conflict")
-        public void conflict() throws QueryException {
-            throw new QueryException(new RuntimeException("Something wrong happened"), QueryExceptionCode.CONFLICT);
+        public void conflict() throws QueryUseCaseException {
+            throw new QueryUseCaseException(new RuntimeException("Something wrong happened"), QueryUseCaseExceptionCode.CONFLICT);
         }
 
         @APIResponse(
@@ -81,8 +80,8 @@ class QueryUseCaseExceptionMapperTest {
         )
         @POST
         @Path("failFastConditionNotMet")
-        public void failFastConditionNotMet() throws QueryException {
-            throw new QueryException(new RuntimeException("Something wrong happened"), QueryExceptionCode.FAIL_FAST_CONDITION_NOT_MET);
+        public void failFastConditionNotMet() throws QueryUseCaseException {
+            throw new QueryUseCaseException(new RuntimeException("Something wrong happened"), QueryUseCaseExceptionCode.FAIL_FAST_CONDITION_NOT_MET);
         }
 
         @APIResponse(
@@ -95,13 +94,13 @@ class QueryUseCaseExceptionMapperTest {
         )
         @POST
         @Path("infrastructureFailure")
-        public void infrastructureFailure() throws QueryException {
-            throw new QueryException(new RuntimeException("Something wrong happened"), QueryExceptionCode.INFRASTRUCTURE_FAILURE);
+        public void infrastructureFailure() throws QueryUseCaseException {
+            throw new QueryUseCaseException(new RuntimeException("Something wrong happened"), QueryUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
 
         @POST
         @Path("defaultExceptionOpenapi")
-        public void defaultExceptionOpenapi() throws QueryException {
+        public void defaultExceptionOpenapi() throws QueryUseCaseException {
         }
     }
 
@@ -417,6 +416,46 @@ class QueryUseCaseExceptionMapperTest {
                                                 }
                                             }
                                         }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "500": {
+                                        "description": "Something wrong happened !",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "summary": "Conflict",
@@ -430,6 +469,56 @@ class QueryUseCaseExceptionMapperTest {
                                 "responses": {
                                     "201": {
                                         "description": "Created"
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "500": {
+                                        "description": "Something wrong happened !",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "summary": "Default Exception Openapi",
@@ -443,6 +532,46 @@ class QueryUseCaseExceptionMapperTest {
                                 "responses": {
                                     "400": {
                                         "description": "Bad request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "500": {
+                                        "description": "Something wrong happened !",
                                         "content": {
                                             "application/problem+json": {
                                                 "schema": {
@@ -470,6 +599,46 @@ class QueryUseCaseExceptionMapperTest {
                                                 }
                                             }
                                         }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "500": {
+                                        "description": "Something wrong happened !",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "summary": "Forbidden",
@@ -490,6 +659,46 @@ class QueryUseCaseExceptionMapperTest {
                                                 }
                                             }
                                         }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "summary": "Infrastructure Failure",
@@ -503,6 +712,46 @@ class QueryUseCaseExceptionMapperTest {
                                 "responses": {
                                     "404": {
                                         "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "500": {
+                                        "description": "Something wrong happened !",
                                         "content": {
                                             "application/problem+json": {
                                                 "schema": {
@@ -618,6 +867,46 @@ class QueryUseCaseExceptionMapperTest {
                                                 }
                                             }
                                         }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "tags": [
@@ -653,6 +942,46 @@ class QueryUseCaseExceptionMapperTest {
                                     },
                                     "500": {
                                         "description": "Internal Server Error",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
                                         "content": {
                                             "application/problem+json": {
                                                 "schema": {
@@ -698,6 +1027,46 @@ class QueryUseCaseExceptionMapperTest {
                                     },
                                     "500": {
                                         "description": "Internal Server Error",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "404": {
+                                        "description": "Not found",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "403": {
+                                        "description": "Forbidden access",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "409": {
+                                        "description": "Conflict",
+                                        "content": {
+                                            "application/problem+json": {
+                                                "schema": {
+                                                    "$ref": "#/components/schemas/HttpProblem"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "400": {
+                                        "description": "Bad Request",
                                         "content": {
                                             "application/problem+json": {
                                                 "schema": {

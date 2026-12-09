@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -27,7 +27,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     PermissionExecutionContext permissionExecutionContext;
 
     @Test
-    void shouldAllowWhenExecutedByHasOneOfTheRequiredRoles() throws UseCaseException {
+    void shouldAllowWhenExecutedByHasOneOfTheRequiredRoles() throws DomainUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId, MarkTodoAsDone> permission = new ExecutedByHasAtLeastOneRole<>("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -48,7 +48,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByHasFirstRequiredRole() throws UseCaseException {
+    void shouldAllowWhenExecutedByHasFirstRequiredRole() throws DomainUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId, MarkTodoAsDone> permission = new ExecutedByHasAtLeastOneRole<>("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -68,7 +68,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     }
 
     @Test
-    void shouldReturnFalseWhenExecutedByHasNoneOfTheRequiredRoles() throws UseCaseException {
+    void shouldReturnFalseWhenExecutedByHasNoneOfTheRequiredRoles() throws DomainUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId, MarkTodoAsDone> permission = new ExecutedByHasAtLeastOneRole<>("ADMIN", "USER");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -89,7 +89,7 @@ class ExecutedByHasAtLeastOneRoleTest {
     }
 
     @Test
-    void shouldReturnFalseWhenRequiredRolesAreEmpty() throws UseCaseException {
+    void shouldReturnFalseWhenRequiredRolesAreEmpty() throws DomainUseCaseException {
         // Given
         final ExecutedByHasAtLeastOneRole<TodoId, MarkTodoAsDone> permission = new ExecutedByHasAtLeastOneRole<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);

@@ -8,5 +8,5 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 @FunctionalInterface
 public interface UseCaseExecutor<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> {
 
-    Handled<A, K> execute(C command) throws UseCaseException;
+    Handled<A, K> execute(C command) throws DomainUseCaseException;
 }

@@ -4,10 +4,7 @@ import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
-import com.damdamdeo.pulse.extension.core.usecase.LockingException;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseExceptionCode;
-import com.damdamdeo.pulse.extension.core.usecase.UseCaseExecutor;
+import com.damdamdeo.pulse.extension.core.usecase.*;
 import com.damdamdeo.pulse.extension.writer.runtime.JdbcPostgresDistributedLockManager;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.InstanceHandle;
@@ -50,12 +47,12 @@ class JdbcPostgresDistributedLockManagerTest {
     JdbcPostgresDistributedLockManager jdbcPostgresDistributedLockManager;
 
     @Test
-    void shouldLock() throws LockingException, UseCaseException {
+    void shouldLock() throws LockingException, DomainUseCaseException {
         // Given
         final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot>() {
 
             @Override
-            public Handled<TodoAggregateRoot, TodoId> execute(final MarkTodoAsDone command) throws UseCaseException {
+            public Handled<TodoAggregateRoot, TodoId> execute(final MarkTodoAsDone command) throws DomainUseCaseException {
                 try {
                     LOGGER.info("Sleeping for 5 seconds");
                     TimeUnit.SECONDS.sleep(5);
@@ -76,7 +73,7 @@ class JdbcPostgresDistributedLockManagerTest {
                                 new MarkTodoAsDone(TodoId.USER_1_TODO_1),
                                 useCaseExecutor
                         );
-                    } catch (final UseCaseException | LockingException exception) {
+                    } catch (final DomainUseCaseException | LockingException exception) {
                         throw new CompletionException(exception);
                     }
                 }))
@@ -93,23 +90,23 @@ class JdbcPostgresDistributedLockManagerTest {
     }
 
     @Test
-    void shouldThrowUseCaseExceptionReleaseLock() throws LockingException, UseCaseException {
+    void shouldThrowUseCaseExceptionReleaseLock() throws LockingException, DomainUseCaseException {
         // Given
         final List<String> locksInExecute = new ArrayList<>();
 
         final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot>() {
 
             @Override
-            public Handled<TodoAggregateRoot, TodoId> execute(final MarkTodoAsDone command) throws UseCaseException {
+            public Handled<TodoAggregateRoot, TodoId> execute(final MarkTodoAsDone command) throws DomainUseCaseException {
                 locksInExecute.addAll(getLocks());
-                throw new UseCaseException(new RuntimeException("Something went wrong"), UseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+                throw new DomainUseCaseException(new RuntimeException("Something went wrong"), DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
             }
         };
 
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> jdbcPostgresDistributedLockManager.executeWithLock(new MarkTodoAsDone(TodoId.USER_1_TODO_1), useCaseExecutor))
-                .isExactlyInstanceOf(UseCaseException.class)
+                .isExactlyInstanceOf(DomainUseCaseException.class)
                 .cause()
                 .isExactlyInstanceOf(RuntimeException.class)
                 .hasMessage("Something went wrong"),

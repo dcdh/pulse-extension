@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.QueryException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.Objects;
 
@@ -21,7 +21,7 @@ public final class IsOwnerPermission extends SpecificQuery<TodoId> {
 
     @Override
     public boolean allow(final ProjectionId<TodoId> projectionId, final PermissionExecutionContext permissionExecutionContext)
-            throws QueryException {
+            throws QueryUseCaseException {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(permissionExecutionContext);
         return ownerQuery.getByTodoId(projectionId.linkTo()).id().equals(userId);

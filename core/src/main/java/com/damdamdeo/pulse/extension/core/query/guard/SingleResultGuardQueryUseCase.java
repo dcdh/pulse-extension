@@ -23,12 +23,12 @@ public abstract class SingleResultGuardQueryUseCase<A extends AggregateId, I ext
     }
 
     @Override
-    public final R execute(final I input) throws QueryException {
+    public final R execute(final I input) throws QueryUseCaseException {
         Objects.requireNonNull(input);
         return internalExecution(new QueryCallable<R>() {
 
             @Override
-            public R execute() throws QueryException {
+            public R execute() throws QueryUseCaseException {
                 return decorated.execute(input);
             }
         }, input);
