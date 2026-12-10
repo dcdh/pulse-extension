@@ -3,6 +3,7 @@ package com.damdamdeo.pulse.extension.common.deployment;
 import com.damdamdeo.pulse.extension.common.runtime.executedby.DefaultUsernameDecoder;
 import com.damdamdeo.pulse.extension.common.runtime.executedby.DefaultUsernameEncoder;
 import com.damdamdeo.pulse.extension.common.runtime.executedby.QuarkusOidcExecutionContextProvider;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.ExecutedByJsonMapperBuilderCustomizer;
 import com.damdamdeo.pulse.extension.core.executedby.DefaultUsernameHasher;
 import com.damdamdeo.pulse.extension.core.executedby.NotAvailableExecutionContextProvider;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
@@ -19,8 +20,9 @@ public class ExecutedByProcessor {
     @BuildStep
     List<AdditionalBeanBuildItem> produceAdditionalBeanBuildItem(final Capabilities capabilities) {
         final List<AdditionalBeanBuildItem> additionalBeanBuildItems = new ArrayList<>();
-        additionalBeanBuildItems.add(AdditionalBeanBuildItem.builder().addBeanClasses(DefaultUsernameDecoder.class).build());
-        additionalBeanBuildItems.add(AdditionalBeanBuildItem.builder().addBeanClasses(DefaultUsernameEncoder.class).build());
+        additionalBeanBuildItems.add(AdditionalBeanBuildItem.builder().addBeanClasses(DefaultUsernameDecoder.class,
+                DefaultUsernameEncoder.class,
+                ExecutedByJsonMapperBuilderCustomizer.class).build());
         additionalBeanBuildItems.add(AdditionalBeanBuildItem.builder()
                 .addBeanClass(DefaultUsernameHasher.class)
                 .setDefaultScope(DotNames.APPLICATION_SCOPED)

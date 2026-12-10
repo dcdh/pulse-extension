@@ -3,6 +3,7 @@ package com.damdamdeo.pulse.extension.common.runtime.serialization;
 import com.damdamdeo.pulse.extension.core.BelongsTo;
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.quarkus.arc.All;
 import io.quarkus.arc.Unremovable;
@@ -63,6 +64,8 @@ public final class DomainObjectMapperProducer {
             addDeserializer(OwnedBy.class, new OwnedByDeserializer());
             addSerializer(BelongsTo.class, new BelongsToSerializer());
             addDeserializer(BelongsTo.class, new BelongsToDeserializer());
+            addSerializer(ExecutedBy.class, new ExecutedBySerializer());
+            addDeserializer(ExecutedBy.class, new ExecutedByDeserializer());
         }
     }
 

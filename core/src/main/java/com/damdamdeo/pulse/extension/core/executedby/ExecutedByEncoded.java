@@ -22,9 +22,9 @@ public record ExecutedByEncoded(String encoded) {
         Objects.requireNonNull(usernameDecoder);
         Objects.requireNonNull(ownedBy);
         try {
-            if (encoded.equals(ExecutedBy.NotAvailable.DISCRIMINANT)) {
+            if (ExecutedBy.NotAvailable.DISCRIMINANT.equals(encoded)) {
                 return ExecutedBy.NotAvailable.INSTANCE;
-            } else if (encoded.equals(ExecutedBy.Anonymous.DISCRIMINANT)) {
+            } else if (ExecutedBy.Anonymous.DISCRIMINANT.equals(encoded)) {
                 return ExecutedBy.Anonymous.INSTANCE;
             } else if (encoded.startsWith(ExecutedBy.EndUser.DISCRIMINANT + ExecutedBy.SEPARATOR)) {
                 final UsernameEncoded encodedEndUser = new UsernameEncoded(encoded.substring(
@@ -32,7 +32,7 @@ public record ExecutedByEncoded(String encoded) {
                 return new ExecutedBy.EndUser(usernameDecoder.decode(encodedEndUser, ownedBy));
             } else if (encoded.startsWith(ExecutedBy.ServiceAccount.DISCRIMINANT + ExecutedBy.SEPARATOR)) {
                 return new ExecutedBy.ServiceAccount(encoded.substring((ExecutedBy.ServiceAccount.DISCRIMINANT + ExecutedBy.SEPARATOR).length()));
-            } else if (encoded.equals(ExecutedBy.Banned.DISCRIMINANT)) {
+            } else if (ExecutedBy.Banned.DISCRIMINANT.equals(encoded)) {
                 return ExecutedBy.Banned.INSTANCE;
             }
         } catch (final UnableToDecodeException e) {
