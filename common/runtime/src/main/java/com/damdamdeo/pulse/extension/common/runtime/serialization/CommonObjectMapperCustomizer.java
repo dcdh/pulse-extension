@@ -1,5 +1,6 @@
 package com.damdamdeo.pulse.extension.common.runtime.serialization;
 
+import com.damdamdeo.pulse.extension.common.runtime.serialization.mixin.MixinAwareModule;
 import com.damdamdeo.pulse.extension.core.AggregateRootType;
 import com.damdamdeo.pulse.extension.core.BelongsTo;
 import com.damdamdeo.pulse.extension.core.LastAggregateVersion;
@@ -57,7 +58,7 @@ public final class CommonObjectMapperCustomizer implements JsonMapperBuilderCust
         return builder.build();
     }
 
-    private static final class CustomSimpleModule extends SimpleModule {
+    private static final class CustomSimpleModule extends MixinAwareModule {
 
         public CustomSimpleModule(final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
             super("CustomSimpleModule");

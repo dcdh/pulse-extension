@@ -1,5 +1,6 @@
 package com.damdamdeo.pulse.extension.common.runtime.serialization;
 
+import com.damdamdeo.pulse.extension.common.runtime.serialization.mixin.MixinAwareModule;
 import com.damdamdeo.pulse.extension.core.BelongsTo;
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
@@ -57,7 +58,7 @@ public final class DomainObjectMapperProducer {
                 .build();
     }
 
-    private static final class BusinessJacksonModule extends SimpleModule {
+    private static final class BusinessJacksonModule extends MixinAwareModule {
 
         public BusinessJacksonModule(final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
             super("BusinessJacksonModule");
