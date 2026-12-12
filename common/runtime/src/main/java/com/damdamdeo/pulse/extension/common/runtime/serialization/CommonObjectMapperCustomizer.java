@@ -1,10 +1,7 @@
 package com.damdamdeo.pulse.extension.common.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.common.runtime.serialization.mixin.MixinAwareModule;
-import com.damdamdeo.pulse.extension.core.AggregateRootType;
-import com.damdamdeo.pulse.extension.core.BelongsTo;
-import com.damdamdeo.pulse.extension.core.LastAggregateVersion;
-import com.damdamdeo.pulse.extension.core.SequenceNumber;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.consumer.CurrentVersionInConsumption;
 import com.damdamdeo.pulse.extension.core.consumer.FromApplication;
 import com.damdamdeo.pulse.extension.core.consumer.Purpose;
@@ -23,7 +20,6 @@ import tools.jackson.databind.*;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.deser.Deserializers;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.module.SimpleModule;
 
 import java.util.List;
 import java.util.Objects;
@@ -62,6 +58,8 @@ public final class CommonObjectMapperCustomizer implements JsonMapperBuilderCust
 
         public CustomSimpleModule(final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
             super("CustomSimpleModule");
+            addSerializer(AggregateVersion.class, new AggregateVersionSerializer());
+            addDeserializer(AggregateVersion.class, new AggregateVersionDeserializer());
             addSerializer(SequenceNumber.class, new SequenceNumberSerializer());
             addDeserializer(SequenceNumber.class, new SequenceNumberDeserializer());
             addSerializer(OwnedBy.class, new OwnedBySerializer());
