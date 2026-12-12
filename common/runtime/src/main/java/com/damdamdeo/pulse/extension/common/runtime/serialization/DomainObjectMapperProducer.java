@@ -30,14 +30,14 @@ public final class DomainObjectMapperProducer {
     @Produces
     @Domain
     public ObjectMapper produceBusinessMapper(@All List<DomainObjectMapperCustomizer> customizers,
-                                              @All List<DomainSerializerDeserializer<?>> serializerDeserializers) {
+                                              @All List<SerializerDeserializer<?>> serializerDeserializers) {
         final JsonMapper.Builder builder = JsonMapper.builder();
         customizers.forEach(customizer -> customizer.customize(builder));
         return customizeObjectMapper(builder, serializerDeserializers);
     }
 
     public static ObjectMapper customizeObjectMapper(final JsonMapper.Builder builder,
-                                                     final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
+                                                     final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
         Objects.requireNonNull(builder);
         Objects.requireNonNull(domainSerializerDeserializers);
         return builder
@@ -59,7 +59,7 @@ public final class DomainObjectMapperProducer {
 
     private static final class BusinessJacksonModule extends SimpleModule {
 
-        public BusinessJacksonModule(final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
+        public BusinessJacksonModule(final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
             super("BusinessJacksonModule");
             addSerializer(SequenceNumber.class, new SequenceNumberSerializer());
             addDeserializer(SequenceNumber.class, new SequenceNumberDeserializer());

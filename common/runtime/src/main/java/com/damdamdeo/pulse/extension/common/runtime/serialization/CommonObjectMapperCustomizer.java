@@ -31,9 +31,9 @@ import java.util.Objects;
 @Unremovable
 public final class CommonObjectMapperCustomizer implements JsonMapperBuilderCustomizer {
 
-    private final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers;
+    private final List<SerializerDeserializer<?>> domainSerializerDeserializers;
 
-    public CommonObjectMapperCustomizer(@All final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
+    public CommonObjectMapperCustomizer(@All final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
         this.domainSerializerDeserializers = Objects.requireNonNull(domainSerializerDeserializers);
     }
 
@@ -44,7 +44,7 @@ public final class CommonObjectMapperCustomizer implements JsonMapperBuilderCust
     }
 
     public static ObjectMapper internal(final JsonMapper.Builder builder,
-                                        final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
+                                        final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
         Objects.requireNonNull(builder);
         Objects.requireNonNull(domainSerializerDeserializers);
         builder.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -59,7 +59,7 @@ public final class CommonObjectMapperCustomizer implements JsonMapperBuilderCust
 
     private static final class CustomSimpleModule extends SimpleModule {
 
-        public CustomSimpleModule(final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
+        public CustomSimpleModule(final List<SerializerDeserializer<?>> domainSerializerDeserializers) {
             super("CustomSimpleModule");
             addSerializer(SequenceNumber.class, new SequenceNumberSerializer());
             addDeserializer(SequenceNumber.class, new SequenceNumberDeserializer());

@@ -6,7 +6,7 @@ import tools.jackson.databind.ser.std.StdSerializer;
 
 import java.util.Objects;
 
-public abstract class DomainSerializerDeserializer<T> {
+public abstract class SerializerDeserializer<T> {
 
     public void registerWith(final SimpleModule simpleModule) {
         Objects.requireNonNull(simpleModule);
