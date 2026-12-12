@@ -22,7 +22,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static com.damdamdeo.pulse.extension.common.deployment.SerializerProcessor.isAbstractClass;
+import static com.damdamdeo.pulse.extension.common.deployment.SerializerMixinProcessor.isAbstractClass;
 
 public class SerializerProcessor {
 
