@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.query.deployment;
 
 import com.damdamdeo.pulse.extension.common.deployment.items.ValidationErrorBuildItem;
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.query.Projection;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
@@ -199,6 +200,13 @@ public final class ValidationProcessor {
             return;
         }
 
+        /*
+         * ExecutedBy
+         */
+        if (ExecutedBy.class.getName().equals(name.toString())) {
+            return;
+        }
+
         final ClassInfo classInfo = index.getClassByName(name);
 
         /*
@@ -238,7 +246,7 @@ public final class ValidationProcessor {
                                 "Invalid projection property '" + path
                                         + "'. Type '"
                                         + name
-                                        + "' must be a record or implement Projection or AggregateId."
+                                        + "' must be a record or implement Projection or AggregateId or ExecutedBy."
                         )
                 )
         );

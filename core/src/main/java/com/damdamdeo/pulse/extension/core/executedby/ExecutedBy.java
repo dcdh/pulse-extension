@@ -24,14 +24,11 @@ public sealed interface ExecutedBy
 
     boolean isAnonymous();
 
-    final class Anonymous implements ExecutedBy {
+    record Anonymous() implements ExecutedBy {
 
         public static final String DISCRIMINANT = "A";
 
         public static final Anonymous INSTANCE = new Anonymous();
-
-        private Anonymous() {
-        }
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) {
@@ -65,6 +62,7 @@ public sealed interface ExecutedBy
     }
 
     record EndUser(Username username) implements ExecutedBy {
+
         public static final String DISCRIMINANT = "EU";
 
         public EndUser {
@@ -178,14 +176,11 @@ public sealed interface ExecutedBy
         }
     }
 
-    final class NotAvailable implements ExecutedBy {
+    record NotAvailable() implements ExecutedBy {
 
         public static final String DISCRIMINANT = "NA";
 
         public static final NotAvailable INSTANCE = new NotAvailable();
-
-        private NotAvailable() {
-        }
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {
@@ -218,7 +213,7 @@ public sealed interface ExecutedBy
         }
     }
 
-    final class Banned implements ExecutedBy {
+    record Banned() implements ExecutedBy {
 
         public static final String DISCRIMINANT = "BANNED";
 
