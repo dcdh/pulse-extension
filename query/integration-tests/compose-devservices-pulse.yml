@@ -8,8 +8,8 @@ services:
     ports:
     - '5432'
     environment:
-    - POSTGRES_DB=quarkus
     - POSTGRES_PASSWORD=quarkus
+    - POSTGRES_DB=quarkus
     - POSTGRES_USER=quarkus
     command:
     - postgres
@@ -24,14 +24,14 @@ services:
     - -c
     - synchronized_standby_slots=replication_slot
     healthcheck:
+      start_period: 10s
+      timeout: 5s
       test: [
         CMD,
         pg_isready
       ]
-      timeout: 5s
-      start_period: 10s
-      interval: 10s
       retries: 5
+      interval: 10s
     volumes:
     - ./pulse_passphrase.sql:/docker-entrypoint-initdb.d/pulse_passphrase.sql:ro,z
     - ./todo_serialization_aggregates.sql:/docker-entrypoint-initdb.d/todo_serialization_aggregates.sql:ro,z

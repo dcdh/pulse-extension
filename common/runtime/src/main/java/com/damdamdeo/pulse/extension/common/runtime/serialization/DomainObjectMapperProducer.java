@@ -29,14 +29,17 @@ public final class DomainObjectMapperProducer {
 
     @Produces
     @Domain
-    public ObjectMapper produceBusinessMapper(@All List<DomainObjectMapperCustomizer> customizers) {
+    public ObjectMapper produceBusinessMapper(@All List<DomainObjectMapperCustomizer> customizers,
+                                              @All List<DomainSerializerDeserializer<?>> serializerDeserializers) {
         final JsonMapper.Builder builder = JsonMapper.builder();
         customizers.forEach(customizer -> customizer.customize(builder));
-        return customizeObjectMapper(builder);
+        return customizeObjectMapper(builder, serializerDeserializers);
     }
 
-    public static ObjectMapper customizeObjectMapper(final JsonMapper.Builder builder) {
+    public static ObjectMapper customizeObjectMapper(final JsonMapper.Builder builder,
+                                                     final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
         Objects.requireNonNull(builder);
+        Objects.requireNonNull(domainSerializerDeserializers);
         return builder
                 .changeDefaultVisibility(visibility -> visibility
                         .withFieldVisibility(ANY)
@@ -49,14 +52,14 @@ public final class DomainObjectMapperProducer {
                 .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .addModule(new BusinessJacksonModule())
+                .addModule(new BusinessJacksonModule(domainSerializerDeserializers))
                 .addModule(new AggregateRootJacksonModule())
                 .build();
     }
 
     private static final class BusinessJacksonModule extends SimpleModule {
 
-        public BusinessJacksonModule() {
+        public BusinessJacksonModule(final List<DomainSerializerDeserializer<?>> domainSerializerDeserializers) {
             super("BusinessJacksonModule");
             addSerializer(SequenceNumber.class, new SequenceNumberSerializer());
             addDeserializer(SequenceNumber.class, new SequenceNumberDeserializer());
@@ -66,6 +69,8 @@ public final class DomainObjectMapperProducer {
             addDeserializer(BelongsTo.class, new BelongsToDeserializer());
             addSerializer(ExecutedBy.class, new ExecutedBySerializer());
             addDeserializer(ExecutedBy.class, new ExecutedByDeserializer());
+            domainSerializerDeserializers.forEach(domainSerializerDeserializer ->
+                    domainSerializerDeserializer.registerWith(this));
         }
     }
 

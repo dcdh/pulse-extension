@@ -159,7 +159,7 @@ class SerializerTest {
         OBJECT_MAPPER.addMixIn(FullTodo.class, FullTodoMixin.class);
         OBJECT_MAPPER.addMixIn(NombreDeConvives.class, NombreDeConvivesMixIn.class);
         OBJECT_MAPPER.addMixIn(CommandeEnCoursDePrise.class, CommandeEnCoursDePriseMixIn.class);
-        DomainObjectMapperProducer.customizeObjectMapper(OBJECT_MAPPER);
+        DomainObjectMapperProducer.customizeObjectMapper(OBJECT_MAPPER, List.of());
     }
 
     private static final String TODO =

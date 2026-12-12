@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.it.query.todo;
 
-import com.damdamdeo.pulse.extension.common.runtime.serialization.PulseObjectMapperCustomizer;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.CommonObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.Status;
 import com.damdamdeo.pulse.extension.core.encryption.*;
@@ -63,7 +63,7 @@ class TodoObjectMapperCustomizerTest {
         when(config.masterKey()).thenReturn(MASTER_KEY);
         final JsonMapper.Builder builder = JsonMapper.builder();
         TodoObjectMapperCustomizer.internal(builder);
-        new PulseObjectMapperCustomizer().customize(builder);
+        new CommonObjectMapperCustomizer(List.of()).customize(builder);
         new ProjectionIdObjectMapperCustomizer().customize(builder);
         new EncryptionModuleCustomizer(hasher, config, encryptionService, decryptionService).customize(builder);
         objectMapper = builder.build();

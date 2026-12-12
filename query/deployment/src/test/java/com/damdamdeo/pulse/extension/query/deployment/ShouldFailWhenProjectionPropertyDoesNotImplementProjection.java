@@ -24,8 +24,8 @@ class ShouldFailWhenProjectionPropertyDoesNotImplementProjection {
             .assertException(throwable -> assertThat(throwable)
                     .isExactlyInstanceOf(DeploymentException.class)
                     .hasMessage("Found 2 deployment problems: \n" +
-                            "[1] Invalid projection property 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoProjection.checklist'. Type 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoChecklistProjection' must be a record or implement Projection or AggregateId.\n" +
-                            "[2] Invalid projection property 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoProjection.checklists'. Type 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoChecklistProjection' must be a record or implement Projection or AggregateId."));
+                            "[1] Invalid projection property 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoProjection.checklist'. Type 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoChecklistProjection' must be a record or implement Projection or AggregateId or ExecutedBy.\n" +
+                            "[2] Invalid projection property 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoProjection.checklists'. Type 'com.damdamdeo.pulse.extension.query.deployment.ShouldFailWhenProjectionPropertyDoesNotImplementProjection$TodoChecklistProjection' must be a record or implement Projection or AggregateId or ExecutedBy."));
 
     public record TodoProjection(ProjectionId<TodoId> todoId,
                                  String description,

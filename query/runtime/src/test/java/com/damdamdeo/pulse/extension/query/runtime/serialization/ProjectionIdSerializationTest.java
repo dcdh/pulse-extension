@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.query.runtime.serialization;
 
-import com.damdamdeo.pulse.extension.common.runtime.serialization.PulseObjectMapperCustomizer;
+import com.damdamdeo.pulse.extension.common.runtime.serialization.CommonObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +9,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,7 +21,7 @@ class ProjectionIdSerializationTest {
     @BeforeEach
     void setUp() {
         final JsonMapper.Builder builder = JsonMapper.builder();
-        new PulseObjectMapperCustomizer().customize(builder);
+        new CommonObjectMapperCustomizer(List.of()).customize(builder);
         new ProjectionIdObjectMapperCustomizer().customize(builder);
         objectMapper = builder.build();
     }
