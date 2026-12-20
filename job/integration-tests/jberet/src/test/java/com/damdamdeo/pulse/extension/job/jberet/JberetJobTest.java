@@ -45,7 +45,7 @@ class JberetJobTest {
     @RunOnVertxContext(runOnEventLoop = false)
     void shouldExecuteJberetJob() throws DomainUseCaseException {
         // Given
-        final Handled<TodoAggregateRoot, TodoId> loremIpsum = createTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> loremIpsum = createTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
         markTodoAsDoneUseCase.execute(new MarkTodoAsDone(loremIpsum.id()));
 
         // When

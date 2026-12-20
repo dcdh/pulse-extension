@@ -53,16 +53,16 @@ public class Producer {
     OpenPGPEncryptionService openPGPEncryptionService;
 
     // TODO support chaining events
-    public <A extends AggregateRoot<?>, B extends Event<?>> Response produceEvent(final String target,
-                                                                                  final FromApplication fromApplication,
-                                                                                  final String aggregateRootPayload,
-                                                                                  final String eventPayload,
-                                                                                  final AggregateId aggregateId,
-                                                                                  final OwnedBy ownedBy,
-                                                                                  final ExecutedBy executedBy,
-                                                                                  final BelongsTo belongsTo,
-                                                                                  final Class<A> aggregateRootClass,
-                                                                                  final Class<B> eventClass) throws UnableToEncodeException, EncryptionException {
+    public <A extends AggregateRoot<?, ?>, B extends Event<?>> Response produceEvent(final String target,
+                                                                                     final FromApplication fromApplication,
+                                                                                     final String aggregateRootPayload,
+                                                                                     final String eventPayload,
+                                                                                     final AggregateId aggregateId,
+                                                                                     final OwnedBy ownedBy,
+                                                                                     final ExecutedBy executedBy,
+                                                                                     final BelongsTo belongsTo,
+                                                                                     final Class<A> aggregateRootClass,
+                                                                                     final Class<B> eventClass) throws UnableToEncodeException, EncryptionException {
         // from PostgresAggregateRootLoaderTest#shouldReturnAggregate
         // Given
         final Encrypted<byte[]> encryptedAggregate = openPGPEncryptionService.encrypt(new ByteArrayInputStream(aggregateRootPayload.getBytes(StandardCharsets.UTF_8)),
@@ -116,13 +116,13 @@ public class Producer {
     }
 
     // TODO support chaining events
-    public <A extends AggregateRoot<?>> Encrypted<byte[]> produceAggregateRoot(final String target,
-                                                                               final FromApplication fromApplication,
-                                                                               final String aggregateRootPayload,
-                                                                               final AggregateId aggregateId,
-                                                                               final OwnedBy ownedBy,
-                                                                               final BelongsTo belongsTo,
-                                                                               final Class<A> aggregateRootClass) throws EncryptionException {
+    public <A extends AggregateRoot<?, ?>> Encrypted<byte[]> produceAggregateRoot(final String target,
+                                                                                  final FromApplication fromApplication,
+                                                                                  final String aggregateRootPayload,
+                                                                                  final AggregateId aggregateId,
+                                                                                  final OwnedBy ownedBy,
+                                                                                  final BelongsTo belongsTo,
+                                                                                  final Class<A> aggregateRootClass) throws EncryptionException {
         // Given
         final Encrypted<byte[]> encryptedAggregate = openPGPEncryptionService.encrypt(new ByteArrayInputStream(aggregateRootPayload.getBytes(StandardCharsets.UTF_8)),
                 PASSPHRASE, encryptedPayload -> {

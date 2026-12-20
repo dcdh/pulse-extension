@@ -30,10 +30,10 @@ class TodoCommandHandlerTest {
     TodoChecklistCommandHandler todoChecklistCommandHandler;
 
     @Mock
-    EventRepository<TodoAggregateRoot, TodoId> todoEventRepository;
+    EventRepository<TodoAggregateRoot, TodoCheckable, TodoId> todoEventRepository;
 
     @Mock
-    EventRepository<TodoChecklist, TodoChecklistId> todoChecklistEventRepository;
+    EventRepository<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistEventRepository;
 
     @Spy
     NotAvailableExecutionContextProvider notAvailableExecutedByProvider;
@@ -63,7 +63,7 @@ class TodoCommandHandlerTest {
         doReturn(TodoId.USER_1_TODO_1).when(aggregateIdGenerator).generate(TodoId.class, creational);
 
         // When
-        final Handled<TodoAggregateRoot, TodoId> todoCreated = todoCommandHandler.handle(creational, givenCreateTodo, DuplicateTodoException::new);
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todoCreated = todoCommandHandler.handle(creational, givenCreateTodo, DuplicateTodoException::new);
 
         // Then
         assertAll(
@@ -71,6 +71,7 @@ class TodoCommandHandlerTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
+                () -> assertThat(todoCreated.availableActions()).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(0),
@@ -99,12 +100,13 @@ class TodoCommandHandlerTest {
                 .when(aggregateIdGenerator).generate(new For<>(TodoChecklistId.class, belongsTo), creational);
 
         // When
-        final Handled<TodoChecklist, TodoChecklistId> todoChecklistCreated = todoChecklistCommandHandler.handle(creational, givenCreateTodoChecklist, DuplicateTodoChecklistException::new);
+        final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCreated = todoChecklistCommandHandler.handle(creational, givenCreateTodoChecklist, DuplicateTodoChecklistException::new);
 
         // Then
         assertAll(
                 () -> assertThat(todoChecklistCreated.id()).isEqualTo(TodoChecklistId.USER_1_TODO_1_1),
                 () -> assertThat(todoChecklistCreated.aggregateRoot().description()).isEqualTo("lorem ipsum"),
+                () -> assertThat(todoChecklistCreated.availableActions()).containsExactly(),
                 () -> assertThat(todoChecklistCreated.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(0),
@@ -129,7 +131,7 @@ class TodoCommandHandlerTest {
         doReturn(TodoId.USER_1_TODO_1).when(aggregateIdGenerator).generate(TodoId.class, creational);
 
         // When
-        final Handled<TodoAggregateRoot, TodoId> todoCreated = todoCommandHandler.handle(creational, givenCreateTodo, DuplicateTodoException::new);
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todoCreated = todoCommandHandler.handle(creational, givenCreateTodo, DuplicateTodoException::new);
 
         // Then
         assertAll(
@@ -137,6 +139,7 @@ class TodoCommandHandlerTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("IMPORTANT lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.TRUE),
+                () -> assertThat(todoCreated.availableActions()).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(new VersionizedEvent<>(
                                 new AggregateVersion(0),
                                 new ExecutedByEvent<>(new NewTodoCreated("IMPORTANT lorem ipsum",
@@ -170,7 +173,7 @@ class TodoCommandHandlerTest {
                 .when(todoEventRepository).loadOrderByVersionASC(TodoId.USER_1_TODO_1);
 
         // When
-        final Handled<TodoAggregateRoot, TodoId> todoMarkedAsDone = todoCommandHandler.handle(givenMarkTodoAsDone, () -> new UnknownTodoException(TodoId.USER_1_TODO_1));
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todoMarkedAsDone = todoCommandHandler.handle(givenMarkTodoAsDone, () -> new UnknownTodoException(TodoId.USER_1_TODO_1));
 
         // Then
         assertAll(
@@ -178,6 +181,7 @@ class TodoCommandHandlerTest {
                 () -> assertThat(todoMarkedAsDone.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoMarkedAsDone.aggregateRoot().status()).isEqualTo(Status.DONE),
                 () -> assertThat(todoMarkedAsDone.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
+                () -> assertThat(todoMarkedAsDone.availableActions()).containsExactly(),
                 () -> assertThat(todoMarkedAsDone.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(1),
@@ -223,9 +227,8 @@ class TodoCommandHandlerTest {
         assertThatThrownBy(() -> todoCommandHandler.handle(failTodo, () -> new UnknownTodoException(TodoId.USER_1_TODO_1)))
                 .isExactlyInstanceOf(CommandException.class)
                 .cause()
-                .isExactlyInstanceOf(BusinessException.class)
-                .hasRootCauseInstanceOf(IllegalStateException.class)
-                .hasRootCauseMessage("Fail !");
+                .isExactlyInstanceOf(RuntimeException.class)
+                .hasMessage("Fail !");
     }
 
     @Test
@@ -238,8 +241,9 @@ class TodoCommandHandlerTest {
 
         // When && Then
         assertThatThrownBy(() -> todoCommandHandler.handle(unhandledTodo, () -> new UnknownTodoException(TodoId.USER_1_TODO_1)))
-                .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessage("Missing 'handle' method for command class - you must implement the method 'public void handle(final UnhandledTodo unhandledTodo, final ExecutionContext executionContext, final EventAppender eventAppender) throws BusinessException' in 'TodoAggregateRoot'");
+                .isExactlyInstanceOf(CommandException.class)
+                .cause()
+                .isExactlyInstanceOf(CommandHandlerNotFoundException.class);
     }
 
     @Test
@@ -252,8 +256,9 @@ class TodoCommandHandlerTest {
 
         // When && Then
         assertThatThrownBy(() -> todoCommandHandler.handle(commandWithoutOnEvent, () -> new UnknownTodoException(TodoId.USER_1_TODO_1)))
-                .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessage("Missing 'on' method for event class - you must implement the method 'public void on(final Missing missing, final ExecutedBy executedBy)' in 'TodoAggregateRoot'");
+                .isExactlyInstanceOf(CommandException.class)
+                .cause()
+                .isExactlyInstanceOf(EventHandlerNotFoundException.class);
     }
 
     static final class UnknownTodoException extends MissingAggregateException {

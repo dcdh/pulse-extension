@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.connecteduser.update;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
@@ -13,13 +14,14 @@ import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
 
 import java.util.Objects;
 
-public abstract class AbstractUpdateUserNameUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> implements DomainUseCase<K, C, A> {
+public abstract class AbstractUpdateUserNameUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements DomainUseCase<K, C, A, T> {
 
-    private final CommandHandler<A, K> commandHandler;
+    private final CommandHandler<A, T, K> commandHandler;
     private final ConnectionIdentifierProvider connectionIdentifierProvider;
     private final ConnectionIdentifierRepository connectionIdentifierRepository;
 
-    protected AbstractUpdateUserNameUseCase(final CommandHandler<A, K> commandHandler,
+    protected AbstractUpdateUserNameUseCase(final CommandHandler<A, T, K> commandHandler,
                                             final ConnectionIdentifierProvider connectionIdentifierProvider,
                                             final ConnectionIdentifierRepository connectionIdentifierRepository) {
         this.commandHandler = Objects.requireNonNull(commandHandler);
@@ -28,11 +30,11 @@ public abstract class AbstractUpdateUserNameUseCase<K extends AggregateId, C ext
     }
 
     @Override
-    public final Handled<A, K> execute(final C updateUserNameCommand) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C updateUserNameCommand) throws DomainUseCaseException {
         Objects.requireNonNull(updateUserNameCommand);
         try {
             final ConnectionIdentifier connectionIdentifier = connectionIdentifierProvider.provide();
-            final Handled<A, K> handled = commandHandler.handle(updateUserNameCommand, UnknownUserNameException::new);
+            final Handled<A, T, K> handled = commandHandler.handle(updateUserNameCommand, UnknownUserNameException::new);
             try {
                 connectionIdentifierRepository.store(connectionIdentifier, handled.id());
             } catch (final DuplicateConnectionIdentifierException e) {
@@ -51,5 +53,5 @@ public abstract class AbstractUpdateUserNameUseCase<K extends AggregateId, C ext
         }
     }
 
-    protected abstract void onUserNameUpdated(Handled<A, K> handled, C updateUserNameCommand) throws DomainUseCaseException;
+    protected abstract void onUserNameUpdated(Handled<A, T, K> handled, C updateUserNameCommand) throws DomainUseCaseException;
 }

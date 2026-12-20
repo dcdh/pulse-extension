@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.it.domain;
 
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.*;
+import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationDomainUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,10 +26,10 @@ class CreationalWorkflowTest {
     UserRegistrationDomainUseCase userRegistrationDomainUseCase;
 
     @Mock
-    CommandHandler<TodoAggregateRoot, TodoId> todoCommandHandler;
+    CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler;
 
     @Mock
-    CommandHandler<TodoChecklist, TodoChecklistId> todoChecklistCommandHandler;
+    CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
 
     CreationalWorkflow creationalWorkflow;
 
@@ -44,14 +45,14 @@ class CreationalWorkflowTest {
 
         final UserId userId = UserId.USER_1;
 
-        final Handled<User, UserId> user = new Handled<>(new User(userId), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(userId), List.of(), List.of());
 
         final TodoId todoId = new TodoId(userId, TodoId.SEQUENCE_NUMBER_1);
-        final Handled<TodoAggregateRoot, TodoId> todo = new Handled<>(new TodoAggregateRoot(todoId), List.of());
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todo = new Handled<>(new TodoAggregateRoot(todoId), List.of(), List.of());
 
         final TodoChecklistId todoChecklistId = new TodoChecklistId(todoId, TodoChecklistId.SEQUENCE_NUMBER_1);
-        final Handled<TodoChecklist, TodoChecklistId> todoChecklist = new Handled<>(
-                new TodoChecklist(todoChecklistId), List.of());
+        final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklist = new Handled<>(
+                new TodoChecklist(todoChecklistId), List.of(), List.of());
 
         when(userRegistrationDomainUseCase.execute(new RegisterUser())).thenReturn(user);
         when(todoCommandHandler.handle(

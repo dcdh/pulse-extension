@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-public abstract class InternalQueryEventStore<A extends AggregateRoot<K>, K extends AggregateId> implements QueryEventStore<A, K> {
+public abstract class InternalQueryEventStore<A extends AggregateRoot<K, T>, T extends Checkable, K extends AggregateId> implements QueryEventStore<A, T, K> {
 
-    private final EventRepository<A, K> eventStore;
+    private final EventRepository<A, T, K> eventStore;
     private final ExecutionContextProvider executionContextProvider;
 
-    protected InternalQueryEventStore(final EventRepository<A, K> eventStore,
+    protected InternalQueryEventStore(final EventRepository<A, T, K> eventStore,
                                       final ExecutionContextProvider executionContextProvider) {
         this.eventStore = Objects.requireNonNull(eventStore);
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
@@ -43,7 +43,7 @@ public abstract class InternalQueryEventStore<A extends AggregateRoot<K>, K exte
 
     abstract protected Class<K> getAggregateIdClass();
 
-    private StateApplier<A, K> stateApplier(final List<ExecutedByEvent<K>> executedByEvents, final K aggregateId) {
+    private StateApplier<K, A, T> stateApplier(final List<ExecutedByEvent<K>> executedByEvents, final K aggregateId) {
         Objects.requireNonNull(executedByEvents);
         Objects.requireNonNull(aggregateId);
         return new StateApplier<>(new ReflectionAggregateRootInstanceCreator(), executionContextProvider,

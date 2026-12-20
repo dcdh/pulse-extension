@@ -54,6 +54,9 @@ public class CodeGenerationProcessor {
                             final Class<?> aggregateRootClass = classLoader.loadClass(
                                     parameterizedType.arguments().get(2).name().toString());
 
+                            final Class<?> checkableClass = classLoader.loadClass(
+                                    parameterizedType.arguments().get(3).name().toString());
+
                             final Class<?> queryClass = classLoader.loadClass(domainUseCaseClassInfo.name().toString());
                             try (final ClassCreator beanClassCreator = ClassCreator.builder()
                                     .classOutput(new GeneratedBeanGizmoAdaptor(generatedBeanBuildItemBuildProducer))
@@ -64,7 +67,8 @@ public class CodeGenerationProcessor {
                                                             Type.classType(GuardDomainUseCase.class),
                                                             Type.classType(aggregateIdClass),
                                                             Type.classType(commandClass),
-                                                            Type.classType(aggregateRootClass))))
+                                                            Type.classType(aggregateRootClass),
+                                                            Type.classType(checkableClass))))
                                     .setFinal(true)
                                     .build()) {
                                 beanClassCreator.addAnnotation(Unremovable.class);
@@ -89,7 +93,8 @@ public class CodeGenerationProcessor {
                                                             Type.classType(DomainUseCase.class),
                                                             Type.classType(aggregateIdClass),
                                                             Type.classType(commandClass),
-                                                            Type.classType(aggregateRootClass)))
+                                                            Type.classType(aggregateRootClass),
+                                                            Type.classType(checkableClass)))
                                                     .addParameterType(Type.classType(DistributedLockManager.class))
                                                     .addParameterType(Type.classType(TraceAppender.class))
                                                     .build());

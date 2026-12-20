@@ -2,26 +2,21 @@ package com.damdamdeo.pulse.extension.core.event;
 
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
-import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
+import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
-import org.apache.commons.lang3.StringUtils;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
-public final class StateApplier<A extends AggregateRoot<K>, K extends AggregateId> implements EventAppender<K> {
-
-    private static final String COMMAND_HANDLER_METHOD_NAMING = "handle";
-    private static final String EVENT_HANDLER_METHOD_NAMING = "on";
+public final class StateApplier<K extends AggregateId, A extends AggregateRoot<K, T>, T extends Checkable> implements EventAppender<K> {
 
     private final A aggregate;
     private final List<VersionizedEvent<K>> newEvents;
-    private final Map<Class<Command<K>>, Method> cacheCommandHandlerMethods;
-    private final Map<Class<Event<K>>, Method> cacheEventMethods;
     private final ExecutionContextProvider executionContextProvider;
     private AggregateVersion aggregateVersion;
+    private final Behavior<K, T> behavior;
 
     public StateApplier(final AggregateRootInstanceCreator aggregateRootInstanceCreator,
                         final ExecutionContextProvider executionContextProvider,
@@ -36,33 +31,7 @@ public final class StateApplier<A extends AggregateRoot<K>, K extends AggregateI
         Objects.requireNonNull(aggregateIdClass);
         Objects.requireNonNull(aggregateId);
         this.aggregate = aggregateRootInstanceCreator.create(aggregateRootClass, aggregateIdClass, aggregateId);
-        // TODO will be created each time a StateApplier is created thus each time an Aggregate is created, loaded
-        // This should be defined globally elsewhere
-        this.cacheCommandHandlerMethods = Arrays.stream(aggregateRootClass.getDeclaredMethods())
-                .filter(m -> COMMAND_HANDLER_METHOD_NAMING.equals(m.getName()))
-                .filter(m -> m.getParameterCount() == 3)
-                .filter(m -> Command.class.isAssignableFrom(m.getParameterTypes()[0]))
-                .filter(m -> ExecutionContext.class.isAssignableFrom(m.getParameterTypes()[1]))
-                .filter(m -> EventAppender.class.isAssignableFrom(m.getParameterTypes()[2]))
-                .filter(m -> m.getExceptionTypes().length == 1)
-                .filter(m -> m.getExceptionTypes()[0].equals(BusinessException.class))
-                .filter(m -> m.canAccess(aggregate))
-                .collect(Collectors.toMap(
-                        m -> (Class<Command<K>>) m.getParameterTypes()[0],
-                        m -> m,
-                        (m1, m2) -> m1
-                ));
-        this.cacheEventMethods = Arrays.stream(aggregateRootClass.getDeclaredMethods())
-                .filter(m -> EVENT_HANDLER_METHOD_NAMING.equals(m.getName()))
-                .filter(m -> m.getParameterCount() == 2)
-                .filter(m -> Event.class.isAssignableFrom(m.getParameterTypes()[0]))
-                .filter(m -> ExecutedBy.class.isAssignableFrom(m.getParameterTypes()[1]))
-                .filter(m -> m.canAccess(aggregate))
-                .collect(Collectors.toMap(
-                        m -> (Class<Event<K>>) m.getParameterTypes()[0],
-                        m -> m,
-                        (m1, m2) -> m1
-                ));
+        this.behavior = this.aggregate.behavior(Behavior.newBuilder());
         events.forEach(this::apply);
         this.newEvents = new ArrayList<>();
         this.aggregateVersion = new AggregateVersion(events.size());
@@ -78,48 +47,54 @@ public final class StateApplier<A extends AggregateRoot<K>, K extends AggregateI
         this.aggregateVersion = this.aggregateVersion.increment();
     }
 
-    public A executeCommand(final Command<K> command, final ExecutionContext executionContext) throws BusinessException {
+    public A executeCommand(final Command<K> command, final ExecutionContext executionContext) throws CommandException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(executionContext);
+        final CommandHandler<K, T, Command<K>> commandHandler = this.behavior.commandHandlers().get(command.getClass());
         try {
-            if (!this.cacheCommandHandlerMethods.containsKey(command.getClass())) {
-                throw new UnsupportedOperationException("Missing 'handle' method for command class - you must implement the method 'public void handle(final %s %s, final ExecutionContext executionContext, final EventAppender eventAppender) throws BusinessException' in '%s'"
-                        .formatted(command.getClass().getSimpleName(), StringUtils.uncapitalize(command.getClass().getSimpleName()), aggregate.getClass().getSimpleName()));
+            if (commandHandler == null) {
+                throw new CommandHandlerNotFoundException();
             } else {
-                this.cacheCommandHandlerMethods.get(command.getClass()).invoke(aggregate, command, executionContext, this);
+                if (commandHandler.checker() != null) {
+                    final CheckableProvider<T> checkableProvider = behavior.checkableProvider();
+                    Objects.requireNonNull(checkableProvider);
+                    commandHandler.checker().check(checkableProvider.provide(), executionContext);
+                }
+                commandHandler.handle(command, executionContext, this);
             }
-        } catch (final InvocationTargetException e) {
-            final Throwable cause = e.getCause();
-            if (cause instanceof BusinessException businessException) {
-                throw businessException;
-            } else if (cause instanceof UnsupportedOperationException unsupportedOperationException) {// FCKmrche pas
-                throw unsupportedOperationException;
-            } else {
-                throw new RuntimeException("Error invoking event sourcing command handler", cause);
-            }
-        } catch (final IllegalAccessException e) {
-            throw new RuntimeException("Cannot access event sourcing command handler method", e);
+            return this.aggregate;
+        } catch (final Exception exception) {
+            throw new CommandException(exception);
         }
-        return this.aggregate;
     }
 
-    private void apply(final ExecutedByEvent<K> executedByEvent) {
+    private void apply(final ExecutedByEvent<K> executedByEvent) throws EventHandlerNotFoundException {
         Objects.requireNonNull(executedByEvent);
         final Event<K> event = executedByEvent.event();
-        if (!this.cacheEventMethods.containsKey(event.getClass())) {
-            throw new UnsupportedOperationException("Missing 'on' method for event class - you must implement the method 'public void on(final %s %s, final ExecutedBy executedBy)' in '%s'"
-                    .formatted(event.getClass().getSimpleName(), StringUtils.uncapitalize(event.getClass().getSimpleName()), aggregate.getClass().getSimpleName()));
+        final EventHandler<K, Event<K>> eventHandler = this.behavior.eventHandlers().get(event.getClass());
+        if (eventHandler == null) {
+            throw new EventHandlerNotFoundException();
         } else {
-            try {
-                this.cacheEventMethods.get(event.getClass()).invoke(aggregate, event, executedByEvent.executedBy());
-            } catch (final Exception e) {
-                throw new RuntimeException("Error invoking event sourcing event handler", e);
-            }
+            eventHandler.on(event, executedByEvent.executedBy());
         }
     }
 
     A aggregate() {
         return aggregate;
+    }
+
+    public List<String> availableActions(final ExecutionContext executionContext) {
+        Objects.requireNonNull(behavior);
+        Objects.requireNonNull(executionContext);
+        return behavior.commandHandlers().values().stream()
+                .filter(commandHandler -> commandHandler.checker() != null)
+                .filter(commandHandler -> {
+                    final CheckableProvider<T> checkableProvider = behavior.checkableProvider();
+                    Objects.requireNonNull(checkableProvider);
+                    return commandHandler.checker().isSatisfiedBy(checkableProvider.provide(), executionContext);
+                })
+                .map(commandHandler -> commandHandler.checker().name())
+                .toList();
     }
 
     public List<VersionizedEvent<K>> getNewEvents() {

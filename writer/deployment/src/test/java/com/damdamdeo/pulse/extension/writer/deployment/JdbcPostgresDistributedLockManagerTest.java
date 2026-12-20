@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
@@ -49,10 +50,10 @@ class JdbcPostgresDistributedLockManagerTest {
     @Test
     void shouldLock() throws LockingException, DomainUseCaseException {
         // Given
-        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot>() {
+        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable>() {
 
             @Override
-            public Handled<TodoAggregateRoot, TodoId> execute(final MarkTodoAsDone command) throws DomainUseCaseException {
+            public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final MarkTodoAsDone command) throws DomainUseCaseException {
                 try {
                     LOGGER.info("Sleeping for 5 seconds");
                     TimeUnit.SECONDS.sleep(5);
@@ -94,10 +95,10 @@ class JdbcPostgresDistributedLockManagerTest {
         // Given
         final List<String> locksInExecute = new ArrayList<>();
 
-        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot>() {
+        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable>() {
 
             @Override
-            public Handled<TodoAggregateRoot, TodoId> execute(final MarkTodoAsDone command) throws DomainUseCaseException {
+            public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final MarkTodoAsDone command) throws DomainUseCaseException {
                 locksInExecute.addAll(getLocks());
                 throw new DomainUseCaseException(new RuntimeException("Something went wrong"), DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
             }

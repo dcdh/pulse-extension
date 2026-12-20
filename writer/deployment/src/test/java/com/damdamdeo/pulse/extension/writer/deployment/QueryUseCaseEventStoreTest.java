@@ -34,10 +34,10 @@ class QueryUseCaseEventStoreTest {
             .withConfigurationResource("application.properties");
 
     @Inject
-    EventRepository<TodoAggregateRoot, TodoId> todoEventRepository;
+    EventRepository<TodoAggregateRoot, TodoCheckable, TodoId> todoEventRepository;
 
     @Inject
-    QueryEventStore<TodoAggregateRoot, TodoId> queryEventStore;
+    QueryEventStore<TodoAggregateRoot, TodoCheckable, TodoId> queryEventStore;
 
     @ApplicationScoped
     @Priority(1)

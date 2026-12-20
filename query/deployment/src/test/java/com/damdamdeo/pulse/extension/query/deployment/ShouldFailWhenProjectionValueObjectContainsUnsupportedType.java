@@ -1,8 +1,10 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.query.Projection;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.spec.Checker;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.junit.jupiter.api.Assertions;
@@ -33,7 +35,17 @@ class ShouldFailWhenProjectionValueObjectContainsUnsupportedType {
     public record TestProjection(ProjectionId<TodoId> id,
                                  ValueObject value,
                                  List<ValueObject> values,
-                                 ValueObject[] array) implements Projection<TodoId> {
+                                 ValueObject[] array) implements Projection<TodoId, TodoCheckable> {
+
+        @Override
+        public List<Checker<TodoCheckable>> checkers() {
+            return List.of();
+        }
+
+        @Override
+        public TodoCheckable checkable() {
+            return null;
+        }
     }
 
     public record ValueObject(Unsupported child) {

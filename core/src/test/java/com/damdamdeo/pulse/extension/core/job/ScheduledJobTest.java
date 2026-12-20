@@ -1,12 +1,11 @@
 package com.damdamdeo.pulse.extension.core.job;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.BelongsTo;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
+import com.damdamdeo.pulse.extension.core.spec.Checker;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
@@ -42,19 +41,19 @@ class ScheduledJobTest {
     private ExecutionContextOverloader executionContextOverloader;
 
     @Mock
-    private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection>> queryUseCase;
+    private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection, TestCheckable>, TestCheckable> queryUseCase;
 
     @Mock
-    private DomainUseCase<TestId, TestCommand, TestAggregate> domainUseCase;
+    private DomainUseCase<TestId, TestCommand, TestAggregate, TestCheckable> domainUseCase;
 
     @Mock
     private ResultProcessor resultProcessor;
 
     @Mock
-    private MultiplePageableResult<TestId, TestProjection> firstResult;
+    private MultiplePageableResult<TestId, TestProjection, TestCheckable> firstResult;
 
     @Mock
-    private MultiplePageableResult<TestId, TestProjection> secondResult;
+    private MultiplePageableResult<TestId, TestProjection, TestCheckable> secondResult;
 
     private TestScheduledJob scheduledJob;
 
@@ -241,7 +240,17 @@ class ScheduledJobTest {
     public record TestInput() implements Input {
     }
 
-    public record TestProjection(ProjectionId<TestId> id) implements Projection<TestId> {
+    public record TestProjection(ProjectionId<TestId> id) implements Projection<TestId, TestCheckable> {
+
+        @Override
+        public List<Checker<TestCheckable>> checkers() {
+            return List.of();
+        }
+
+        @Override
+        public TestCheckable checkable() {
+            return null;
+        }
     }
 
     public record TestCommand(TestId aggregateId) implements Command<TestId> {
@@ -252,10 +261,18 @@ class ScheduledJobTest {
         }
     }
 
-    public static final class TestAggregate extends AggregateRoot<TestId> {
+    public static final class TestCheckable implements Checkable {
+    }
+
+    public static final class TestAggregate extends AggregateRoot<TestId, TestCheckable> {
 
         private TestAggregate(final TestId id) {
             super(id);
+        }
+
+        @Override
+        public Behavior<TestId, TestCheckable> behavior(final Behavior.BehaviorBuilder<TestId, TestCheckable> behaviorBuilder) {
+            throw new IllegalStateException("Should not be called");
         }
 
         @Override
@@ -278,9 +295,10 @@ class ScheduledJobTest {
             TestId,
             TestInput,
             TestProjection,
-            MultiplePageableResult<TestId, TestProjection>,
+            MultiplePageableResult<TestId, TestProjection, TestCheckable>,
             TestCommand,
-            TestAggregate> {
+            TestAggregate,
+            TestCheckable> {
 
         private final ResultProcessor resultProcessor;
 
@@ -288,8 +306,8 @@ class ScheduledJobTest {
                 final JobUnblockingLockManager jobUnblockingLockManager,
                 final ExecutionContextOverloader executionContextOverloader,
                 final PaginatedResultQueryUseCase<TestId, TestInput, TestProjection,
-                        MultiplePageableResult<TestId, TestProjection>> queryUseCase,
-                final DomainUseCase<TestId, TestCommand, TestAggregate> domainUseCase,
+                        MultiplePageableResult<TestId, TestProjection, TestCheckable>, TestCheckable> queryUseCase,
+                final DomainUseCase<TestId, TestCommand, TestAggregate, TestCheckable> domainUseCase,
                 final ResultProcessor resultProcessor) {
             super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, domainUseCase);
             this.resultProcessor = resultProcessor;

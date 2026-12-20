@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.connecteduser.update;
 
 import com.damdamdeo.pulse.extension.core.User;
+import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
@@ -24,7 +25,7 @@ import static org.mockito.Mockito.*;
 class AbstractUpdateUserNameUseCaseTest {
 
     @Mock
-    CommandHandler<User, UserId> commandHandler;
+    CommandHandler<User, UserCheckable, UserId> commandHandler;
 
     @Mock
     ConnectionIdentifierProvider connectionIdentifierProvider;
@@ -40,12 +41,12 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<User, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);
 
         // When
-        final Handled<User, UserId> result = useCase.execute(command);
+        final Handled<User, UserCheckable, UserId> result = useCase.execute(command);
 
         // Then
         assertAll(
@@ -79,7 +80,7 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<User, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
         final ConnectionIdentifierRepositoryException cause = new ConnectionIdentifierRepositoryException("msg", new RuntimeException());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);

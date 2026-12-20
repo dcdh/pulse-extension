@@ -36,7 +36,7 @@ public class CommandHandlerTest extends AbstractWriterTest {
             .withConfigurationResource("application.properties");
 
     @Inject
-    CommandHandler<TodoAggregateRoot, TodoId> commandHandler;
+    CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler;
 
     @Inject
     DataSource dataSource;
@@ -47,7 +47,7 @@ public class CommandHandlerTest extends AbstractWriterTest {
         final CreateTodo givenCreateTodo = new CreateTodo(new Description("lorem ipsum"), Owner.USER_1);
 
         // When
-        final Handled<TodoAggregateRoot, TodoId> todoCreated = commandHandler.handle(sequenceNumber -> new TodoId(UserId.USER_1, sequenceNumber), givenCreateTodo,
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todoCreated = commandHandler.handle(sequenceNumber -> new TodoId(UserId.USER_1, sequenceNumber), givenCreateTodo,
                 DuplicateTodoException::new);
 
         // Then
@@ -56,6 +56,7 @@ public class CommandHandlerTest extends AbstractWriterTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
+                () -> assertThat(todoCreated.availableActions()).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(
                         new VersionizedEvent<>(new AggregateVersion(0),
                                 new ExecutedByEvent<>(new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE)))

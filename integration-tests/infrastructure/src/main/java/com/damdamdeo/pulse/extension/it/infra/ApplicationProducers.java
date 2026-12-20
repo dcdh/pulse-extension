@@ -13,8 +13,8 @@ public class ApplicationProducers {
     @Produces
     @ApplicationScoped
     CreationalWorkflow creationalWorkflow(final UserRegistrationDomainUseCase userRegistrationDomainUseCase,
-                                          final CommandHandler<TodoAggregateRoot, TodoId> todoCommandHandler,
-                                          final CommandHandler<TodoChecklist, TodoChecklistId> todoChecklistCommandHandler) {
+                                          final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler,
+                                          final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
         return new CreationalWorkflow(userRegistrationDomainUseCase, todoCommandHandler, todoChecklistCommandHandler);
     }
 }

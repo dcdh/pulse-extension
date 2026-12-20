@@ -41,9 +41,9 @@ class DomainUseCaseTest extends AbstractWriterTest {
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");
 
-    static class NoAudienceCreateTodoDomainUseCase extends AbstractCreationalDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot> {
+    static class NoAudienceCreateTodoDomainUseCase extends AbstractCreationalDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
-        protected NoAudienceCreateTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoId> commandHandler) {
+        protected NoAudienceCreateTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
         }
 
@@ -95,7 +95,7 @@ class DomainUseCaseTest extends AbstractWriterTest {
         // Given
 
         // When
-        final Handled<TodoAggregateRoot, TodoId> loremIpsum = createTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> loremIpsum = createTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
 
         // Then
         assertAll(
@@ -104,7 +104,8 @@ class DomainUseCaseTest extends AbstractWriterTest {
                                 new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
                                 List.of(new VersionizedEvent<>(
                                         new AggregateVersion(0), new ExecutedByEvent<>(
-                                        new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE))))),
+                                        new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE))),
+                                List.of("markTodoAsDone"))),
                 () -> assertThat(listEventsAggregateRootId(dataSource)).containsExactly("U000001-T000001")
         );
     }
@@ -124,9 +125,9 @@ class DomainUseCaseTest extends AbstractWriterTest {
         assertThat(listEventsAggregateRootId(dataSource)).containsExactly("U000001-T000001");
     }
 
-    static class CreateTodoDomainUseCase extends AbstractCreationalDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot> {
+    static class CreateTodoDomainUseCase extends AbstractCreationalDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
-        protected CreateTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoId> commandHandler) {
+        protected CreateTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
         }
 
@@ -149,9 +150,9 @@ class DomainUseCaseTest extends AbstractWriterTest {
         }
     }
 
-    static class UseCaseExceptionTodoDomainUseCase extends AbstractDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot> {
+    static class UseCaseExceptionTodoDomainUseCase extends AbstractDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
-        protected UseCaseExceptionTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoId> commandHandler) {
+        protected UseCaseExceptionTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
         }
 

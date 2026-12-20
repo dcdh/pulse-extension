@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.Identifiable;
@@ -24,9 +25,9 @@ public final class NoOpTraceAppender implements TraceAppender {
     }
 
     @Override
-    public <A extends AggregateId, P extends Projection<A>> void append(final Input input, final List<P> projections,
-                                                                        final ExecutionStatus executionStatus,
-                                                                        final TraceabilityDetails traceabilityDetails)
+    public <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(final Input input, final List<P> projections,
+                                                                                                final ExecutionStatus executionStatus,
+                                                                                                final TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException {
         Objects.requireNonNull(input);
         Objects.requireNonNull(projections);

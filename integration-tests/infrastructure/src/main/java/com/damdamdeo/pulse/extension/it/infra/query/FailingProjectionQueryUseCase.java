@@ -1,5 +1,6 @@
 package com.damdamdeo.pulse.extension.it.infra.query;
 
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.query.MultipleResult;
 import com.damdamdeo.pulse.extension.core.query.MultipleResultQueryUseCase;
@@ -10,10 +11,10 @@ import com.damdamdeo.pulse.extension.it.domain.ListTodos;
 
 import java.util.List;
 
-public class FailingProjectionQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection>> {
+public class FailingProjectionQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection, TodoCheckable>, TodoCheckable> {
 
     @Override
-    public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryUseCaseException {
+    public MultipleResult<TodoId, TodoProjection, TodoCheckable> execute(final ListTodos input) throws QueryUseCaseException {
         return new MultipleResult<>(List.of());
     }
 

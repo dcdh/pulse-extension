@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.connecteduser.registration;
 
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
 import com.damdamdeo.pulse.extension.core.User;
+import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
@@ -12,9 +13,9 @@ import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 
 import java.util.Objects;
 
-public class UserRegistrationDomainUseCase extends AbstractRegistrationDomainUseCase<UserId, RegisterUser, User> {
+public class UserRegistrationDomainUseCase extends AbstractRegistrationDomainUseCase<UserId, RegisterUser, User, UserCheckable> {
 
-    protected UserRegistrationDomainUseCase(final CommandHandler<User, UserId> commandHandler,
+    protected UserRegistrationDomainUseCase(final CommandHandler<User, UserCheckable, UserId> commandHandler,
                                             final ConnectionIdentifierProvider connectionIdentifierProvider,
                                             final ConnectionIdentifierRepository connectionIdentifierRepository) {
         super(commandHandler, connectionIdentifierProvider, connectionIdentifierRepository);
@@ -26,7 +27,7 @@ public class UserRegistrationDomainUseCase extends AbstractRegistrationDomainUse
     }
 
     @Override
-    protected void onUserNameRegistered(final Handled<User, UserId> handled, final RegisterUser registrationCommand) throws DomainUseCaseException {
+    protected void onUserNameRegistered(final Handled<User, UserCheckable, UserId> handled, final RegisterUser registrationCommand) throws DomainUseCaseException {
         Objects.requireNonNull(handled);
         Objects.requireNonNull(registrationCommand);
     }

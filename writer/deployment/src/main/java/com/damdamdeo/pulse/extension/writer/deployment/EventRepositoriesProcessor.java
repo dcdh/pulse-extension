@@ -36,6 +36,7 @@ public class EventRepositoriesProcessor {
                                     Type.parameterizedType(
                                             Type.classType(JdbcPostgresEventRepository.class),
                                             Type.classType(aggregateRootBuildItem.aggregateRootClazz()),
+                                            Type.classType(aggregateRootBuildItem.checkableClazz()),
                                             Type.classType(aggregateRootBuildItem.aggregateIdClazz()))))
                     .setFinal(true)
                     .build()) {

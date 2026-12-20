@@ -1,8 +1,6 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.BelongsTo;
-import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
@@ -35,10 +33,15 @@ class ShouldFailWhenAggregateRootIsNotUniqueTest extends AbstractWriterTest {
 
     public static class PackageOne {
 
-        public static final class Todo extends AggregateRoot<TodoId> {
+        public static final class Todo extends AggregateRoot<TodoId, TodoCheckable> {
 
             public Todo(final TodoId id) {
                 super(id);
+            }
+
+            @Override
+            public Behavior<TodoId, TodoCheckable> behavior(final Behavior.BehaviorBuilder<TodoId, TodoCheckable> behaviorBuilder) {
+                throw new IllegalStateException("Should not be called");
             }
 
             @Override
@@ -55,10 +58,15 @@ class ShouldFailWhenAggregateRootIsNotUniqueTest extends AbstractWriterTest {
 
     public static class PackageTwo {
 
-        public static final class Todo extends AggregateRoot<TodoId> {
+        public static final class Todo extends AggregateRoot<TodoId, TodoCheckable> {
 
             Todo(final TodoId id) {
                 super(id);
+            }
+
+            @Override
+            public Behavior<TodoId, TodoCheckable> behavior(final Behavior.BehaviorBuilder<TodoId, TodoCheckable> behaviorBuilder) {
+                throw new IllegalStateException("Should not be called");
             }
 
             @Override

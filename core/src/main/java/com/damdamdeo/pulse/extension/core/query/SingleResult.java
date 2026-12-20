@@ -1,12 +1,14 @@
 package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.Checkable;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public record SingleResult<A extends AggregateId, P extends Projection<A>>(P projection) implements Result<A, P> {
+public record SingleResult<A extends AggregateId, P extends Projection<A, T>, T extends Checkable>(P projection)
+        implements Result<A, P, T> {
 
     public SingleResult {
         Objects.requireNonNull(projection);

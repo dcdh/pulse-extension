@@ -40,7 +40,7 @@ public record EncodedTraceIdentifiable(Source source,
         return eventType != null && aggregateVersion != null;
     }
 
-    public static EncodedTraceIdentifiable from(final Projection<?> projection, final ExecutedByHashed executedByHashed,
+    public static EncodedTraceIdentifiable from(final Projection<?, ?> projection, final ExecutedByHashed executedByHashed,
                                                 final ExecutedByEncoded executedByEncoded) {
         return new EncodedTraceIdentifiable(Source.QUERY, projection.id().id(), projection.id().linkTo(), executedByHashed,
                 executedByEncoded, null, null);

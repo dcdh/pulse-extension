@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.job.runtime.batch;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.job.ExecutionContextOverloader;
 import com.damdamdeo.pulse.extension.core.job.JobName;
@@ -13,14 +14,14 @@ import jakarta.batch.runtime.context.JobContext;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class UseCaseWriter<A extends AggregateId, C extends Command<A>, AR extends AggregateRoot<A>>
+public abstract class UseCaseWriter<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
         extends AbstractItemWriter implements ItemWriter {
 
-    private final DomainUseCase<A, C, AR> domainUseCase;
+    private final DomainUseCase<K, C, A, T> domainUseCase;
     private final JobContext jobContext;
     private final ExecutionContextOverloader executionContextOverloader;
 
-    public UseCaseWriter(final DomainUseCase<A, C, AR> domainUseCase,
+    public UseCaseWriter(final DomainUseCase<K, C, A, T> domainUseCase,
                          final JobContext jobContext,
                          final ExecutionContextOverloader executionContextOverloader) {
         this.domainUseCase = Objects.requireNonNull(domainUseCase);

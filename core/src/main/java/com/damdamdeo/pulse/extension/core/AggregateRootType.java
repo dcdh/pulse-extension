@@ -11,7 +11,7 @@ public record AggregateRootType(String type) {
         Validate.isTrue(!type.contains("."));
     }
 
-    public static <A extends AggregateRoot<?>> AggregateRootType from(Class<A> clazz) {
+    public static <A extends AggregateRoot<?, ?>> AggregateRootType from(Class<A> clazz) {
         return new AggregateRootType(clazz.getSimpleName());
     }
 }

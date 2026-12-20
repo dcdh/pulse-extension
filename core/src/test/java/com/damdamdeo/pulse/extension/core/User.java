@@ -11,7 +11,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 
 import java.util.Objects;
 
-public class User extends AggregateRoot<UserId> {
+public class User extends AggregateRoot<UserId, UserCheckable> {
 
     private Username username;
 
@@ -21,33 +21,47 @@ public class User extends AggregateRoot<UserId> {
 
     public User(final UserId id, final Username username) {
         super(id);
-        this.username = username;
+        this.username = Objects.requireNonNull(username);
     }
 
-    public void handle(final RegisterUser registerUser, final ExecutionContext executionContext, final EventAppender<UserId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(registerUser);
-        Objects.requireNonNull(executionContext);
-        Objects.requireNonNull(eventAppender);
-        eventAppender.append(new UserRegistered(executionContext.executedBy().username()));
-    }
+    @Override
+    public Behavior<UserId, UserCheckable> behavior(final Behavior.BehaviorBuilder<UserId, UserCheckable> behaviorBuilder) {
+        return behaviorBuilder.withCheckableProvider(new CheckableProvider<UserCheckable>() {
 
-    public void handle(final UserUpdateUsername userUpdateUserName, final ExecutionContext executionContext, final EventAppender<UserId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(userUpdateUserName);
-        Objects.requireNonNull(executionContext);
-        Objects.requireNonNull(eventAppender);
-        eventAppender.append(new UsernameUpdated(executionContext.executedBy().username()));
-    }
+                    @Override
+                    public UserCheckable provide() {
+                        return UserCheckable.from(User.this);
+                    }
+                })
+                .addCommandHandler(RegisterUser.class, new CommandHandler<UserId, UserCheckable, RegisterUser>() {
 
-    public void on(final UserRegistered userRegistered, final ExecutedBy executedBy) {
-        Objects.requireNonNull(userRegistered);
-        Objects.requireNonNull(executedBy);
-        this.username = userRegistered.username();
-    }
+                    @Override
+                    public void handle(final RegisterUser command, final ExecutionContext executionContext, final EventAppender<UserId> eventAppender) {
+                        eventAppender.append(new UserRegistered(executionContext.executedBy().username()));
+                    }
+                })
+                .addCommandHandler(UserUpdateUsername.class, new CommandHandler<UserId, UserCheckable, UserUpdateUsername>() {
 
-    public void on(final UsernameUpdated usernameUpdated, final ExecutedBy executedBy) {
-        Objects.requireNonNull(usernameUpdated);
-        Objects.requireNonNull(executedBy);
-        this.username = usernameUpdated.username();
+                    @Override
+                    public void handle(final UserUpdateUsername command, final ExecutionContext executionContext, final EventAppender<UserId> eventAppender) {
+                        eventAppender.append(new UsernameUpdated(executionContext.executedBy().username()));
+                    }
+                })
+                .addEventHandler(UserRegistered.class, new EventHandler<UserId, UserRegistered>() {
+
+                    @Override
+                    public void on(final UserRegistered event, final ExecutedBy executedBy) {
+                        username = event.username();
+                    }
+                })
+                .addEventHandler(UsernameUpdated.class, new EventHandler<UserId, UsernameUpdated>() {
+
+                    @Override
+                    public void on(final UsernameUpdated event, final ExecutedBy executedBy) {
+                        username = event.username();
+                    }
+                })
+                .build();
     }
 
     public Username username() {

@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.writer.runtime;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.usecase.*;
@@ -25,8 +26,8 @@ public class JdbcPostgresDistributedLockManager implements DistributedLockManage
     Provider<DataSource> dataSource;
 
     @Override
-    public <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> Handled<A, K> executeWithLock(
-            final C command, final UseCaseExecutor<K, C, A> useCaseExecutor) throws LockingException, DomainUseCaseException {
+    public <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> Handled<A, T, K> executeWithLock(
+            final C command, final UseCaseExecutor<K, C, A, T> useCaseExecutor) throws LockingException, DomainUseCaseException {
         final int lockKey = command.id().hashCode();
         try (final Connection connection = dataSource.get().getConnection()) {
             acquireLock(connection, lockKey);

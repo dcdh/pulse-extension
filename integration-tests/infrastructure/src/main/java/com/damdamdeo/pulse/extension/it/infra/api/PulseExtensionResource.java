@@ -17,6 +17,7 @@
 package com.damdamdeo.pulse.extension.it.infra.api;
 
 import com.damdamdeo.pulse.extension.consumer.runtime.event.AsyncEventConsumerChannel;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProviderException;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepositoryException;
@@ -222,7 +223,7 @@ public class PulseExtensionResource {
 
     @GET
     @Path("/failingProjectionQuery")
-    public MultipleResult<TodoId, TodoProjection> failingProjectionQuery() throws QueryUseCaseException {
+    public MultipleResult<TodoId, TodoProjection, TodoCheckable> failingProjectionQuery() throws QueryUseCaseException {
         return failingProjectionQuery.execute(new ListTodos());
     }
 }

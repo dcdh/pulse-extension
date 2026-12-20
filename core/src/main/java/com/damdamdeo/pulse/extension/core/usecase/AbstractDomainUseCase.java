@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.usecase;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.MissingAggregateException;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
@@ -11,21 +12,21 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-public abstract class AbstractDomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>>
-        implements DomainUseCase<K, C, A> {
+public abstract class AbstractDomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements DomainUseCase<K, C, A, T> {
 
-    private final CommandHandler<A, K> commandHandler;
+    private final CommandHandler<A, T, K> commandHandler;
 
-    protected AbstractDomainUseCase(final CommandHandler<A, K> commandHandler) {
+    protected AbstractDomainUseCase(final CommandHandler<A, T, K> commandHandler) {
         this.commandHandler = Objects.requireNonNull(commandHandler);
     }
 
     @Override
-    public final Handled<A, K> execute(final C command) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         try {
             final C processedCommand = onBefore(command);
-            final Handled<A, K> handled = commandHandler.handle(processedCommand, missingAggregateException());
+            final Handled<A, T, K> handled = commandHandler.handle(processedCommand, missingAggregateException());
             return onAfter(command, handled);
         } catch (final UseCaseExecutionException useCaseExecutionException) {
             throw new DomainUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
@@ -60,7 +61,7 @@ public abstract class AbstractDomainUseCase<K extends AggregateId, C extends Com
      * @return
      * @throws UseCaseExecutionException
      */
-    protected Handled<A, K> onAfter(final C command, final Handled<A, K> handled) throws UseCaseExecutionException {
+    protected Handled<A, T, K> onAfter(final C command, final Handled<A, T, K> handled) throws UseCaseExecutionException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(handled);
         return handled;

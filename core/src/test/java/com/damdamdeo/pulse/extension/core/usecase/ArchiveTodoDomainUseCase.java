@@ -9,9 +9,9 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.function.Supplier;
 
-public class ArchiveTodoDomainUseCase extends AbstractDomainUseCase<TodoId, ArchiveTodo, TodoAggregateRoot> {
+public class ArchiveTodoDomainUseCase extends AbstractDomainUseCase<TodoId, ArchiveTodo, TodoAggregateRoot, TodoCheckable> {
 
-    protected ArchiveTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoId> commandHandler) {
+    protected ArchiveTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
         super(commandHandler);
     }
 

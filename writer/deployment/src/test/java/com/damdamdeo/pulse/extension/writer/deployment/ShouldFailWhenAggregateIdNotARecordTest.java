@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
@@ -35,7 +36,7 @@ class ShouldFailWhenAggregateIdNotARecordTest extends AbstractWriterTest {
     }
 
     @Inject
-    CommandHandler<TodoAggregateRoot, TodoId> commandHandler;
+    CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler;
 
     // NOT needed to use addClass
     // Will be registered automatically

@@ -78,11 +78,11 @@ class JdbcPostgresExecutedByResolverTest {
     @Domain
     ObjectMapper objectMapper;
 
-    public void insert(final Event<?> event, final AggregateRoot<?> aggregateRoot, final OwnedBy ownedBy, final ExecutedBy executedBy) {
+    public void insert(final Event<?> event, final AggregateRoot<?, ?> aggregateRoot, final OwnedBy ownedBy, final ExecutedBy executedBy) {
         insert(List.of(event), aggregateRoot, ownedBy, executedBy);
     }
 
-    public void insert(final List<Event<?>> events, final AggregateRoot<?> aggregateRoot, final OwnedBy ownedBy, final ExecutedBy executedBy) {
+    public void insert(final List<Event<?>> events, final AggregateRoot<?, ?> aggregateRoot, final OwnedBy ownedBy, final ExecutedBy executedBy) {
         try (final Connection connection = dataSource.getConnection()) {
             final Passphrase provided = passphraseProvider.provide(ownedBy);
             int version = 0;

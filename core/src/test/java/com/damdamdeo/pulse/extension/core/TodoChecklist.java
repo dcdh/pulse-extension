@@ -8,7 +8,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 
 import java.util.Objects;
 
-public final class TodoChecklist extends AggregateRoot<TodoChecklistId> {
+public final class TodoChecklist extends AggregateRoot<TodoChecklistId, TodoChecklistCheckable> {
 
     public static final BelongsTo BELONGS_TO_USER_1_TODO_1 = BelongsTo.from(TodoId.USER_1_TODO_1);
     public static final BelongsTo BELONGS_TO_USER_2_TODO_1 = BelongsTo.from(TodoId.USER_2_TODO_1);
@@ -25,17 +25,31 @@ public final class TodoChecklist extends AggregateRoot<TodoChecklistId> {
         this.description = Objects.requireNonNull(description);
     }
 
-    public void handle(final AddNewTodoItem addNewTodoItem, final ExecutionContext executionContext, final EventAppender<TodoChecklistId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(addNewTodoItem);
-        Objects.requireNonNull(eventAppender);
-        Objects.requireNonNull(executionContext);
-        eventAppender.append(new TodoItemAdded(addNewTodoItem.description()));
-    }
+    @Override
+    public Behavior<TodoChecklistId, TodoChecklistCheckable> behavior(final Behavior.BehaviorBuilder<TodoChecklistId, TodoChecklistCheckable> behaviorBuilder) {
+        return behaviorBuilder
+                .withCheckableProvider(new CheckableProvider<TodoChecklistCheckable>() {
 
-    public void on(final TodoItemAdded todoItemAdded, final ExecutedBy executedBy) {
-        Objects.requireNonNull(todoItemAdded);
-        Objects.requireNonNull(executedBy);
-        this.description = todoItemAdded.description();
+                    @Override
+                    public TodoChecklistCheckable provide() {
+                        return TodoChecklistCheckable.from(TodoChecklist.this);
+                    }
+                })
+                .addCommandHandler(AddNewTodoItem.class, new CommandHandler<TodoChecklistId, TodoChecklistCheckable, AddNewTodoItem>() {
+
+                    @Override
+                    public void handle(final AddNewTodoItem command, final ExecutionContext executionContext, final EventAppender<TodoChecklistId> eventAppender) {
+                        eventAppender.append(new TodoItemAdded(command.description()));
+                    }
+                })
+                .addEventHandler(TodoItemAdded.class, new EventHandler<TodoChecklistId, TodoItemAdded>() {
+
+                    @Override
+                    public void on(final TodoItemAdded event, final ExecutedBy executedBy) {
+                        description = event.description();
+                    }
+                })
+                .build();
     }
 
     public String description() {

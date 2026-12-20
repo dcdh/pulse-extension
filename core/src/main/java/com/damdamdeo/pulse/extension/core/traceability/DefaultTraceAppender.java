@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.EventType;
@@ -78,9 +79,9 @@ public final class DefaultTraceAppender implements TraceAppender {
     }
 
     @Override
-    public <A extends AggregateId, P extends Projection<A>> void append(final Input input, final List<P> projections,
-                                                                        final ExecutionStatus executionStatus,
-                                                                        final TraceabilityDetails traceabilityDetails)
+    public <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(final Input input, final List<P> projections,
+                                                                                                final ExecutionStatus executionStatus,
+                                                                                                final TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException {
         Objects.requireNonNull(input);
         Objects.requireNonNull(projections);
@@ -92,7 +93,7 @@ public final class DefaultTraceAppender implements TraceAppender {
         try {
             final ExecutedBy executedBy = executionContextProvider.provide().executedBy();
             final List<EncodedTraceIdentifiable> encodedTraceIdentifiables = new ArrayList<>(projections.size());
-            for (final Projection<A> projection : projections) {
+            for (final Projection<A, T> projection : projections) {
                 EncodedTraceIdentifiable encodedTraceAggregateId = EncodedTraceIdentifiable.from(projection,
                         executedBy.hash(usernameHasher),
                         executedByEncodedProvider.provide(projection.id().linkTo(), executedBy));

@@ -73,7 +73,7 @@ class SerializerTest {
         }
     }
 
-    static final class FullTodo extends AggregateRoot<TodoId> {
+    static final class FullTodo extends AggregateRoot<TodoId, TodoCheckable> {
 
         private String description;
         private Status status;
@@ -82,6 +82,11 @@ class SerializerTest {
 
         public FullTodo(final TodoId id) {
             super(id);
+        }
+
+        @Override
+        public Behavior<TodoId, TodoCheckable> behavior(final Behavior.BehaviorBuilder<TodoId, TodoCheckable> behaviorBuilder) {
+            throw new IllegalStateException("Should not be called");
         }
 
         public FullTodo(final TodoId id,

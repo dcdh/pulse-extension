@@ -1,10 +1,12 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
 import com.damdamdeo.pulse.extension.core.Status;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoChecklistId;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.query.Projection;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.spec.Checker;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.junit.jupiter.api.Assertions;
@@ -32,7 +34,17 @@ class ShouldFailWhenProjectionPropertyDoesNotImplementProjection {
                                  Status status,
                                  Boolean important,
                                  TodoChecklistProjection checklist,
-                                 List<TodoChecklistProjection> checklists) implements Projection<TodoId> {
+                                 List<TodoChecklistProjection> checklists) implements Projection<TodoId, TodoCheckable> {
+
+        @Override
+        public List<Checker<TodoCheckable>> checkers() {
+            return List.of();
+        }
+
+        @Override
+        public TodoCheckable checkable() {
+            return null;
+        }
 
         @Override
         public ProjectionId<TodoId> id() {

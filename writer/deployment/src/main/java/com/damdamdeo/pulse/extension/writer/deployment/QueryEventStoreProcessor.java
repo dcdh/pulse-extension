@@ -35,6 +35,7 @@ public class QueryEventStoreProcessor {
                                     Type.parameterizedType(
                                             Type.classType(InternalQueryEventStore.class),
                                             Type.classType(aggregateRootBuildItem.aggregateRootClazz()),
+                                            Type.classType(aggregateRootBuildItem.checkableClazz()),
                                             Type.classType(aggregateRootBuildItem.aggregateIdClazz()))))
                     .setFinal(true)
                     .build()) {
@@ -50,6 +51,7 @@ public class QueryEventStoreProcessor {
                                     .addParameterType(Type.parameterizedType(
                                             Type.classType(EventRepository.class),
                                             Type.classType(aggregateRootBuildItem.aggregateRootClazz()),
+                                            Type.classType(aggregateRootBuildItem.checkableClazz()),
                                             Type.classType(aggregateRootBuildItem.aggregateIdClazz())))
                                     .addParameterType(Type.classType(ExecutionContextProvider.class))
                                     .build());

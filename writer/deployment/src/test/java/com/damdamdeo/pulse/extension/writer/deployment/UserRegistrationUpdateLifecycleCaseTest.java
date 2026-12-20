@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.core.User;
+import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
@@ -64,7 +65,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
         @Path("register")
         @Produces(MediaType.APPLICATION_JSON)
         public UserDTO register() throws DomainUseCaseException {
-            final Handled<User, UserId> registered = userRegistrationDomainUseCase.execute(new RegisterUser());
+            final Handled<User, UserCheckable, UserId> registered = userRegistrationDomainUseCase.execute(new RegisterUser());
             return UserDTO.from(registered.aggregateRoot());
         }
 
@@ -72,7 +73,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
         @Path("update")
         @Produces(MediaType.APPLICATION_JSON)
         public UserDTO update() throws DomainUseCaseException {
-            final Handled<User, UserId> updated = userUpdateUserNameUseCase.execute(new UserUpdateUsername(UserId.USER_1));
+            final Handled<User, UserCheckable, UserId> updated = userUpdateUserNameUseCase.execute(new UserUpdateUsername(UserId.USER_1));
             return UserDTO.from(updated.aggregateRoot());
         }
     }

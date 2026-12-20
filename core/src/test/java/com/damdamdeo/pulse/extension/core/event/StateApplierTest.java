@@ -23,7 +23,7 @@ class StateApplierTest {
                 new ExecutedByEvent<>(new TodoMarkedAsDone(), executionContextProvider.provide().executedBy()));
 
         // When
-        final StateApplier<TodoAggregateRoot, TodoId> todoStateApplier = new StateApplier<>(
+        final StateApplier<TodoId, TodoAggregateRoot, TodoCheckable> todoStateApplier = new StateApplier<>(
                 new ReflectionAggregateRootInstanceCreator(), executionContextProvider, givenExecutedByEvents, TodoAggregateRoot.class,
                 TodoId.class, TodoId.USER_1_TODO_1);
 
@@ -43,7 +43,7 @@ class StateApplierTest {
                 new ExecutedByEvent<>(new TodoMarkedAsDone(), executionContextProvider.provide().executedBy()));
 
         // When
-        final StateApplier<TodoAggregateRoot, TodoId> todoStateApplier = new StateApplier<>(
+        final StateApplier<TodoId, TodoAggregateRoot, TodoCheckable> todoStateApplier = new StateApplier<>(
                 new ReflectionAggregateRootInstanceCreator(), executionContextProvider, givenExecutedByEvents, TodoAggregateRoot.class,
                 TodoId.class, TodoId.USER_1_TODO_1);
 
@@ -58,7 +58,7 @@ class StateApplierTest {
                 new ExecutedByEvent<>(new NewTodoCreated("lorem ipsum", Owner.USER_1),
                         executionContextProvider.provide().executedBy())
         );
-        final StateApplier<TodoAggregateRoot, TodoId> todoStateApplier = new StateApplier<>(
+        final StateApplier<TodoId, TodoAggregateRoot, TodoCheckable> todoStateApplier = new StateApplier<>(
                 new ReflectionAggregateRootInstanceCreator(), executionContextProvider, givenEvents, TodoAggregateRoot.class,
                 TodoId.class, TodoId.USER_1_TODO_1);
 

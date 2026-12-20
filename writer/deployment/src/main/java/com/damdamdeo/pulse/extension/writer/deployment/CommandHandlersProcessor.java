@@ -40,6 +40,7 @@ public class CommandHandlersProcessor {
                                     Type.parameterizedType(
                                             Type.classType(CommandHandler.class),
                                             Type.classType(aggregateRootBuildItem.aggregateRootClazz()),
+                                            Type.classType(aggregateRootBuildItem.checkableClazz()),
                                             Type.classType(aggregateRootBuildItem.aggregateIdClazz()))))
                     .setFinal(true)
                     .build()) {
@@ -57,6 +58,7 @@ public class CommandHandlersProcessor {
                                     .addParameterType(Type.parameterizedType(
                                             Type.classType(EventRepository.class),
                                             Type.classType(aggregateRootBuildItem.aggregateRootClazz()),
+                                            Type.classType(aggregateRootBuildItem.checkableClazz()),
                                             Type.classType(aggregateRootBuildItem.aggregateIdClazz())))
                                     .addParameterType(Type.classType(Transaction.class))
                                     .addParameterType(Type.classType(ExecutionContextProvider.class))

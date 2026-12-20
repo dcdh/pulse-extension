@@ -1,17 +1,14 @@
 package com.damdamdeo.pulse.extension.core.event;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.AggregateVersion;
-import com.damdamdeo.pulse.extension.core.VersionizedAggregateRoot;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface EventRepository<A extends AggregateRoot<K>, K extends AggregateId> {
+public interface EventRepository<A extends AggregateRoot<K, T>, T extends Checkable, K extends AggregateId> {
 
-    void save(List<VersionizedEvent<K>> events, AggregateRoot<K> aggregateRoot, ExecutedBy executedBy) throws EventStoreException;
+    void save(List<VersionizedEvent<K>> events, AggregateRoot<K, T> aggregateRoot, ExecutedBy executedBy) throws EventStoreException;
 
     List<ExecutedByEvent<K>> loadOrderByVersionASC(K id) throws EventStoreException;
 

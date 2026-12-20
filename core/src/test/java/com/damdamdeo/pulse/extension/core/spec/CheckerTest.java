@@ -1,6 +1,9 @@
 package com.damdamdeo.pulse.extension.core.spec;
 
-import com.damdamdeo.pulse.extension.core.*;
+import com.damdamdeo.pulse.extension.core.BusinessException;
+import com.damdamdeo.pulse.extension.core.ExecutionContext;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
+import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.executedby.NotAvailableExecutionContextProvider;
 import org.junit.jupiter.api.Test;
 
@@ -11,12 +14,13 @@ class CheckerTest {
 
     private static final ExecutionContext EXECUTION_CONTEXT = new NotAvailableExecutionContextProvider().provide();
 
-    private static final Checker<TodoAggregateRoot> IMPORTANT_NEXT_IN_PROGRESS = Checker.<TodoAggregateRoot>builder()
-            .step(Step.<TodoAggregateRoot>builder()
+    private static final Checker<TodoCheckable> IMPORTANT_NEXT_IN_PROGRESS = Checker.<TodoCheckable>builder()
+            .name("importantNextInProgress")
+            .step(Step.<TodoCheckable>builder()
                     .spec(new TodoIsImportantSpec())
                     .exceptionProvider((todo) -> new IllegalStateException("la todo %s doit être importante".formatted(todo.id().id())))
                     .build())
-            .step(Step.<TodoAggregateRoot>builder()
+            .step(Step.<TodoCheckable>builder()
                     .spec(new TodoIsInProgressSpec())
                     .exceptionProvider((todo) -> new IllegalStateException("la todo %s doit être in progress".formatted(todo.id().id())))
                     .build())
@@ -25,8 +29,7 @@ class CheckerTest {
     @Test
     void shouldNotFailWhenTodoIsImportantAndInProgress() {
         // Given
-        final TodoAggregateRoot givenTodo = new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem"), Status.IN_PROGRESS, true,
-                Owner.USER_1);
+        final TodoCheckable givenTodo = new TodoCheckable(TodoId.USER_1_TODO_1, true, true);
 
         // When && Then
         assertAll(
@@ -37,8 +40,7 @@ class CheckerTest {
     @Test
     void shouldFailWhenTodoIsNotImportant() {
         // Given
-        final TodoAggregateRoot givenTodo = new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem"), Status.IN_PROGRESS, false,
-                Owner.USER_1);
+        final TodoCheckable givenTodo = new TodoCheckable(TodoId.USER_1_TODO_1, true, false);
 
         // When && Then
         assertAll(
@@ -52,8 +54,7 @@ class CheckerTest {
     @Test
     void shouldFailWhenTodoIsImportantAndNotInProgress() {
         // Given
-        final TodoAggregateRoot givenTodo = new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem"), Status.DONE, true,
-                Owner.USER_1);
+        final TodoCheckable givenTodo = new TodoCheckable(TodoId.USER_1_TODO_1, false, true);
 
         // When && Then
         assertAll(

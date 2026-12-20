@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
@@ -16,19 +17,19 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceabilityDetails;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends Result<A, P>> implements QueryUseCase<A, I, P, R> {
+public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A, T>, R extends Result<A, P, T>, T extends Checkable> implements QueryUseCase<A, I, P, R, T> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;
     private final ExecutedByResolver executedByResolver;
     private final AggregateIdDecomposer aggregateIdDecomposer;
-    private final QueryUseCase<A, I, P, R> decorated;
+    private final QueryUseCase<A, I, P, R, T> decorated;
     private final TraceAppender traceAppender;
 
     public GuardQueryUseCase(final ExecutionContextProvider executionContextProvider,
                              final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                              final ExecutedByResolver executedByResolver,
-                             final QueryUseCase<A, I, P, R> decorated,
+                             final QueryUseCase<A, I, P, R, T> decorated,
                              final TraceAppender traceAppender) {
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
         this.backendUserVisibilityRolesProvider = Objects.requireNonNull(backendUserVisibilityRolesProvider);

@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.logging.Logger;
 
-public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K>, K extends AggregateId> implements EventRepository<A, K> {
+public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K, T>, T extends Checkable, K extends AggregateId> implements EventRepository<A, T, K> {
 
     final Logger LOGGER = Logger.getLogger(this.getClass().getName());
 
@@ -49,7 +49,7 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K>, K 
     UsernameDecoder usernameDecoder;
 
     @Override
-    public void save(final List<VersionizedEvent<K>> versionizedEvents, final AggregateRoot<K> aggregateRoot, final ExecutedBy executedBy)
+    public void save(final List<VersionizedEvent<K>> versionizedEvents, final AggregateRoot<K, T> aggregateRoot, final ExecutedBy executedBy)
             throws EventStoreException {
         Objects.requireNonNull(versionizedEvents);
         Objects.requireNonNull(aggregateRoot);

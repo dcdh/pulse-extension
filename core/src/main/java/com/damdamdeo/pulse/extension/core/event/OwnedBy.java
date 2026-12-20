@@ -25,7 +25,7 @@ public record OwnedBy(String id) implements Identifiable {
         return new OwnedBy(identifiable.id());
     }
 
-    public static OwnedBy himself(final AggregateRoot<?> aggregateRoot) {
+    public static OwnedBy himself(final AggregateRoot<?, ?> aggregateRoot) {
         return OwnedBy.from(aggregateRoot.id());
     }
 }

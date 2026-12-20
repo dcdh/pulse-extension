@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.connecteduser.registration;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.SequenceNumber;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
@@ -17,14 +18,14 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class AbstractRegistrationDomainUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K>>
-        implements DomainUseCase<K, C, A> {
+public abstract class AbstractRegistrationDomainUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements DomainUseCase<K, C, A, T> {
 
-    private final CommandHandler<A, K> commandHandler;
+    private final CommandHandler<A, T, K> commandHandler;
     private final ConnectionIdentifierProvider connectionIdentifierProvider;
     private final ConnectionIdentifierRepository connectionIdentifierRepository;
 
-    protected AbstractRegistrationDomainUseCase(final CommandHandler<A, K> commandHandler,
+    protected AbstractRegistrationDomainUseCase(final CommandHandler<A, T, K> commandHandler,
                                                 final ConnectionIdentifierProvider connectionIdentifierProvider,
                                                 final ConnectionIdentifierRepository connectionIdentifierRepository) {
         this.commandHandler = Objects.requireNonNull(commandHandler);
@@ -33,11 +34,11 @@ public abstract class AbstractRegistrationDomainUseCase<K extends AggregateId, C
     }
 
     @Override
-    public final Handled<A, K> execute(final C registrationCommand) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C registrationCommand) throws DomainUseCaseException {
         Objects.requireNonNull(registrationCommand);
         try {
             final ConnectionIdentifier connectionIdentifier = connectionIdentifierProvider.provide();
-            final Handled<A,K> handled = commandHandler.handle(this::from, registrationCommand, k -> new ConnectedUserAlreadyRegisteredException());
+            final Handled<A, T, K> handled = commandHandler.handle(this::from, registrationCommand, k -> new ConnectedUserAlreadyRegisteredException());
             connectionIdentifierRepository.store(connectionIdentifier, handled.id());
             onUserNameRegistered(handled, registrationCommand);
             return handled;
@@ -56,7 +57,7 @@ public abstract class AbstractRegistrationDomainUseCase<K extends AggregateId, C
 
     protected abstract K from(SequenceNumber sequenceNumber);
 
-    protected abstract void onUserNameRegistered(Handled<A, K> handled, C registrationCommand) throws DomainUseCaseException;
+    protected abstract void onUserNameRegistered(Handled<A, T, K> handled, C registrationCommand) throws DomainUseCaseException;
 
     @Override
     public final List<Permission<K, C>> permissions() {

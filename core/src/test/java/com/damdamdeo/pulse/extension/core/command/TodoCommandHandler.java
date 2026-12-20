@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.command;
 
 import com.damdamdeo.pulse.extension.core.AggregateIdGenerator;
 import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.event.Event;
 import com.damdamdeo.pulse.extension.core.event.EventRepository;
@@ -10,10 +11,10 @@ import com.damdamdeo.pulse.extension.core.listener.OnStoredEventListener;
 
 import java.util.List;
 
-public class TodoCommandHandler extends CommandHandler<TodoAggregateRoot, TodoId> {
+public class TodoCommandHandler extends CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> {
 
     public TodoCommandHandler(final CommandHandlerRegistry commandHandlerRegistry,
-                              final EventRepository<TodoAggregateRoot, TodoId> eventRepository,
+                              final EventRepository<TodoAggregateRoot, TodoCheckable, TodoId> eventRepository,
                               final Transaction transaction,
                               final ExecutionContextProvider executionContextProvider,
                               final List<OnStoredEventListener<TodoId, Event<TodoId>>> onStoredEventListeners,

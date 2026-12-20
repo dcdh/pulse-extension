@@ -20,7 +20,7 @@ public record BelongsTo(String id) {
         return new BelongsTo(belongsTo.id());
     }
 
-    public static BelongsTo himself(final AggregateRoot<?> aggregateRoot) {
+    public static BelongsTo himself(final AggregateRoot<?, ?> aggregateRoot) {
         return BelongsTo.from(aggregateRoot.id());
     }
 }

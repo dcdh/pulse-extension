@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.writer.deployment.domainusecase;
 
 import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
+import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
 import com.damdamdeo.pulse.extension.core.command.Handled;
@@ -41,10 +42,10 @@ class ShouldFailOnDirectImplementationOfDomainUseCaseTest {
         Assertions.fail("Startup should have failed");
     }
 
-    static class CreateTodoDomainUseCase implements DomainUseCase<TodoId, CreateTodo, TodoAggregateRoot> {
+    static class CreateTodoDomainUseCase implements DomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
         @Override
-        public Handled<TodoAggregateRoot, TodoId> execute(final CreateTodo command) throws DomainUseCaseException {
+        public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final CreateTodo command) throws DomainUseCaseException {
             throw new IllegalStateException("Should not be called");
         }
 

@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.it.domain;
 
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.*;
+import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationDomainUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
@@ -15,12 +16,12 @@ public class CreationalWorkflow {
     private static final Logger LOGGER = LoggerFactory.getLogger(CreationalWorkflow.class);
 
     private final UserRegistrationDomainUseCase userRegistrationDomainUseCase;
-    private final CommandHandler<TodoAggregateRoot, TodoId> todoCommandHandler;
-    private final CommandHandler<TodoChecklist, TodoChecklistId> todoChecklistCommandHandler;
+    private final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler;
+    private final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
 
     public CreationalWorkflow(final UserRegistrationDomainUseCase userRegistrationDomainUseCase,
-                              final CommandHandler<TodoAggregateRoot, TodoId> todoCommandHandler,
-                              final CommandHandler<TodoChecklist, TodoChecklistId> todoChecklistCommandHandler) {
+                              final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler,
+                              final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
         this.userRegistrationDomainUseCase = Objects.requireNonNull(userRegistrationDomainUseCase);
         this.todoCommandHandler = Objects.requireNonNull(todoCommandHandler);
         this.todoChecklistCommandHandler = Objects.requireNonNull(todoChecklistCommandHandler);
@@ -28,15 +29,15 @@ public class CreationalWorkflow {
 
     public TodoAggregateRoot execute(final InitialiserCommand initialiserCommand) throws DomainUseCaseException {
         Objects.requireNonNull(initialiserCommand);
-        final Handled<User, UserId> user = userRegistrationDomainUseCase.execute(new RegisterUser());
+        final Handled<User, UserCheckable, UserId> user = userRegistrationDomainUseCase.execute(new RegisterUser());
         LOGGER.info("User registered : {}", user);
 
         try {
-            final Handled<TodoAggregateRoot, TodoId> todoCreated = todoCommandHandler.handle(sequenceNumber -> new TodoId(user.id(), sequenceNumber),
+            final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todoCreated = todoCommandHandler.handle(sequenceNumber -> new TodoId(user.id(), sequenceNumber),
                     new CreateTodo(new Description("lorem ipsum"), Owner.USER_1), DuplicateTodoException::new);
             LOGGER.info("Todo created : {}", todoCreated);
 
-            final Handled<TodoChecklist, TodoChecklistId> todoChecklistAdded = todoChecklistCommandHandler.handle(sequenceNumber -> new TodoChecklistId(todoCreated.id(), sequenceNumber),
+            final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistAdded = todoChecklistCommandHandler.handle(sequenceNumber -> new TodoChecklistId(todoCreated.id(), sequenceNumber),
                     new AddNewTodoItem(todoCreated.id(), "Make it works !"), DuplicateTodoChecklistException::new);
             LOGGER.info("TodoChecklist added : {}", todoChecklistAdded);
             return todoCreated.aggregateRoot();

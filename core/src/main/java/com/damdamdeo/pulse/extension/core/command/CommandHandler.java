@@ -13,17 +13,17 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public abstract class CommandHandler<A extends AggregateRoot<K>, K extends AggregateId> {
+public abstract class CommandHandler<A extends AggregateRoot<K, T>, T extends Checkable, K extends AggregateId> {
 
     private final CommandHandlerRegistry commandHandlerRegistry;
-    private final EventRepository<A, K> eventRepository;
+    private final EventRepository<A, T, K> eventRepository;
     private final Transaction transaction;
     private final ExecutionContextProvider executionContextProvider;
     private final List<OnStoredEventListener<K, Event<K>>> onStoredEventListeners;
     private final AggregateIdGenerator aggregateIdGenerator;
 
     public CommandHandler(final CommandHandlerRegistry commandHandlerRegistry,
-                          final EventRepository<A, K> eventRepository,
+                          final EventRepository<A, T, K> eventRepository,
                           final Transaction transaction,
                           final ExecutionContextProvider executionContextProvider,
                           final List<OnStoredEventListener<K, Event<K>>> onStoredEventListeners,
@@ -36,8 +36,8 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
         this.aggregateIdGenerator = Objects.requireNonNull(aggregateIdGenerator);
     }
 
-    public final Handled<A, K> handle(final Function<SequenceNumber, K> creational, final CreationalCommand<K> creationalCommand,
-                                      final Function<K, DuplicateAggregateException> duplicateAggregateException) throws CommandException {
+    public final Handled<A, T, K> handle(final Function<SequenceNumber, K> creational, final CreationalCommand<K> creationalCommand,
+                                         final Function<K, DuplicateAggregateException> duplicateAggregateException) throws CommandException {
         Objects.requireNonNull(creational);
         Objects.requireNonNull(creationalCommand);
         Objects.requireNonNull(duplicateAggregateException);
@@ -54,7 +54,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
                 if (eventRepository.hasEventsFor(id)) {
                     throw duplicateAggregateException.apply(id);
                 }
-                final StateApplier<A, K> stateApplier = stateApplier(List.of(), id);
+                final StateApplier<K, A, T> stateApplier = stateApplier(List.of(), id);
                 final A aggregate = commandHandlerRegistry.execute(id,
                         () -> stateApplier.executeCommand(creationalCommand, executionContext));
                 final List<VersionizedEvent<K>> newEvents = stateApplier.getNewEvents();
@@ -64,9 +64,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
                     }
                 }
                 eventRepository.save(newEvents, aggregate, executionContext.executedBy());
-                return new Handled<>(aggregate, newEvents);
-            } catch (final BusinessException exception) {
-                throw new CommandException(exception);
+                return new Handled<>(aggregate, newEvents, stateApplier.availableActions(executionContext));
             } catch (final SequenceGenerationException | DuplicateAggregateException |
                            OnStoredEventListenerException exception) {
                 throw new CommandException(exception);
@@ -74,7 +72,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
         });
     }
 
-    public final Handled<A, K> handle(final Command<K> command, final Supplier<MissingAggregateException> missingAggregateException) throws CommandException {
+    public final Handled<A, T, K> handle(final Command<K> command, final Supplier<MissingAggregateException> missingAggregateException) throws CommandException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(missingAggregateException);
         final ExecutionContext executionContext = executionContextProvider.provide();
@@ -86,7 +84,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
                 if (events.isEmpty()) {
                     throw missingAggregateException.get();
                 }
-                final StateApplier<A, K> stateApplier = stateApplier(events, id);
+                final StateApplier<K, A, T> stateApplier = stateApplier(events, id);
                 final A aggregate = commandHandlerRegistry.execute(id,
                         () -> stateApplier.executeCommand(command, executionContext));
                 final List<VersionizedEvent<K>> newEvents = stateApplier.getNewEvents();
@@ -96,10 +94,8 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
                     }
                 }
                 eventRepository.save(newEvents, aggregate, executionContext.executedBy());
-                return new Handled<>(aggregate, newEvents);
+                return new Handled<>(aggregate, newEvents, stateApplier.availableActions(executionContext));
             } catch (final MissingAggregateException exception) {
-                throw new CommandException(exception);
-            } catch (final BusinessException exception) {
                 throw new CommandException(exception);
             } catch (final OnStoredEventListenerException exception) {
                 throw new CommandException(exception);
@@ -111,7 +107,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K>, K extends Aggre
 
     abstract protected Class<K> getAggregateIdClass();
 
-    private StateApplier<A, K> stateApplier(final List<ExecutedByEvent<K>> executedByEvents, final K aggregateId) {
+    private StateApplier<K, A, T> stateApplier(final List<ExecutedByEvent<K>> executedByEvents, final K aggregateId) {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(executedByEvents);
         return new StateApplier<>(new ReflectionAggregateRootInstanceCreator(), executionContextProvider,

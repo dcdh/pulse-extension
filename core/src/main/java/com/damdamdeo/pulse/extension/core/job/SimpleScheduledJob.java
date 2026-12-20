@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.job;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
@@ -11,20 +12,20 @@ import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
 import java.util.*;
 import java.util.logging.Logger;
 
-public abstract class SimpleScheduledJob<A extends AggregateId, I extends Input, P extends Projection<A>, R extends MultiplePageableResult<A, P>,
-        C extends Command<A>, AR extends AggregateRoot<A>> {
+public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input, P extends Projection<K, T>, R extends MultiplePageableResult<K, P, T>,
+        C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> {
 
     final Logger LOGGER = Logger.getLogger(this.getClass().getName());
 
     private final JobUnblockingLockManager jobUnblockingLockManager;
     private final ExecutionContextOverloader executionContextOverloader;
-    private final PaginatedResultQueryUseCase<A, I, P, R> queryUseCase;
-    private final DomainUseCase<A, C, AR> domainUseCase;
+    private final PaginatedResultQueryUseCase<K, I, P, R, T> queryUseCase;
+    private final DomainUseCase<K, C, A, T> domainUseCase;
 
     protected SimpleScheduledJob(final JobUnblockingLockManager jobUnblockingLockManager,
                                  final ExecutionContextOverloader executionContextOverloader,
-                                 final PaginatedResultQueryUseCase<A, I, P, R> queryUseCase,
-                                 final DomainUseCase<A, C, AR> domainUseCase) {
+                                 final PaginatedResultQueryUseCase<K, I, P, R, T> queryUseCase,
+                                 final DomainUseCase<K, C, A, T> domainUseCase) {
         this.jobUnblockingLockManager = Objects.requireNonNull(jobUnblockingLockManager);
         this.executionContextOverloader = Objects.requireNonNull(executionContextOverloader);
         this.queryUseCase = Objects.requireNonNull(queryUseCase);
@@ -38,8 +39,8 @@ public abstract class SimpleScheduledJob<A extends AggregateId, I extends Input,
                     () -> {
                         try {
                             LOGGER.info("Starting job %s".formatted(jobName));
-                            final Set<ProjectionId<A>> firstPageExecution = new HashSet<>();
-                            final Set<ProjectionId<A>> secondPageExecution = new HashSet<>();
+                            final Set<ProjectionId<K>> firstPageExecution = new HashSet<>();
+                            final Set<ProjectionId<K>> secondPageExecution = new HashSet<>();
                             executionContextOverloader.overload(jobName);
                             IncrementStrategy incrementStrategy = IncrementStrategy.UNKNOWN;
                             boolean hasMore = true;

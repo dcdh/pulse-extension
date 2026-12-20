@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.core.usecase;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.DuplicateAggregateException;
-import com.damdamdeo.pulse.extension.core.SequenceNumber;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.CreationalCommand;
@@ -12,21 +9,21 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import java.util.Objects;
 import java.util.function.Function;
 
-public abstract class AbstractCreationalDomainUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K>>
-        implements DomainUseCase<K, C, A> {
+public abstract class AbstractCreationalDomainUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements DomainUseCase<K, C, A, T> {
 
-    private final CommandHandler<A, K> commandHandler;
+    private final CommandHandler<A, T, K> commandHandler;
 
-    protected AbstractCreationalDomainUseCase(final CommandHandler<A, K> commandHandler) {
+    protected AbstractCreationalDomainUseCase(final CommandHandler<A, T, K> commandHandler) {
         this.commandHandler = Objects.requireNonNull(commandHandler);
     }
 
     @Override
-    public final Handled<A, K> execute(final C command) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         try {
             final C processedCommand = onBefore(command);
-            final Handled<A, K> handled = commandHandler.handle(creational(processedCommand), processedCommand, duplicateAggregateException());
+            final Handled<A, T, K> handled = commandHandler.handle(creational(processedCommand), processedCommand, duplicateAggregateException());
             return onAfter(command, handled);
         } catch (final UseCaseExecutionException useCaseExecutionException) {
             throw new DomainUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
@@ -74,7 +71,7 @@ public abstract class AbstractCreationalDomainUseCase<K extends AggregateId, C e
      * @return
      * @throws UseCaseExecutionException
      */
-    protected Handled<A, K> onAfter(final C command, final Handled<A, K> handled) throws UseCaseExecutionException {
+    protected Handled<A, T, K> onAfter(final C command, final Handled<A, T, K> handled) throws UseCaseExecutionException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(handled);
         return handled;

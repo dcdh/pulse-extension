@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.writer.runtime;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.CommandCallable;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.Handled;
@@ -22,7 +23,8 @@ import java.util.Objects;
 public final class DefaultQuarkusTransaction implements Transaction {
 
     @Override
-    public <A extends AggregateRoot<K>, K extends AggregateId> Handled<A, K> requiringNew(final CommandCallable<Handled<A, K>> callable) throws CommandException {
+    public <A extends AggregateRoot<K, T>, T extends Checkable, K extends AggregateId> Handled<A, T, K> requiringNew(
+            final CommandCallable<Handled<A, T, K>> callable) throws CommandException {
         Objects.requireNonNull(callable);
         try {
             return QuarkusTransaction.requiringNew().call(callable::call);
@@ -36,7 +38,8 @@ public final class DefaultQuarkusTransaction implements Transaction {
     }
 
     @Override
-    public <A extends AggregateRoot<K>, K extends AggregateId> Handled<A, K> joiningExisting(final CommandCallable<Handled<A, K>> callable) throws CommandException {
+    public <A extends AggregateRoot<K, T>, T extends Checkable, K extends AggregateId> Handled<A, T, K> joiningExisting(
+            final CommandCallable<Handled<A, T, K>> callable) throws CommandException {
         Objects.requireNonNull(callable);
         try {
             return QuarkusTransaction.joiningExisting().call(callable::call);

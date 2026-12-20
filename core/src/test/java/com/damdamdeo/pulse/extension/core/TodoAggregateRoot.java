@@ -3,10 +3,11 @@ package com.damdamdeo.pulse.extension.core;
 import com.damdamdeo.pulse.extension.core.command.*;
 import com.damdamdeo.pulse.extension.core.event.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
+import com.damdamdeo.pulse.extension.core.spec.Checker;
 
 import java.util.Objects;
 
-public final class TodoAggregateRoot extends AggregateRoot<TodoId> implements Todo {
+public final class TodoAggregateRoot extends AggregateRoot<TodoId, TodoCheckable> implements Todo {
 
     public static final OwnedBy OWNED_BY_USER_1 = OwnedBy.from(UserId.USER_1);
     public static final OwnedBy OWNED_BY_USER_2 = OwnedBy.from(UserId.USER_2);
@@ -37,7 +38,7 @@ public final class TodoAggregateRoot extends AggregateRoot<TodoId> implements To
                              final Description description,
                              final Status status,
                              boolean important,
-                             Owner owner) {
+                             final Owner owner) {
         super(id);
         this.description = Objects.requireNonNull(description);
         this.status = Objects.requireNonNull(status);
@@ -45,69 +46,90 @@ public final class TodoAggregateRoot extends AggregateRoot<TodoId> implements To
         this.owner = Objects.requireNonNull(owner);
     }
 
-    // handle
+    @Override
+    public Behavior<TodoId, TodoCheckable> behavior(final Behavior.BehaviorBuilder<TodoId, TodoCheckable> behaviorBuilder) {
+        return behaviorBuilder
+                .withCheckableProvider(new CheckableProvider<TodoCheckable>() {
+                    @Override
+                    public TodoCheckable provide() {
+                        return TodoCheckable.from(TodoAggregateRoot.this);
+                    }
+                })
+                .addCommandHandler(CreateTodo.class, new CommandHandler<TodoId, TodoCheckable, CreateTodo>() {
 
-    public void handle(final CreateTodo createTodo, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(createTodo);
-        Objects.requireNonNull(eventAppender);
-        Objects.requireNonNull(executionContext);
-        eventAppender.append(new NewTodoCreated(createTodo.description().description(), createTodo.owner()));
-        if (description.description().startsWith(IMPORTANT)) {
-            eventAppender.append(new ClassifiedAsImportant());
-        }
-    }
+                    @Override
+                    public void handle(final CreateTodo command, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) {
+                        eventAppender.append(new NewTodoCreated(command.description().description(), command.owner()));
+                        if (description.description().startsWith(IMPORTANT)) {
+                            eventAppender.append(new ClassifiedAsImportant());
+                        }
+                    }
+                })
+                .addCommandHandler(MarkTodoAsDone.class, new CommandHandler<TodoId, TodoCheckable, MarkTodoAsDone>() {
 
-    public void handle(final MarkTodoAsDone markTodoAsDone, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(markTodoAsDone);
-        Objects.requireNonNull(eventAppender);
-        Objects.requireNonNull(executionContext);
-        TodoChecker.TODO_IN_PROGRESS.check(this, executionContext);
-        eventAppender.append(new TodoMarkedAsDone());
-    }
+                    @Override
+                    public void handle(final MarkTodoAsDone command, final ExecutionContext executionContext,
+                                       final EventAppender<TodoId> eventAppender) {
+                        eventAppender.append(new TodoMarkedAsDone());
+                    }
 
-    public void handle(final FailTodo failTodo, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(failTodo);
-        Objects.requireNonNull(eventAppender);
-        Objects.requireNonNull(executionContext);
-        throw new BusinessException(new IllegalStateException("Fail !"));
-    }
+                    @Override
+                    public Checker<TodoCheckable> checker() {
+                        return TodoChecker.MARK_TODO_AS_DONE;
+                    }
+                })
+                .addCommandHandler(FailTodo.class, new CommandHandler<TodoId, TodoCheckable, FailTodo>() {
 
-    public void handle(final CommandWithoutOnEvent commandWithoutOnEvent, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(commandWithoutOnEvent);
-        Objects.requireNonNull(eventAppender);
-        Objects.requireNonNull(executionContext);
-        eventAppender.append(new Missing());
-    }
+                    @Override
+                    public void handle(final FailTodo command, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) {
+                        throw new RuntimeException("Fail !");
+                    }
+                })
+                .addCommandHandler(CommandWithoutOnEvent.class, new CommandHandler<TodoId, TodoCheckable, CommandWithoutOnEvent>() {
 
-    public void handle(final ArchiveTodo commandWithoutOnEvent, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) throws BusinessException {
-        Objects.requireNonNull(commandWithoutOnEvent);
-        Objects.requireNonNull(eventAppender);
-        Objects.requireNonNull(executionContext);
-        eventAppender.append(new TodoArchived());
-    }
+                    @Override
+                    public void handle(final CommandWithoutOnEvent command, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) {
+                        eventAppender.append(new Missing());
+                    }
+                })
+                .addCommandHandler(ArchiveTodo.class, new CommandHandler<TodoId, TodoCheckable, ArchiveTodo>() {
 
-    // on
+                    @Override
+                    public void handle(final ArchiveTodo command, final ExecutionContext executionContext, final EventAppender<TodoId> eventAppender) {
+                        eventAppender.append(new TodoArchived());
+                    }
+                })
+                .addEventHandler(NewTodoCreated.class, new EventHandler<TodoId, NewTodoCreated>() {
 
-    public void on(final NewTodoCreated newTodoCreated, final ExecutedBy executedBy) {
-        Objects.requireNonNull(newTodoCreated);
-        Objects.requireNonNull(executedBy);
-        this.description = new Description(newTodoCreated.description());
-        this.owner = newTodoCreated.owner();
-        this.status = Status.IN_PROGRESS;
-    }
+                    @Override
+                    public void on(final NewTodoCreated event, final ExecutedBy executedBy) {
+                        description = new Description(event.description());
+                        owner = event.owner();
+                        status = Status.IN_PROGRESS;
+                    }
+                })
+                .addEventHandler(TodoMarkedAsDone.class, new EventHandler<TodoId, TodoMarkedAsDone>() {
 
-    public void on(final TodoMarkedAsDone todoMarkedAsDone, final ExecutedBy executedBy) {
-        Objects.requireNonNull(todoMarkedAsDone);
-        Objects.requireNonNull(executedBy);
-        this.status = Status.DONE;
-    }
+                    @Override
+                    public void on(final TodoMarkedAsDone event, final ExecutedBy executedBy) {
+                        status = Status.DONE;
+                    }
+                })
+                .addEventHandler(ClassifiedAsImportant.class, new EventHandler<TodoId, ClassifiedAsImportant>() {
 
-    public void on(final ClassifiedAsImportant classifiedAsImportant, final ExecutedBy executedBy) {
-        this.important = true;
-    }
+                    @Override
+                    public void on(final ClassifiedAsImportant event, final ExecutedBy executedBy) {
+                        important = true;
+                    }
+                })
+                .addEventHandler(TodoArchived.class, new EventHandler<TodoId, TodoArchived>() {
 
-    public void on(final TodoArchived todoArchived, final ExecutedBy executedBy) {
-        this.status = Status.ARCHIVED;
+                    @Override
+                    public void on(final TodoArchived event, final ExecutedBy executedBy) {
+                        status = Status.ARCHIVED;
+                    }
+                })
+                .build();
     }
 
     @Override
@@ -176,5 +198,10 @@ public final class TodoAggregateRoot extends AggregateRoot<TodoId> implements To
                 ", owner=" + owner +
                 ", nullableField='" + nullableField + '\'' +
                 '}';
+    }
+
+    @Override
+    public TodoId id() {
+        return id;
     }
 }

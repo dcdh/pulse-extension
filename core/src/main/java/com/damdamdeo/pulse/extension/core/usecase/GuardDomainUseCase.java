@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.usecase;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
+import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CreationalCommand;
@@ -19,13 +20,14 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardDomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K>> implements DomainUseCase<K, C, A> {
+public abstract class GuardDomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements DomainUseCase<K, C, A, T> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;
     private final ExecutedByResolver executedByResolver;
     private final AggregateIdDecomposer aggregateIdDecomposer;
-    private final DomainUseCase<K, C, A> decorated;
+    private final DomainUseCase<K, C, A, T> decorated;
     private final DistributedLockManager distributedLockManager;
     private final TraceAppender traceAppender;
 
@@ -33,7 +35,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                               final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                               final ExecutedByResolver executedByResolver,
                               final AggregateIdDecomposer aggregateIdDecomposer,
-                              final DomainUseCase<K, C, A> decorated,
+                              final DomainUseCase<K, C, A, T> decorated,
                               final DistributedLockManager distributedLockManager,
                               final TraceAppender traceAppender) {
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
@@ -46,7 +48,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
     }
 
     @Override
-    public final Handled<A, K> execute(final C command) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
         Objects.requireNonNull(command);
         final List<Permission<K, C>> permissions = decorated.permissions();
         final PermissionExecutionContext context = new PermissionExecutionContext(executionContextProvider,
@@ -56,7 +58,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
             if (command instanceof CreationalCommand<?>) {
                 for (final Permission<K, C> permission : permissions) {
                     if (permission.allow(command, context)) {
-                        final Handled<A, K> executed = decorated.execute(command);
+                        final Handled<A, T, K> executed = decorated.execute(command);
                         traceAppender.append(command, List.of(), ExecutionStatus.SUCCESS);
                         return executed;
                     }
@@ -67,9 +69,10 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                     for (final Permission<K, C> permission : permissions) {
                         if (permission.allow(command.id().linkTo(), command, context)) {
                             try {
-                                final Handled<A, K> executed = distributedLockManager.executeWithLock(command, new UseCaseExecutor<K, C, A>() {
+                                final Handled<A, T, K> executed = distributedLockManager.executeWithLock(command, new UseCaseExecutor<K, C, A, T>() {
+
                                     @Override
-                                    public Handled<A, K> execute(final C command) throws DomainUseCaseException {
+                                    public Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
                                         Objects.requireNonNull(command);
                                         return decorated.execute(command);
                                     }

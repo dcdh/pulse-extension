@@ -33,7 +33,7 @@ class OnStoredEventListenerTest extends AbstractWriterTest {
             .withConfigurationResource("application.properties");
 
     @Inject
-    CommandHandler<TodoAggregateRoot, TodoId> commandHandler;
+    CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler;
 
     @Inject
     @All
