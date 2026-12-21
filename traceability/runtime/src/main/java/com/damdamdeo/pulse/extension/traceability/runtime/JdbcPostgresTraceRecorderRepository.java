@@ -6,6 +6,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
 import com.damdamdeo.pulse.extension.core.traceability.*;
 import io.quarkus.arc.Unremovable;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -24,10 +25,11 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
             WITH inserted AS (
                 INSERT INTO %1$s.executed_by_encoded (
                     executed_by_hashed,
-                    executed_by_encoded
+                    executed_by_encoded,
+                    owned_by
                 )
-                VALUES (?, ?)
-                ON CONFLICT (executed_by_hashed)
+                VALUES (?, ?, ?)
+                ON CONFLICT (executed_by_hashed, owned_by)
                 DO NOTHING
                 RETURNING id
             )
@@ -38,7 +40,7 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
             
             SELECT id
             FROM %1$s.executed_by_encoded
-            WHERE executed_by_hashed = ?
+            WHERE executed_by_hashed = ? AND owned_by = ?
             LIMIT 1;
             """;
 
@@ -176,12 +178,16 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
     }
 
     @Override
+    // @Transactional(Transactional.TxType.REQUIRES_NEW) will introduce a lock
+    @Transactional
     public void store(final TraceRecorder traceRecorder) throws TraceRepositoryException {
         Objects.requireNonNull(traceRecorder);
         store(traceRecorder, TraceabilityDetails.DETAILS_WHEN_AVAILABLE_OTHERWISE_INVOLVED_ONLY);
     }
 
     @Override
+    // @Transactional(Transactional.TxType.REQUIRES_NEW) will introduce a lock
+    @Transactional
     public void store(final TraceRecorder traceRecorder, final TraceabilityDetails traceabilityDetails) throws TraceRepositoryException {
         Objects.requireNonNull(traceRecorder);
         Objects.requireNonNull(traceabilityDetails);
@@ -203,7 +209,6 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
             };
         };
         try (final Connection connection = dataSource.getConnection()) {
-            connection.setAutoCommit(false);
             try (final PreparedStatement insertExecutedByEncodedPreparedStatement = connection.prepareStatement(
                     INSERT_EXECUTED_BY_ENCODED_SQL.formatted(schemaName.name()));
                  final PreparedStatement insertTraceabilityAggregatePreparedStatement = connection.prepareStatement(
@@ -211,7 +216,9 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
                 for (final EncodedTraceIdentifiable encodedTraceIdentifiable : traceRecorder.encodedTraceIdentifiables()) {
                     insertExecutedByEncodedPreparedStatement.setString(1, encodedTraceIdentifiable.executedByHashed().hashed());
                     insertExecutedByEncodedPreparedStatement.setString(2, encodedTraceIdentifiable.executedByEncoded().encoded());
-                    insertExecutedByEncodedPreparedStatement.setString(3, encodedTraceIdentifiable.executedByHashed().hashed());
+                    insertExecutedByEncodedPreparedStatement.setString(3, encodedTraceIdentifiable.executedByEncoded().ownedBy().id());
+                    insertExecutedByEncodedPreparedStatement.setString(4, encodedTraceIdentifiable.executedByHashed().hashed());
+                    insertExecutedByEncodedPreparedStatement.setString(5, encodedTraceIdentifiable.executedByEncoded().ownedBy().id());
                     final long executedByEncodedId;
                     try (final ResultSet resultSet = insertExecutedByEncodedPreparedStatement.executeQuery()) {
                         if (!resultSet.next()) {
@@ -257,7 +264,6 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
                         insertTraceabilityDetailsTraceabilityIdentifiablePreparedStatement.setLong(3, executedByEncodedId);
                         insertTraceabilityDetailsTraceabilityIdentifiablePreparedStatement.executeUpdate();
                     }
-                    connection.commit();
                 } catch (final SQLException exception) {
                     try {
                         connection.rollback();

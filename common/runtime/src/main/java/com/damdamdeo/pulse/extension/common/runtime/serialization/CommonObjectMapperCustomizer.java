@@ -10,7 +10,6 @@ import com.damdamdeo.pulse.extension.core.event.EventType;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.event.StoredAt;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
-import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.quarkus.arc.All;
 import io.quarkus.arc.Unremovable;
@@ -72,8 +71,6 @@ public final class CommonObjectMapperCustomizer implements JsonMapperBuilderCust
             addDeserializer(StoredAt.class, new StoredAtDeserializer());
             addSerializer(EventType.class, new EventTypeSerializer());
             addDeserializer(EventType.class, new EventTypeDeserializer());
-            addSerializer(ExecutedByEncoded.class, new ExecutedByEncodedSerializer());
-            addDeserializer(ExecutedByEncoded.class, new ExecutedByEncodedDeserializer());
             addSerializer(Encrypted.ByteArrayEncrypted.class, new EncryptedByteArraySerializer());
             addSerializer(LastAggregateVersion.class, new LastAggregateVersionSerializer());
             addSerializer(FromApplication.class, new FromApplicationSerializer());

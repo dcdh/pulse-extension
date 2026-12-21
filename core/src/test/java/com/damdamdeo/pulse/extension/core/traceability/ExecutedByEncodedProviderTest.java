@@ -15,7 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class ExecutedByEncodedProviderTest {
 
@@ -38,9 +37,6 @@ class ExecutedByEncodedProviderTest {
     private UsernameHasher usernameHasher;
 
     @Mock
-    private ExecutedByHashed executedByHashed;
-
-    @Mock
     private UsernameHashed usernameHashed;
 
     @Mock
@@ -60,10 +56,11 @@ class ExecutedByEncodedProviderTest {
     @Test
     void shouldReturnExistingEncodedValue() throws Exception {
         // Given
+        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
         when(usernameHashed.hashed()).thenReturn("hashed-bob");
         when(usernameHasher.hash(USERNAME)).thenReturn(usernameHashed);
         final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed-bob");
-        when(executedByEncodedRepository.findBy(executedByHashed)).thenReturn(executedByEncoded);
+        when(executedByEncodedRepository.findBy(executedByHashed, OWNED_BY)).thenReturn(executedByEncoded);
 
         // When
         final ExecutedByEncoded result = provider.provide(AGGREGATE_ID, EXECUTED_BY);
@@ -72,9 +69,9 @@ class ExecutedByEncodedProviderTest {
         assertAll(
                 () -> assertThat(result).isSameAs(executedByEncoded),
                 () -> verify(usernameHasher).hash(USERNAME),
-                () -> verify(executedByEncodedRepository).findBy(executedByHashed),
+                () -> verify(executedByEncodedRepository).findBy(executedByHashed, OWNED_BY),
                 () -> verify(usernameEncoder, never()).encode(any(), any()),
-                () -> verify(ownedByProvider, never()).provide(any()),
+                () -> verify(ownedByProvider).provide(AGGREGATE_ID),
                 () -> verify(executedByEncodedRepository, never()).store(any(), any())
         );
     }
@@ -82,11 +79,11 @@ class ExecutedByEncodedProviderTest {
     @Test
     void shouldEncodeAndStoreWhenEncodedValueDoesNotExist() throws Exception {
         // Given
+        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
         when(usernameHashed.hashed()).thenReturn("hashed-bob");
         when(usernameHasher.hash(USERNAME)).thenReturn(usernameHashed);
         final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed-bob");
-        when(executedByEncodedRepository.findBy(executedByHashed)).thenReturn(null);
-        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
+        when(executedByEncodedRepository.findBy(executedByHashed, OWNED_BY)).thenReturn(null);
         when(usernameEncoder.encode(USERNAME, OWNED_BY)).thenReturn(usernameEncoded);
         when(usernameEncoded.encoded()).thenReturn("encoded-bob");
 
@@ -95,25 +92,25 @@ class ExecutedByEncodedProviderTest {
 
         // Then
         assertAll(
-                () -> assertThat(result).isEqualTo(new ExecutedByEncoded("EU:encoded-bob")),
+                () -> assertThat(result).isEqualTo(new ExecutedByEncoded("EU:encoded-bob", OWNED_BY)),
                 () -> verify(usernameHasher).hash(USERNAME),
-                () -> verify(executedByEncodedRepository).findBy(executedByHashed),
+                () -> verify(executedByEncodedRepository).findBy(executedByHashed, OWNED_BY),
                 () -> verify(ownedByProvider).provide(AGGREGATE_ID),
                 () -> verify(usernameEncoder).encode(USERNAME, OWNED_BY),
                 () -> verify(usernameEncoded).encoded(),
                 () -> verify(executedByEncodedRepository)
-                        .store(executedByHashed, new ExecutedByEncoded("EU:encoded-bob"))
+                        .store(executedByHashed, new ExecutedByEncoded("EU:encoded-bob", OWNED_BY))
         );
     }
 
     @Test
     void shouldThrowExecutedByEncoderExceptionWhenEncodingFails() throws Exception {
         // Given
+        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
         when(usernameHashed.hashed()).thenReturn("hashed-bob");
         when(usernameHasher.hash(USERNAME)).thenReturn(usernameHashed);
         final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed-bob");
-        when(executedByEncodedRepository.findBy(executedByHashed)).thenReturn(null);
-        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
+        when(executedByEncodedRepository.findBy(executedByHashed, OWNED_BY)).thenReturn(null);
         final UnableToEncodeException cause = new UnableToEncodeException(
                 new IllegalStateException("Unable to encode"));
         when(usernameEncoder.encode(USERNAME, OWNED_BY)).thenThrow(cause);
@@ -124,7 +121,7 @@ class ExecutedByEncodedProviderTest {
                         .isInstanceOf(ExecutedByEncoderException.class)
                         .hasCause(cause),
                 () -> verify(usernameHasher).hash(USERNAME),
-                () -> verify(executedByEncodedRepository).findBy(executedByHashed),
+                () -> verify(executedByEncodedRepository).findBy(executedByHashed, OWNED_BY),
                 () -> verify(ownedByProvider).provide(AGGREGATE_ID),
                 () -> verify(usernameEncoder).encode(USERNAME, OWNED_BY),
                 () -> verify(executedByEncodedRepository, never()).store(any(), any())
@@ -134,12 +131,13 @@ class ExecutedByEncodedProviderTest {
     @Test
     void shouldThrowExecutedByEncoderExceptionWhenRepositoryFindFails() throws Exception {
         // Given
+        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
         when(usernameHashed.hashed()).thenReturn("hashed-bob");
         when(usernameHasher.hash(USERNAME)).thenReturn(usernameHashed);
         final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed-bob");
         final ExecutedByEncodedRepositoryException cause = new ExecutedByEncodedRepositoryException(
                 new IllegalStateException("Repository failure"));
-        when(executedByEncodedRepository.findBy(executedByHashed)).thenThrow(cause);
+        when(executedByEncodedRepository.findBy(executedByHashed, OWNED_BY)).thenThrow(cause);
 
         // When / Then
         assertAll(
@@ -147,8 +145,8 @@ class ExecutedByEncodedProviderTest {
                         .isInstanceOf(ExecutedByEncoderException.class)
                         .hasCause(cause),
                 () -> verify(usernameHasher).hash(USERNAME),
-                () -> verify(executedByEncodedRepository).findBy(executedByHashed),
-                () -> verify(ownedByProvider, never()).provide(any()),
+                () -> verify(executedByEncodedRepository).findBy(executedByHashed, OWNED_BY),
+                () -> verify(ownedByProvider).provide(AGGREGATE_ID),
                 () -> verify(usernameEncoder, never()).encode(any(), any()),
                 () -> verify(executedByEncodedRepository, never()).store(any(), any())
         );
@@ -157,20 +155,18 @@ class ExecutedByEncodedProviderTest {
     @Test
     void shouldThrowExecutedByEncoderExceptionWhenRepositoryStoreFails() throws Exception {
         // Given
+        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
         when(usernameHashed.hashed()).thenReturn("hashed-bob");
         when(usernameHasher.hash(USERNAME)).thenReturn(usernameHashed);
         final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed-bob");
-        when(executedByEncodedRepository.findBy(executedByHashed)).thenReturn(null);
-        when(ownedByProvider.provide(AGGREGATE_ID)).thenReturn(OWNED_BY);
+        when(executedByEncodedRepository.findBy(executedByHashed, OWNED_BY)).thenReturn(null);
         when(usernameEncoder.encode(USERNAME, OWNED_BY)).thenReturn(usernameEncoded);
         when(usernameEncoded.encoded()).thenReturn("encoded-bob");
-        final ExecutedByEncoded encoded = new ExecutedByEncoded("EU:encoded-bob");
+        final ExecutedByEncoded encoded = new ExecutedByEncoded("EU:encoded-bob", OWNED_BY);
         final ExecutedByEncodedRepositoryException cause = new ExecutedByEncodedRepositoryException(
                 new IllegalStateException("Repository failure"));
 
-        doThrow(cause)
-                .when(executedByEncodedRepository)
-                .store(executedByHashed, encoded);
+        doThrow(cause).when(executedByEncodedRepository).store(executedByHashed, encoded);
 
         // When / Then
         assertAll(
@@ -178,7 +174,7 @@ class ExecutedByEncodedProviderTest {
                         .isInstanceOf(ExecutedByEncoderException.class)
                         .hasCause(cause),
                 () -> verify(usernameHasher).hash(USERNAME),
-                () -> verify(executedByEncodedRepository).findBy(executedByHashed),
+                () -> verify(executedByEncodedRepository).findBy(executedByHashed, OWNED_BY),
                 () -> verify(ownedByProvider).provide(AGGREGATE_ID),
                 () -> verify(usernameEncoder).encode(USERNAME, OWNED_BY),
                 () -> verify(usernameEncoded).encoded(),
@@ -189,10 +185,6 @@ class ExecutedByEncodedProviderTest {
     @Test
     void shouldThrowExecutedByEncoderExceptionWhenOwnedByCannotBeProvided() throws Exception {
         // Given
-        when(usernameHashed.hashed()).thenReturn("hashed-bob");
-        when(usernameHasher.hash(USERNAME)).thenReturn(usernameHashed);
-        final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed-bob");
-        when(executedByEncodedRepository.findBy(executedByHashed)).thenReturn(null);
         final OwnedByProviderException cause = new OwnedByProviderException(
                 new IllegalStateException("Unable to provide owner"));
         when(ownedByProvider.provide(AGGREGATE_ID)).thenThrow(cause);
@@ -202,11 +194,8 @@ class ExecutedByEncodedProviderTest {
                 () -> assertThatThrownBy(() -> provider.provide(AGGREGATE_ID, EXECUTED_BY))
                         .isInstanceOf(ExecutedByEncoderException.class)
                         .hasCause(cause),
-                () -> verify(usernameHasher).hash(USERNAME),
-                () -> verify(executedByEncodedRepository).findBy(executedByHashed),
                 () -> verify(ownedByProvider).provide(AGGREGATE_ID),
-                () -> verify(usernameEncoder, never()).encode(any(), any()),
-                () -> verify(executedByEncodedRepository, never()).store(any(), any())
+                () -> verifyNoInteractions(usernameHasher, usernameEncoder, executedByEncodedRepository)
         );
     }
 }

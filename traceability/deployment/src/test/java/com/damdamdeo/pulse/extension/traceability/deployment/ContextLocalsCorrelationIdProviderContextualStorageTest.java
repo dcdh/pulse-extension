@@ -29,7 +29,7 @@ class ContextLocalsCorrelationIdProviderContextualStorageTest {
 
     @Test
     @Order(1)
-    @RunOnVertxContext
+    @RunOnVertxContext(runOnEventLoop = false)
     void shouldReturnEmptyWhenNoCorrelationIdPresent() {
         // Given
 
@@ -42,7 +42,7 @@ class ContextLocalsCorrelationIdProviderContextualStorageTest {
 
     @Test
     @Order(2)
-    @RunOnVertxContext
+    @RunOnVertxContext(runOnEventLoop = false)
     void shouldStoreCorrelationIdAndReturnIt() {
         // Given
 

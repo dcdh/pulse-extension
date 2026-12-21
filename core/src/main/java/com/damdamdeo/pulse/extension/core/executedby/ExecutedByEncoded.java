@@ -6,10 +6,11 @@ import org.apache.commons.lang3.Validate;
 
 import java.util.Objects;
 
-public record ExecutedByEncoded(String encoded) {
+public record ExecutedByEncoded(String encoded, OwnedBy ownedBy) {
 
     public ExecutedByEncoded {
         Objects.requireNonNull(encoded);
+        Objects.requireNonNull(ownedBy);
         Validate.validState(ExecutedBy.Anonymous.DISCRIMINANT.equals(encoded)
                 || encoded.startsWith(ExecutedBy.EndUser.DISCRIMINANT + ExecutedBy.EndUser.SEPARATOR)
                 || encoded.startsWith(ExecutedBy.ServiceAccount.DISCRIMINANT + ExecutedBy.ServiceAccount.SEPARATOR)
@@ -18,9 +19,8 @@ public record ExecutedByEncoded(String encoded) {
                 || encoded.startsWith(ExecutedBy.Job.DISCRIMINANT + ExecutedBy.Job.SEPARATOR));
     }
 
-    public ExecutedBy to(final UsernameDecoder usernameDecoder, final OwnedBy ownedBy) {
+    public ExecutedBy to(final UsernameDecoder usernameDecoder) {
         Objects.requireNonNull(usernameDecoder);
-        Objects.requireNonNull(ownedBy);
         try {
             if (ExecutedBy.NotAvailable.DISCRIMINANT.equals(encoded)) {
                 return ExecutedBy.NotAvailable.INSTANCE;
@@ -35,8 +35,12 @@ public record ExecutedByEncoded(String encoded) {
             } else if (ExecutedBy.Banned.DISCRIMINANT.equals(encoded)) {
                 return ExecutedBy.Banned.INSTANCE;
             }
-        } catch (final UnableToDecodeException e) {
-            return ExecutedBy.Banned.INSTANCE;
+        } catch (final UnableToDecodeException exception) {
+            if (exception.isBanned()) {
+                return ExecutedBy.Banned.INSTANCE;
+            } else {
+                return ExecutedBy.Undecodable.INSTANCE;
+            }
         }
         throw new IllegalArgumentException("Invalid ExecutedBy value: " + encoded);
     }

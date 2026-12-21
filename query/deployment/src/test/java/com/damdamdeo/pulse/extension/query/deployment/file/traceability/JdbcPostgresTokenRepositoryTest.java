@@ -48,7 +48,7 @@ class JdbcPostgresTokenRepositoryTest {
         final EncryptedTraceability givenEncryptedTraceability = new EncryptedTraceability(
                 new Token(new UUID(0, 0)),
                 new FileIdentifier("facture.jpeg"),
-                new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                 new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                         LocalTime.of(13, 46, 40), ZoneOffset.UTC).toInstant())
         );
@@ -80,7 +80,7 @@ class JdbcPostgresTokenRepositoryTest {
         final EncryptedTraceability givenEncryptedTraceability = new EncryptedTraceability(
                 new Token(new UUID(0, 0)),
                 new FileIdentifier("facture01.jpeg"),
-                new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                 new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                         LocalTime.of(13, 46, 40), ZoneOffset.UTC).toInstant())
         );
@@ -132,21 +132,21 @@ class JdbcPostgresTokenRepositoryTest {
                 new EncryptedTraceability(
                         new Token(new UUID(0, 10)),
                         new FileIdentifier("facture01.jpeg"),
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                                 LocalTime.of(13, 46, 40), ZoneOffset.UTC).toInstant())
                 ),
                 new EncryptedTraceability(
                         new Token(new UUID(0, 11)),
                         new FileIdentifier("facture01.jpeg"),
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                                 LocalTime.of(13, 47, 40), ZoneOffset.UTC).toInstant())
                 ),
                 new EncryptedTraceability(
                         new Token(new UUID(0, 12)),
                         new FileIdentifier("facture01.jpeg"),
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                                 LocalTime.of(13, 48, 40), ZoneOffset.UTC).toInstant())
                 )
@@ -166,21 +166,21 @@ class JdbcPostgresTokenRepositoryTest {
         assertThat(listOfEncryptedTraceability).containsExactly(new EncryptedTraceability(
                         new Token(new UUID(0, 10)),
                         new FileIdentifier("facture01.jpeg"),
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                                 LocalTime.of(13, 46, 40), ZoneOffset.UTC).toInstant())
                 ),
                 new EncryptedTraceability(
                         new Token(new UUID(0, 11)),
                         new FileIdentifier("facture01.jpeg"),
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                                 LocalTime.of(13, 47, 40), ZoneOffset.UTC).toInstant())
                 ),
                 new EncryptedTraceability(
                         new Token(new UUID(0, 12)),
                         new FileIdentifier("facture01.jpeg"),
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA"), new OwnedBy("file-123")),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("NA", new OwnedBy("file-123"))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(1970, Month.JANUARY, 12),
                                 LocalTime.of(13, 48, 40), ZoneOffset.UTC).toInstant())
                 ));

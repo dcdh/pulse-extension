@@ -33,11 +33,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class DefaultInvolvedFinderTest {
 
     private static final String TRACEABILITY_ROLE = "read-traces";
+    private static final OwnedBy ENTRY_OWNER = new OwnedBy("entry-owner");
     private static final AnyAggregateId LINK_TO = new AnyAggregateId("aggregate");
 
     @Mock
@@ -74,13 +74,11 @@ class DefaultInvolvedFinderTest {
         final EncodedDetailedInvolved entry = detail(identifiable, hash);
         final EncodedAggregateIdInvolved encoded = new EncodedAggregateIdInvolved(identifiable,
                 new Page<>(List.of(entry), returnedPagination, 25), List.of(entry.encodedNbOfExecutions()));
-        final OwnedBy owner = new OwnedBy("entry-owner");
         final Username username = new Username("alice@example.com");
         givenTraceabilityReadRole();
         given(involvedFinderRepository.findBy(identifiable, requestedPagination))
                 .willReturn(encoded);
-        given(ownedByProvider.provide(identifiable)).willReturn(owner);
-        given(usernameDecoder.decode(new UsernameEncoded("encoded"), owner)).willReturn(username);
+        given(usernameDecoder.decode(new UsernameEncoded("encoded"), ENTRY_OWNER)).willReturn(username);
 
         final AggregateIdInvolved result = finder.findBy(identifiable, requestedPagination);
 
@@ -88,6 +86,7 @@ class DefaultInvolvedFinderTest {
         assertThat(result).isEqualTo(new AggregateIdInvolved(identifiable, LINK_TO,
                 new Page<>(List.of(decodedDetail(entry, actor)), returnedPagination, 25),
                 List.of(counts(actor.executedBy()))));
+        verifyNoInteractions(ownedByProvider);
         verify(traceAppender).append(Map.of(identifiable, LINK_TO));
     }
 
@@ -101,15 +100,13 @@ class DefaultInvolvedFinderTest {
         final OwnedBy secondOwner = new OwnedBy("second-owner");
         final Username alice = new Username("alice@example.com");
         final Username bob = new Username("bob@example.com");
-        final EncodedDetailedInvolved first = detail(identifiable, hash);
-        final EncodedDetailedInvolved duplicate = detail(identifiable, secondLink, hash);
-        final EncodedDetailedInvolved second = detail(secondIdentifiable, secondLink, hash);
+        final EncodedDetailedInvolved first = detail(identifiable, LINK_TO, hash, firstOwner);
+        final EncodedDetailedInvolved duplicate = detail(identifiable, secondLink, hash, firstOwner);
+        final EncodedDetailedInvolved second = detail(secondIdentifiable, secondLink, hash, secondOwner);
         givenTraceabilityReadRole();
         given(involvedFinderRepository.findBy(hash, pagination))
                 .willReturn(new EncodedExecutedByInvolved(
                         new Page<>(List.of(first, duplicate, second), pagination, 11)));
-        given(ownedByProvider.provide(identifiable)).willReturn(firstOwner);
-        given(ownedByProvider.provide(secondIdentifiable)).willReturn(secondOwner);
         given(usernameDecoder.decode(new UsernameEncoded("encoded"), firstOwner)).willReturn(alice);
         given(usernameDecoder.decode(new UsernameEncoded("encoded"), secondOwner)).willReturn(bob);
 
@@ -120,6 +117,7 @@ class DefaultInvolvedFinderTest {
         assertThat(result).isEqualTo(new ExecutedByInvolved(new Page<>(List.of(
                 decodedDetail(first, aliceActor), decodedDetail(duplicate, aliceActor), decodedDetail(second, bobActor)),
                 pagination, 11)));
+        verifyNoInteractions(ownedByProvider);
         verify(traceAppender).append(Map.of(identifiable, LINK_TO, secondIdentifiable, secondLink));
     }
 
@@ -225,51 +223,6 @@ class DefaultInvolvedFinderTest {
     }
 
     @Test
-    void shouldWrapOwnershipFailureWhenFindingByAggregateId() throws Exception {
-        // given
-        final Pagination pagination = new Pagination(0, 10);
-        final OwnedByProviderException exception = new OwnedByProviderException(
-                new RuntimeException("Unable to resolve owner"));
-        givenTraceabilityReadRole();
-        final EncodedAggregateIdInvolved encoded = aggregateInvolved(new Page<>(
-                List.of(detail(identifiable, new ExecutedByHashed("EU:hashed"))), pagination, 1));
-        given(involvedFinderRepository.findBy(identifiable, pagination)).willReturn(encoded);
-        given(ownedByProvider.provide(identifiable)).willThrow(exception);
-
-        // when / then
-        assertAll(
-                () -> assertThatThrownBy(() -> finder.findBy(identifiable, pagination))
-                        .isInstanceOf(FinderException.class)
-                        .cause().isSameAs(exception),
-                () -> verify(involvedFinderRepository).findBy(identifiable, pagination),
-                () -> verifyNoInteractions(usernameDecoder, traceAppender)
-        );
-    }
-
-    @Test
-    void shouldWrapOwnershipFailureWhenFindingByExecutedByHashed() throws Exception {
-        // given
-        final Pagination pagination = new Pagination(0, 10);
-        final ExecutedByHashed executedByHashed = new ExecutedByHashed("EU:hashed");
-        final OwnedByProviderException exception = new OwnedByProviderException(
-                new RuntimeException("Unable to resolve owner"));
-        givenTraceabilityReadRole();
-        given(involvedFinderRepository.findBy(executedByHashed, pagination))
-                .willReturn(new EncodedExecutedByInvolved(
-                        new Page<>(List.of(detail(identifiable, executedByHashed)), pagination, 1)));
-        given(ownedByProvider.provide(identifiable)).willThrow(exception);
-
-        // when / then
-        assertAll(
-                () -> assertThatThrownBy(() -> finder.findBy(executedByHashed, pagination))
-                        .isInstanceOf(FinderException.class)
-                        .cause().isSameAs(exception),
-                () -> verify(involvedFinderRepository).findBy(executedByHashed, pagination),
-                () -> verifyNoInteractions(usernameDecoder, traceAppender)
-        );
-    }
-
-    @Test
     void shouldWrapTraceAppenderExceptionWhenFindingByAggregateId() throws Exception {
         // given
         final Pagination pagination = new Pagination(0, 10);
@@ -289,17 +242,13 @@ class DefaultInvolvedFinderTest {
         return new EncodedAggregateIdInvolved(identifiable, page, List.of());
     }
 
-    private static EncodedActor encodedActor(final ExecutedByHashed hash) {
-        return new EncodedActor(hash, new ExecutedByEncoded("EU:encoded"));
-    }
-
     private static EncodedDetailedInvolved detail(final Identifiable identifiable, final ExecutedByHashed hash) {
-        return detail(identifiable, LINK_TO, hash);
+        return detail(identifiable, LINK_TO, hash, ENTRY_OWNER);
     }
 
     private static EncodedDetailedInvolved detail(final Identifiable identifiable, final AnyAggregateId linkTo,
-                                                 final ExecutedByHashed hash) {
-        final EncodedActor actor = encodedActor(hash);
+                                                 final ExecutedByHashed hash, final OwnedBy owner) {
+        final EncodedActor actor = new EncodedActor(hash, new ExecutedByEncoded("EU:encoded", owner));
         return new EncodedDetailedInvolved(new TraceId(1L), new CorrelationId(2L), identifiable, linkTo,
                 actor, null, new AggregateVersion(1), Source.COMMAND,
                 ExecutionStatus.SUCCESS, new From("Command"), new ExecutedAt(Instant.EPOCH),

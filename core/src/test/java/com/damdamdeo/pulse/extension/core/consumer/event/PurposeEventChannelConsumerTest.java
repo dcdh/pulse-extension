@@ -99,7 +99,7 @@ class PurposeEventChannelConsumerTest {
 
         @Override
         public ExecutedBy toExecutedBy(final UsernameDecoder usernameDecoder) throws UnableToDecodeException {
-            return new ExecutedByEncoded(executedBy).to(usernameDecoder, new OwnedBy(ownedBy));
+            return new ExecutedByEncoded(executedBy, new OwnedBy(ownedBy)).to(usernameDecoder);
         }
 
         @Override

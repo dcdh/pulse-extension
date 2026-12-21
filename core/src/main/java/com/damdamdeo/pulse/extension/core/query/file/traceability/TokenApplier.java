@@ -44,7 +44,7 @@ public final class TokenApplier {
                     .orElseThrow(() -> new UnableToApplyTokenException(new UnsupportedContentTypeException()));
             final Token token = tokenGenerator.generate();
             final ExecutedBy executedBy = executionContextProvider.provide().executedBy();
-            final EncryptedDownloadedBy encryptedDownloadedBy = new EncryptedDownloadedBy(executedBy.encode(usernameEncoder, ownedBy), ownedBy);
+            final EncryptedDownloadedBy encryptedDownloadedBy = new EncryptedDownloadedBy(executedBy.encode(usernameEncoder, ownedBy));
             final DownloadedAt downloadedAt = downloadedAtProvider.now();
             tokenRepository.store(new EncryptedTraceability(token, fileContent.id(), encryptedDownloadedBy, downloadedAt));
             return applier.apply(fileContent, token);

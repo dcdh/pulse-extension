@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.traceability.deployment;
 
 import com.damdamdeo.pulse.extension.core.AggregateVersion;
+import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.AnyIdentifiable;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
@@ -44,8 +45,8 @@ public class JdbcPostgresInvolvedWithFullDetailsFinderRepositoryTest extends Abs
         executions.add(jdbcPostgresInvolvedFinderRepository.findBy(TodoId.USER_1_TODO_1, new Pagination(1, 1)));
         executions.add(jdbcPostgresInvolvedFinderRepository.findBy(TodoId.USER_1_TODO_1, new Pagination(0, -1)));
 
-        final EncodedActor alice = new EncodedActor(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded"));
-        final EncodedActor bob = new EncodedActor(new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded"));
+        final EncodedActor alice = new EncodedActor(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1));
+        final EncodedActor bob = new EncodedActor(new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1));
         final EncodedNbOfExecutions aliceCounts = new EncodedNbOfExecutions(alice, new CommandNbOfTimes(3),
                 CommandUnauthorizedNbOfTimes.NEVER, CommandBusinessFailedNbOfTimes.NEVER,
                 QueryNbOfTimes.NEVER, QueryUnauthorizedNbOfTimes.NEVER, TraceabilityNbOfTimes.NEVER);
@@ -90,8 +91,8 @@ public class JdbcPostgresInvolvedWithFullDetailsFinderRepositoryTest extends Abs
         executions.add(jdbcPostgresInvolvedFinderRepository.findBy(new ExecutedByHashed("EU:alice-hashed"), new Pagination(0, -1)));
 
         // Then
-        final EncodedActor alice = new EncodedActor(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded"));
-        final EncodedActor bob = new EncodedActor(new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded"));
+        final EncodedActor alice = new EncodedActor(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1));
+        final EncodedActor bob = new EncodedActor(new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1));
         final EncodedNbOfExecutions aliceCounts = new EncodedNbOfExecutions(alice, new CommandNbOfTimes(3),
                 CommandUnauthorizedNbOfTimes.NEVER, CommandBusinessFailedNbOfTimes.NEVER,
                 QueryNbOfTimes.NEVER, QueryUnauthorizedNbOfTimes.NEVER, TraceabilityNbOfTimes.NEVER);

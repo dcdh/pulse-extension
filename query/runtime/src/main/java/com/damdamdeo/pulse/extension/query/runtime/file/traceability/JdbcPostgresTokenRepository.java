@@ -39,7 +39,7 @@ public class JdbcPostgresTokenRepository implements TokenRepository {
             statement.setString(2, encryptedTraceability.fileIdentifier().id());
             statement.setString(3, encryptedTraceability.encryptedDownloadedBy().executedByEncoded().encoded());
             statement.setObject(4, encryptedTraceability.downloadedAt().at().atOffset(ZoneOffset.UTC));
-            statement.setString(5, encryptedTraceability.encryptedDownloadedBy().ownedBy().id());
+            statement.setString(5, encryptedTraceability.encryptedDownloadedBy().executedByEncoded().ownedBy().id());
             final int updated = statement.executeUpdate();
             if (updated != 1) {
                 throw new TokenRepositoryException(new TokenAlreadyExistsException());
@@ -75,8 +75,8 @@ public class JdbcPostgresTokenRepository implements TokenRepository {
                             new EncryptedTraceability(
                                     new Token(resultSet.getObject("token", UUID.class)),
                                     new FileIdentifier(resultSet.getString("file_identifier")),
-                                    new EncryptedDownloadedBy(new ExecutedByEncoded(resultSet.getString("downloaded_by")),
-                                            new OwnedBy(resultSet.getString("owned_by"))),
+                                    new EncryptedDownloadedBy(new ExecutedByEncoded(resultSet.getString("downloaded_by"),
+                                            new OwnedBy(resultSet.getString("owned_by")))),
                                     new DownloadedAt(resultSet.getObject("downloaded_at", OffsetDateTime.class)
                                             .toInstant())
                             )

@@ -1,5 +1,6 @@
 package com.damdamdeo.pulse.extension.traceability.deployment;
 
+import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
 import com.damdamdeo.pulse.extension.core.traceability.ExecutedByEncodedRepositoryException;
@@ -42,7 +43,7 @@ class JdbcPostgresExecutedByEncodedRepositoryTest {
         // Given
 
         // When
-        jdbcPostgresExecutedByEncodedRepository.store(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded"));
+        jdbcPostgresExecutedByEncodedRepository.store(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded", new OwnedBy("owner")));
 
         // Then
         final List<String> data = new ArrayList<>();
@@ -68,7 +69,7 @@ class JdbcPostgresExecutedByEncodedRepositoryTest {
         // Given
 
         // When
-        jdbcPostgresExecutedByEncodedRepository.store(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded"));
+        jdbcPostgresExecutedByEncodedRepository.store(new ExecutedByHashed("EU:alice-hashed"), new ExecutedByEncoded("EU:aliceEncoded", new OwnedBy("owner")));
 
         // Then
         try (final Connection connection = dataSource.getConnection();
@@ -90,10 +91,10 @@ class JdbcPostgresExecutedByEncodedRepositoryTest {
         // Given
 
         // When
-        final ExecutedByEncoded by = jdbcPostgresExecutedByEncodedRepository.findBy(new ExecutedByHashed("EU:alice-hashed"));
+        final ExecutedByEncoded by = jdbcPostgresExecutedByEncodedRepository.findBy(new ExecutedByHashed("EU:alice-hashed"), new OwnedBy("owner"));
 
         // Then
-        assertThat(by).isEqualTo(new ExecutedByEncoded("EU:aliceEncoded"));
+        assertThat(by).isEqualTo(new ExecutedByEncoded("EU:aliceEncoded", new OwnedBy("owner")));
     }
 
     @Order(4)
@@ -102,7 +103,7 @@ class JdbcPostgresExecutedByEncodedRepositoryTest {
         // Given
 
         // When
-        final ExecutedByEncoded by = jdbcPostgresExecutedByEncodedRepository.findBy(new ExecutedByHashed("EU:bob-hashed"));
+        final ExecutedByEncoded by = jdbcPostgresExecutedByEncodedRepository.findBy(new ExecutedByHashed("EU:bob-hashed"), new OwnedBy("owner"));
 
         // Then
         assertThat(by).isNull();

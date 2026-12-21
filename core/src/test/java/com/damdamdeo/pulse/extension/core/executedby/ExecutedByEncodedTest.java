@@ -21,11 +21,11 @@ public class ExecutedByEncodedTest {
     @Test
     void decodeEndUser() throws UnableToDecodeException {
         // Given
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("EU:encodedalice");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("EU:encodedalice", TodoAggregateRoot.OWNED_BY_USER_1);
         Mockito.doReturn(new Username("alice@mail.com")).when(usernameDecoder).decode(new UsernameEncoded("encodedalice"), TodoAggregateRoot.OWNED_BY_USER_1);
 
         // When
-        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder, TodoAggregateRoot.OWNED_BY_USER_1);
+        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder);
 
         // Then
         assertAll(
@@ -37,26 +37,26 @@ public class ExecutedByEncodedTest {
     @Test
     void shouldEndUserNotBeDecodedWhenPassphraseDoesNotExistAnymore() throws UnableToDecodeException {
         // Given
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("EU:encodedalice");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("EU:encodedalice", TodoAggregateRoot.OWNED_BY_USER_1);
         Mockito.doThrow(new UnableToDecodeException(new RuntimeException())).when(usernameDecoder)
                 .decode(new UsernameEncoded("encodedalice"), TodoAggregateRoot.OWNED_BY_USER_1);
 
         // When
-        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder, TodoAggregateRoot.OWNED_BY_USER_1);
+        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder);
 
         // Then
         assertAll(
-                () -> assertThat(executedBy).isInstanceOf(ExecutedBy.Banned.class),
-                () -> assertThat(executedBy.value()).isEqualTo("BANNED"));
+                () -> assertThat(executedBy).isInstanceOf(ExecutedBy.Undecodable.class),
+                () -> assertThat(executedBy.value()).isEqualTo("UNDECODABLE"));
     }
 
     @Test
     void decodeServiceAccount() {
         // Given
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:cron-job");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:cron-job", TodoAggregateRoot.OWNED_BY_USER_1);
 
         // When
-        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder, TodoAggregateRoot.OWNED_BY_USER_1);
+        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder);
 
         // Then
         assertAll(
@@ -68,10 +68,10 @@ public class ExecutedByEncodedTest {
     @Test
     void decodeAnonymous() {
         // Given
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("A");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("A", TodoAggregateRoot.OWNED_BY_USER_1);
 
         // When
-        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder, TodoAggregateRoot.OWNED_BY_USER_1);
+        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder);
 
         // Then
         assertAll(
@@ -82,10 +82,10 @@ public class ExecutedByEncodedTest {
     @Test
     void decodeNotAvailable() {
         // Given
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("NA");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("NA", TodoAggregateRoot.OWNED_BY_USER_1);
 
         // When
-        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder, TodoAggregateRoot.OWNED_BY_USER_1);
+        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder);
 
         // Then
         assertAll(
@@ -96,10 +96,10 @@ public class ExecutedByEncodedTest {
     @Test
     void decodeBanned() {
         // Given
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("BANNED");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("BANNED", TodoAggregateRoot.OWNED_BY_USER_1);
 
         // When
-        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder, TodoAggregateRoot.OWNED_BY_USER_1);
+        final ExecutedBy executedBy = executedByEncoded.to(usernameDecoder);
 
         // Then
         assertAll(

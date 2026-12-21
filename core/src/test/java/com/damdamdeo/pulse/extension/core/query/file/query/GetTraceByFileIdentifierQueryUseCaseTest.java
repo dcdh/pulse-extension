@@ -160,7 +160,7 @@ class GetTraceByFileIdentifierQueryUseCaseTest {
         return List.of(
                 new EncryptedTraceability(new Token(new UUID(0, 0)),
                         GIVEN_FILE_IDENTIFIER,
-                        new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded"), OwnedBy.from(GIVEN_FILE_IDENTIFIER)),
+                        new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded", OwnedBy.from(GIVEN_FILE_IDENTIFIER))),
                         new DownloadedAt(ZonedDateTime.of(LocalDate.of(2026, 8, 5),
                                 LocalTime.of(23, 0, 31),
                                 ZoneOffset.UTC

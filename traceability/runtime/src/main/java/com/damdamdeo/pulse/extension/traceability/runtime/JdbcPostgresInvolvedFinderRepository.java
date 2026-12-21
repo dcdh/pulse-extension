@@ -7,6 +7,7 @@ import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.consumer.SchemaName;
 import com.damdamdeo.pulse.extension.core.event.EventType;
 import com.damdamdeo.pulse.extension.core.event.Identifiable;
+import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
 import com.damdamdeo.pulse.extension.core.pagination.Page;
@@ -72,6 +73,7 @@ public class JdbcPostgresInvolvedFinderRepository implements InvolvedFinderRepos
                        ti.traceability_nb_of_times as traceability_nb_of_times,
                        ebe.executed_by_hashed AS executed_by_hashed,
                        ebe.executed_by_encoded AS executed_by_encoded,
+                       ebe.owned_by AS owned_by,
                        tae.event_type AS event_type,
                        tae.aggregate_version AS aggregate_version
                      FROM %1$s.traceability_details td
@@ -98,7 +100,8 @@ public class JdbcPostgresInvolvedFinderRepository implements InvolvedFinderRepos
                     while (select.next()) {
                         final EncodedActor encodedActor = new EncodedActor(
                                 new ExecutedByHashed(select.getString("executed_by_hashed")),
-                                new ExecutedByEncoded(select.getString("executed_by_encoded"))
+                                new ExecutedByEncoded(select.getString("executed_by_encoded"),
+                                        new OwnedBy(select.getString("owned_by")))
                         );
                         final EncodedNbOfExecutions encodedNbOfExecutions = new EncodedNbOfExecutions(
                                 encodedActor,
@@ -142,7 +145,8 @@ public class JdbcPostgresInvolvedFinderRepository implements InvolvedFinderRepos
                     while (select.next()) {
                         final EncodedActor encodedActor = new EncodedActor(
                                 new ExecutedByHashed(select.getString("executed_by_hashed")),
-                                new ExecutedByEncoded(select.getString("executed_by_encoded"))
+                                new ExecutedByEncoded(select.getString("executed_by_encoded"),
+                                        new OwnedBy(select.getString("owned_by")))
                         );
                         final EncodedNbOfExecutions encodedNbOfExecutions = new EncodedNbOfExecutions(
                                 encodedActor,
@@ -218,6 +222,7 @@ public class JdbcPostgresInvolvedFinderRepository implements InvolvedFinderRepos
                          ti.traceability_nb_of_times as traceability_nb_of_times,
                          ebe.executed_by_hashed AS executed_by_hashed,
                          ebe.executed_by_encoded AS executed_by_encoded,
+                         ebe.owned_by AS owned_by,
                          tae.event_type AS event_type,
                          tae.aggregate_version AS aggregate_version
                      FROM %1$s.traceability_details td
@@ -243,7 +248,8 @@ public class JdbcPostgresInvolvedFinderRepository implements InvolvedFinderRepos
                     while (select.next()) {
                         final EncodedActor encodedActor = new EncodedActor(
                                 new ExecutedByHashed(select.getString("executed_by_hashed")),
-                                new ExecutedByEncoded(select.getString("executed_by_encoded"))
+                                new ExecutedByEncoded(select.getString("executed_by_encoded"),
+                                        new OwnedBy(select.getString("owned_by")))
                         );
                         content.add(new EncodedDetailedInvolved(
                                 new TraceId(select.getLong("trace_id")),
@@ -284,7 +290,8 @@ public class JdbcPostgresInvolvedFinderRepository implements InvolvedFinderRepos
                     while (select.next()) {
                         final EncodedActor encodedActor = new EncodedActor(
                                 new ExecutedByHashed(select.getString("executed_by_hashed")),
-                                new ExecutedByEncoded(select.getString("executed_by_encoded"))
+                                new ExecutedByEncoded(select.getString("executed_by_encoded"),
+                                        new OwnedBy(select.getString("owned_by")))
                         );
                         content.add(new EncodedDetailedInvolved(
                                 new TraceId(select.getLong("trace_id")),

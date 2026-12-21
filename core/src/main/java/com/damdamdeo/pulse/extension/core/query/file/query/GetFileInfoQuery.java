@@ -2,10 +2,12 @@ package com.damdamdeo.pulse.extension.core.query.file.query;
 
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
-import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
-import com.damdamdeo.pulse.extension.core.query.*;
+import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.core.query.GenericQuery;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.file.*;
 
 import java.util.List;
@@ -50,8 +52,7 @@ public final class GetFileInfoQuery implements GenericQuery<FileIdentifier, File
                     encryptedFileInfo.contentType(),
                     encryptedFileInfo.contentLength(),
                     encryptedFileInfo.uploadedAt(),
-                    new UploadedBy(encryptedFileInfo.encryptedUploadedBy().executedByEncoded().to(
-                            usernameDecoder, encryptedFileInfo.ownedBy())),
+                    new UploadedBy(encryptedFileInfo.encryptedUploadedBy().executedByEncoded().to(usernameDecoder)),
                     encryptedFileInfo.ownedBy(),
                     fileMetadataEncryption.decrypt(encryptedFileInfo.encryptedFileMetadata()),
                     customMetadataEncryption.decrypt(encryptedFileInfo.encryptedCustomMetadata())

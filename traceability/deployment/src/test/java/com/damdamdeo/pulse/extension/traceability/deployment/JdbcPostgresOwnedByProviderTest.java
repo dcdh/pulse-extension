@@ -11,9 +11,7 @@ import com.damdamdeo.pulse.extension.core.traceability.OwnedByProviderException;
 import com.damdamdeo.pulse.extension.traceability.runtime.JdbcPostgresOwnedByProvider;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import javax.sql.DataSource;
@@ -25,7 +23,6 @@ import java.sql.Timestamp;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JdbcPostgresOwnedByProviderTest {
@@ -70,6 +67,17 @@ class JdbcPostgresOwnedByProviderTest {
         }
     }
 
+    @BeforeEach
+    @AfterEach
+    void tearDown() {
+        try (final Connection connection = dataSource.getConnection();
+             final PreparedStatement preparedStatement = connection.prepareStatement("TRUNCATE TABLE todo_taking.event")) {
+            preparedStatement.executeUpdate();
+        } catch (final SQLException exception) {
+            throw new RuntimeException(exception);
+        }
+    }
+
     @Test
     void shouldProvideOwnedByFromAggregateId() throws SQLException, OwnedByProviderException {
         // Given
@@ -85,15 +93,13 @@ class JdbcPostgresOwnedByProviderTest {
     }
 
     @Test
-    void shouldFailFastWhenOwnedByIsUnknown() {
+    void shouldReturnIdentifiableWhenOwnedByIsUnknown() throws OwnedByProviderException {
         // Given
 
         // When / Then
-        assertThatThrownBy(() -> jdbcPostgresOwnedByProvider.provide(new AnyIdentifiable("00000000-0000-0000-0000-000000000001")))
-                .isExactlyInstanceOf(OwnedByProviderException.class)
-                .cause()
-                .isExactlyInstanceOf(IllegalStateException.class)
-                .hasMessage("Should not happen, the event should have been persisted before.");
+        final OwnedBy unknown = jdbcPostgresOwnedByProvider.provide(new AnyIdentifiable("00000000-0000-0000-0000-000000000001"));
+
+        assertThat(unknown).isEqualTo(OwnedBy.from(new AnyIdentifiable("00000000-0000-0000-0000-000000000001")));
     }
 
 // TODO maybe later

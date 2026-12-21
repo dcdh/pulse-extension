@@ -78,8 +78,8 @@ class DefaultTraceAppenderTest {
         final TraceId traceId = new TraceId(123L);
         final CorrelationId correlationId = new CorrelationId(125L);
         final ExecutedAt executedAt = new ExecutedAt(Instant.parse("2026-09-06T12:00:00Z"));
-        final ExecutedByEncoded firstExecutedByEncoded = new ExecutedByEncoded("SA:encoded-1");
-        final ExecutedByEncoded secondExecutedByEncoded = new ExecutedByEncoded("SA:encoded-2");
+        final ExecutedByEncoded firstExecutedByEncoded = new ExecutedByEncoded("SA:encoded-1", new OwnedBy("entry-owner"));
+        final ExecutedByEncoded secondExecutedByEncoded = new ExecutedByEncoded("SA:encoded-2", new OwnedBy("entry-owner"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);
         when(traceIdGenerator.generate()).thenReturn(traceId);
@@ -127,8 +127,8 @@ class DefaultTraceAppenderTest {
         final TraceId traceId = new TraceId(123L);
         final CorrelationId correlationId = new CorrelationId(125L);
         final ExecutedAt executedAt = new ExecutedAt(Instant.parse("2026-09-06T12:00:00Z"));
-        final ExecutedByEncoded firstExecutedByEncoded = new ExecutedByEncoded("SA:encoded-1");
-        final ExecutedByEncoded secondExecutedByEncoded = new ExecutedByEncoded("SA:encoded-2");
+        final ExecutedByEncoded firstExecutedByEncoded = new ExecutedByEncoded("SA:encoded-1", new OwnedBy("entry-owner"));
+        final ExecutedByEncoded secondExecutedByEncoded = new ExecutedByEncoded("SA:encoded-2", new OwnedBy("entry-owner"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);
         when(traceIdGenerator.generate()).thenReturn(traceId);
@@ -182,7 +182,7 @@ class DefaultTraceAppenderTest {
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(ExecutedBy.Anonymous.INSTANCE);
         when(traceIdGenerator.generate()).thenThrow(cause);
-        when(executedByEncodedProvider.provide(any(), any())).thenReturn(new ExecutedByEncoded("SA:encoded"));
+        when(executedByEncodedProvider.provide(any(), any())).thenReturn(new ExecutedByEncoded("SA:encoded", new OwnedBy("entry-owner")));
 
         // When
         final TraceAppenderException exception = assertThrows(TraceAppenderException.class,
@@ -203,7 +203,7 @@ class DefaultTraceAppenderTest {
         when(traceIdGenerator.generate()).thenReturn(new TraceId(123L));
         when(correlationIdProvider.provide()).thenReturn(new CorrelationId(125L));
         when(executedAtProvider.now()).thenReturn(new ExecutedAt(Instant.parse("2026-09-06T12:00:00Z")));
-        when(executedByEncodedProvider.provide(any(), any())).thenReturn(new ExecutedByEncoded("SA:encoded"));
+        when(executedByEncodedProvider.provide(any(), any())).thenReturn(new ExecutedByEncoded("SA:encoded", new OwnedBy("entry-owner")));
         doThrow(cause).when(traceRecorderRepository).store(any(TraceRecorder.class));
 
         // When
@@ -218,7 +218,7 @@ class DefaultTraceAppenderTest {
     @Test
     void shouldAppendCommandTraceForEachVersionizedEvent() throws Exception {
         // Given
-        final TodoId todoId = TodoId.USER_1_TODO_1;;
+        final TodoId todoId = TodoId.USER_1_TODO_1;
         final TestCommand command = new TestCommand(todoId);
         final AggregateVersion firstVersion = new AggregateVersion(1);
         final AggregateVersion secondVersion = new AggregateVersion(2);
@@ -232,7 +232,7 @@ class DefaultTraceAppenderTest {
         final TraceId traceId = new TraceId(123L);
         final CorrelationId correlationId = new CorrelationId(125L);
         final ExecutedAt executedAt = new ExecutedAt(Instant.parse("2026-09-06T12:00:00Z"));
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded", new OwnedBy("entry-owner"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);
         when(traceIdGenerator.generate()).thenReturn(traceId);
@@ -283,7 +283,7 @@ class DefaultTraceAppenderTest {
         final TraceId traceId = new TraceId(123L);
         final CorrelationId correlationId = new CorrelationId(125L);
         final ExecutedAt executedAt = new ExecutedAt(Instant.parse("2026-09-06T12:00:00Z"));
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded", new OwnedBy("entry-owner"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);
         when(traceIdGenerator.generate()).thenReturn(traceId);
@@ -331,7 +331,7 @@ class DefaultTraceAppenderTest {
         final TodoId todoId = TodoId.USER_1_TODO_1;
         final TestInput input = new TestInput();
         final ExecutedBy executedBy = ExecutedBy.Anonymous.INSTANCE;
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded-1");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded-1", new OwnedBy("entry-owner"));
         final TraceIdGeneratorException cause = new TraceIdGeneratorException(new RuntimeException("Unable to store trace"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);
@@ -363,7 +363,7 @@ class DefaultTraceAppenderTest {
         final TestInput input = new TestInput();
         final TraceId traceId = new TraceId(123L);
         final ExecutedBy executedBy = ExecutedBy.Anonymous.INSTANCE;
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded-1");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded-1", new OwnedBy("entry-owner"));
         final CorrelationIdProviderException cause = new CorrelationIdProviderException(new RuntimeException("Unable to store trace"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);
@@ -399,7 +399,7 @@ class DefaultTraceAppenderTest {
         final CorrelationId correlationId = new CorrelationId(125L);
         final ExecutedBy executedBy = ExecutedBy.Anonymous.INSTANCE;
         final ExecutedAt executedAt = new ExecutedAt(Instant.parse("2026-09-06T12:00:00Z"));
-        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded-1");
+        final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded("SA:encoded-1", new OwnedBy("entry-owner"));
         final TraceRepositoryException cause = new TraceRepositoryException(new RuntimeException("Unable to store trace"));
         when(executionContextProvider.provide()).thenReturn(executionContext);
         when(executionContext.executedBy()).thenReturn(executedBy);

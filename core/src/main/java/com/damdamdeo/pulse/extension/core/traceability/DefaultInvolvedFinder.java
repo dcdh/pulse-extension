@@ -46,11 +46,11 @@ public final class DefaultInvolvedFinder implements InvolvedFinder {
             final Page<EncodedDetailedInvolved> encodedPage = aggregate.page();
             final List<DetailedInvolved> details = new ArrayList<>(encodedPage.content().size());
             for (final EncodedDetailedInvolved entry : encodedPage.content()) {
-                details.add(toDetail(entry, decodeActor(entry.encodedActor(), entry.identifiable())));
+                details.add(toDetail(entry, decodeActor(entry.encodedActor())));
             }
             final List<NbOfExecutions> counts = new ArrayList<>(aggregate.encodedNbOfExecutions().size());
             for (final EncodedNbOfExecutions entry : aggregate.encodedNbOfExecutions()) {
-                counts.add(toCounts(entry, decodeActor(entry.encodedActor(), aggregate.identifiable()).executedBy()));
+                counts.add(toCounts(entry, decodeActor(entry.encodedActor()).executedBy()));
             }
             final AnyAggregateId linkTo = encodedPage.content().isEmpty()
                     ? AnyAggregateId.from(aggregate.identifiable())
@@ -72,7 +72,7 @@ public final class DefaultInvolvedFinder implements InvolvedFinder {
             final List<DetailedInvolved> details = new ArrayList<>(encodedPage.content().size());
             final Map<Identifiable, AnyAggregateId> targets = new LinkedHashMap<>();
             for (final EncodedDetailedInvolved entry : encodedPage.content()) {
-                details.add(toDetail(entry, decodeActor(entry.encodedActor(), entry.identifiable())));
+                details.add(toDetail(entry, decodeActor(entry.encodedActor())));
                 targets.putIfAbsent(entry.identifiable(), entry.linkTo());
             }
             traceAppender.append(targets);
@@ -92,9 +92,8 @@ public final class DefaultInvolvedFinder implements InvolvedFinder {
                 counts.traceabilityNbOfTimes());
     }
 
-    private Actor decodeActor(final EncodedActor actor, final Identifiable identifiable) throws OwnedByProviderException {
-        return new Actor(actor.executedByHashed(),
-                actor.executedByEncoded().to(usernameDecoder, ownedByProvider.provide(identifiable)));
+    private Actor decodeActor(final EncodedActor actor) {
+        return new Actor(actor.executedByHashed(), actor.executedByEncoded().to(usernameDecoder));
     }
 
     private <T> T findWithTrace(final TraceableLookup<T> lookup) throws FinderException {

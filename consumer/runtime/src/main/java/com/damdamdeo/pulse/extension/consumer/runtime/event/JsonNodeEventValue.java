@@ -8,9 +8,13 @@ import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
-import com.damdamdeo.pulse.extension.core.executedby.UnableToDecodeException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 import java.time.ZonedDateTime;
 import java.util.Arrays;
@@ -21,7 +25,8 @@ public record JsonNodeEventValue(@JsonProperty("stored_at") ZonedDateTime stored
                                  @JsonProperty("event_payload") byte[] payload,
                                  @JsonProperty("owned_by") String ownedBy,
                                  @JsonProperty("belongs_to") String belongsTo,
-                                 @JsonProperty("executed_by") String executedBy) implements EventValue {
+                                 @JsonProperty("executed_by")
+                                 @JsonDeserialize(using = ExecutedByDeserializer.class) String executedBy) implements EventValue {
 
     @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
     public JsonNodeEventValue {
@@ -31,6 +36,25 @@ public record JsonNodeEventValue(@JsonProperty("stored_at") ZonedDateTime stored
         Objects.requireNonNull(ownedBy);
         Objects.requireNonNull(belongsTo);
         Objects.requireNonNull(executedBy);
+    }
+
+    @Deprecated(forRemoval = true)
+    static final class ExecutedByDeserializer extends StdDeserializer<String> {
+
+        ExecutedByDeserializer() {
+            super(String.class);
+        }
+
+        @Override
+        public String deserialize(final JsonParser parser, final DeserializationContext context) {
+            final JsonNode value = context.readTree(parser);
+            final JsonNode encoded = value.isObject() ? value.path("encoded") : value;
+            if (encoded.isTextual()) {
+                return encoded.asString();
+            }
+            return context.reportInputMismatch(String.class,
+                    "executed_by must be a string or an object with a string encoded field");
+        }
     }
 
     @Override
@@ -54,8 +78,8 @@ public record JsonNodeEventValue(@JsonProperty("stored_at") ZonedDateTime stored
     }
 
     @Override
-    public ExecutedBy toExecutedBy(final UsernameDecoder usernameDecoder) throws UnableToDecodeException {
-        return new ExecutedByEncoded(executedBy).to(usernameDecoder, new OwnedBy(ownedBy));
+    public ExecutedBy toExecutedBy(final UsernameDecoder usernameDecoder) {
+        return new ExecutedByEncoded(executedBy, new OwnedBy(ownedBy)).to(usernameDecoder);
     }
 
     @Override

@@ -14,10 +14,14 @@ import java.util.Map;
 
 public interface TraceAppender {
 
+    <A extends AggregateId> void append(AggregateId aggregateId, List<VersionizedEvent<A>> versionizedEvents,
+                                        ExecutionStatus executionStatus) throws TraceAppenderException;
+
     <A extends AggregateId> void append(Command<A> command, List<VersionizedEvent<A>> versionizedEvents,
                                         ExecutionStatus executionStatus) throws TraceAppenderException;
 
-    <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(Input input, List<P> projections, ExecutionStatus executionStatus,
+    <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(Input input, List<P> projections,
+                                                                                         ExecutionStatus executionStatus,
                                                                                          TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException;
 

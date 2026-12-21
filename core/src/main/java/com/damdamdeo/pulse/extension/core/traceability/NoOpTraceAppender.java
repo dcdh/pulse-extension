@@ -16,7 +16,18 @@ import java.util.Objects;
 public final class NoOpTraceAppender implements TraceAppender {
 
     @Override
-    public <A extends AggregateId> void append(final Command<A> command, final List<VersionizedEvent<A>> versionizedEvents,
+    public <A extends AggregateId> void append(final AggregateId aggregateId,
+                                               final List<VersionizedEvent<A>> versionizedEvents,
+                                               final ExecutionStatus executionStatus) throws TraceAppenderException {
+        Objects.requireNonNull(aggregateId);
+        Objects.requireNonNull(versionizedEvents);
+        Objects.requireNonNull(executionStatus);
+        // no-op
+    }
+
+    @Override
+    public <A extends AggregateId> void append(final Command<A> command,
+                                               final List<VersionizedEvent<A>> versionizedEvents,
                                                final ExecutionStatus executionStatus) throws TraceAppenderException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(versionizedEvents);
@@ -25,7 +36,8 @@ public final class NoOpTraceAppender implements TraceAppender {
     }
 
     @Override
-    public <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(final Input input, final List<P> projections,
+    public <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(final Input input,
+                                                                                                final List<P> projections,
                                                                                                 final ExecutionStatus executionStatus,
                                                                                                 final TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException {

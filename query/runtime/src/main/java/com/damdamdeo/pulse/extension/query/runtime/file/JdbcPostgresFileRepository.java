@@ -121,8 +121,7 @@ public class JdbcPostgresFileRepository implements FileRepository {
                         ContentType.fromContentType(resultSet.getString("content_type")),
                         new ContentLength(resultSet.getLong("content_length")),
                         new UploadedAt(resultSet.getObject("uploaded_at", OffsetDateTime.class).toInstant()),
-                        new EncryptedUploadedBy(new ExecutedByEncoded(resultSet.getString("uploaded_by")), ownedBy),
-                        ownedBy,
+                        new EncryptedUploadedBy(new ExecutedByEncoded(resultSet.getString("uploaded_by"), ownedBy)),
                         new EncryptedFileMetadata(Encrypted.of(resultSet.getBytes("metadata")), ownedBy),
                         new EncryptedCustomMetadata(Encrypted.of(resultSet.getBytes("custom_metadata")), ownedBy)
                 );

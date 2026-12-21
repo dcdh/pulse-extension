@@ -24,7 +24,7 @@ class ExecutedByTest {
             final ExecutedByEncoded encoded = executedBy.encode(usernameEncoder, TodoAggregateRoot.OWNED_BY_USER_1);
 
             // Then
-            assertThat(encoded).isEqualTo(new ExecutedByEncoded("EU:aliceEncoded"));
+            assertThat(encoded).isEqualTo(new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1));
         }
 
         @Test
@@ -36,7 +36,7 @@ class ExecutedByTest {
             final ExecutedByEncoded encoded = executedBy.encode(usernameEncoder, TodoAggregateRoot.OWNED_BY_USER_1);
 
             // Then
-            assertThat(encoded).isEqualTo(new ExecutedByEncoded("SA:cron-job"));
+            assertThat(encoded).isEqualTo(new ExecutedByEncoded("SA:cron-job", TodoAggregateRoot.OWNED_BY_USER_1));
         }
 
         @Test
@@ -48,7 +48,7 @@ class ExecutedByTest {
             final ExecutedByEncoded encoded = executedBy.encode(usernameEncoder, TodoAggregateRoot.OWNED_BY_USER_1);
 
             // Then
-            assertThat(encoded).isEqualTo(new ExecutedByEncoded("A"));
+            assertThat(encoded).isEqualTo(new ExecutedByEncoded("A", TodoAggregateRoot.OWNED_BY_USER_1));
         }
 
         @Test
@@ -60,7 +60,7 @@ class ExecutedByTest {
             final ExecutedByEncoded encoded = executedBy.encode(usernameEncoder, TodoAggregateRoot.OWNED_BY_USER_1);
 
             // Then
-            assertThat(encoded).isEqualTo(new ExecutedByEncoded("NA"));
+            assertThat(encoded).isEqualTo(new ExecutedByEncoded("NA", TodoAggregateRoot.OWNED_BY_USER_1));
         }
     }
 

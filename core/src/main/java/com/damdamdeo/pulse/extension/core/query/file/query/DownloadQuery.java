@@ -65,11 +65,12 @@ public final class DownloadQuery implements GenericQuery<DownloadInput, FileCont
             final ExecutionContext provided = executionContextProvider.provide();
             final List<String> visibilityRoles = backendUserVisibilityRolesProvider.provide();
             final EncryptedFileInfo encryptedFileInfo = fileRepository.getFileInfoByFileIdentifier(downloadInput.fileIdentifier());
-            final ExecutedBy executedByFromUploader = encryptedFileInfo.encryptedUploadedBy().executedByEncoded().to(usernameDecoder, encryptedFileInfo.encryptedUploadedBy().ownedBy());
+            final ExecutedBy executedByFromUploader = encryptedFileInfo.encryptedUploadedBy().executedByEncoded().to(usernameDecoder);
             final boolean uploader = executedByFromUploader.equals(provided.executedBy());
             if (!uploader
                     && !provided.hasAnyRole(visibilityRoles)
-                    && executedByResolver.resolve(encryptedFileInfo.ownedBy()).stream().noneMatch(executedByEligible -> provided.executedBy().equals(executedByEligible))) {
+                    && executedByResolver.resolve(encryptedFileInfo.encryptedUploadedBy().executedByEncoded().ownedBy())
+                    .stream().noneMatch(executedByEligible -> provided.executedBy().equals(executedByEligible))) {
                 throw new QueryUseCaseException(new UnauthorizedException());
             }
             final FileContent fileContent = fileRepository.getFileContentByFileIdentifier(downloadInput.fileIdentifier());

@@ -12,6 +12,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameHasher;
 import com.damdamdeo.pulse.extension.core.query.Input;
 import com.damdamdeo.pulse.extension.core.query.Projection;
+import org.apache.commons.lang3.Validate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +43,35 @@ public final class DefaultTraceAppender implements TraceAppender {
         this.usernameHasher = Objects.requireNonNull(usernameHasher);
         this.executedByEncodedProvider = Objects.requireNonNull(executedByEncodedProvider);
         this.traceRecorderRepository = Objects.requireNonNull(traceRecorderRepository);
+    }
+
+    @Override
+    public <A extends AggregateId> void append(final AggregateId aggregateId,
+                                               final List<VersionizedEvent<A>> versionizedEvents,
+                                               final ExecutionStatus executionStatus) throws TraceAppenderException {
+        Objects.requireNonNull(aggregateId);
+        Objects.requireNonNull(versionizedEvents);
+        Validate.validState(!versionizedEvents.isEmpty(), "At least one event is required");
+        Objects.requireNonNull(executionStatus);
+        try {
+            final ExecutedBy executedBy = executionContextProvider.provide().executedBy();
+            final List<EncodedTraceIdentifiable> encodedTraceIdentifiables = new ArrayList<>(versionizedEvents.isEmpty() ? 1 : versionizedEvents.size());
+            for (final VersionizedEvent<A> versionizedEvent : versionizedEvents) {
+                final EncodedTraceIdentifiable encodedTraceIdentifiable = EncodedTraceIdentifiable.from(aggregateId,
+                        executedBy.hash(usernameHasher),
+                        executedByEncodedProvider.provide(aggregateId, executedBy),
+                        EventType.from(versionizedEvent.event().getClass()),
+                        versionizedEvent.version());
+                encodedTraceIdentifiables.add(encodedTraceIdentifiable);
+            }
+            traceRecorderRepository.store(new TraceRecorder(traceIdGenerator.generate(),
+                    correlationIdProvider.provide(),
+                    executedAtProvider.now(),
+                    Source.COMMAND, executionStatus, From.from(aggregateId), encodedTraceIdentifiables));
+        } catch (final TraceIdGeneratorException | ExecutedByEncoderException | TraceRepositoryException |
+                       CorrelationIdProviderException exception) {
+            throw new TraceAppenderException(exception);
+        }
     }
 
     @Override
@@ -79,7 +109,8 @@ public final class DefaultTraceAppender implements TraceAppender {
     }
 
     @Override
-    public <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(final Input input, final List<P> projections,
+    public <A extends AggregateId, P extends Projection<A, T>, T extends Checkable> void append(final Input input,
+                                                                                                final List<P> projections,
                                                                                                 final ExecutionStatus executionStatus,
                                                                                                 final TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException {

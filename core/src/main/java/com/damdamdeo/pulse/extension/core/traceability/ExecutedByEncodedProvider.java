@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.event.Identifiable;
+import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.*;
 
 import java.util.Objects;
@@ -22,14 +23,16 @@ public final class ExecutedByEncodedProvider {
         this.usernameHasher = Objects.requireNonNull(usernameHasher);
     }
 
-    public ExecutedByEncoded provide(final Identifiable identifiable, final ExecutedBy executedBy) throws ExecutedByEncoderException {
+    public ExecutedByEncoded provide(final Identifiable identifiable, final ExecutedBy executedBy)
+            throws ExecutedByEncoderException {
         Objects.requireNonNull(executedBy);
         Objects.requireNonNull(identifiable);
         try {
+            final OwnedBy ownedBy = ownedByProvider.provide(identifiable);
             final ExecutedByHashed hashed = executedBy.hash(usernameHasher);
-            final ExecutedByEncoded by = executedByEncodedRepository.findBy(hashed);
+            final ExecutedByEncoded by = executedByEncodedRepository.findBy(hashed, ownedBy);
             if (by == null) {
-                final ExecutedByEncoded encoded = executedBy.encode(usernameEncoder, ownedByProvider.provide(identifiable));
+                final ExecutedByEncoded encoded = executedBy.encode(usernameEncoder, ownedBy);
                 executedByEncodedRepository.store(hashed, encoded);
                 return encoded;
             } else {

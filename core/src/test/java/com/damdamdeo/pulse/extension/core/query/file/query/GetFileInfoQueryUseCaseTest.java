@@ -216,8 +216,7 @@ class GetFileInfoQueryUseCaseTest {
                                 ZoneOffset.UTC
                         ).toInstant()
                 ),
-                new EncryptedUploadedBy(new ExecutedByEncoded("EU:bobEncoded"), OwnedBy.from(identifier)),
-                OwnedBy.from(identifier),
+                new EncryptedUploadedBy(new ExecutedByEncoded("EU:bobEncoded", OwnedBy.from(identifier))),
                 new EncryptedFileMetadata(Encrypted.of("encryptedFileMetadata".getBytes()), OwnedBy.from(identifier)),
                 new EncryptedCustomMetadata(Encrypted.of("encryptedCustomMetadata".getBytes()), OwnedBy.from(identifier))
         );

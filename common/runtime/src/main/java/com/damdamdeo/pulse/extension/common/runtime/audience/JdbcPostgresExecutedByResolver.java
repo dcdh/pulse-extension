@@ -45,9 +45,10 @@ public final class JdbcPostgresExecutedByResolver implements ExecutedByResolver 
             ps.setArray(1, listOfAggregateIdArray);
             try (final ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded(resultSet.getString("executed_by"));
                     final OwnedBy ownedBy = new OwnedBy(resultSet.getString("owned_by"));
-                    setOfExecutedBy.add(executedByEncoded.to(usernameDecoder, ownedBy));
+                    final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded(
+                            resultSet.getString("executed_by"), ownedBy);
+                    setOfExecutedBy.add(executedByEncoded.to(usernameDecoder));
                 }
             }
             return setOfExecutedBy;
@@ -65,8 +66,9 @@ public final class JdbcPostgresExecutedByResolver implements ExecutedByResolver 
             ps.setString(1, ownedBy.id());
             try (final ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
-                    final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded(resultSet.getString("executed_by"));
-                    setOfExecutedBy.add(executedByEncoded.to(usernameDecoder, ownedBy));
+                    final ExecutedByEncoded executedByEncoded = new ExecutedByEncoded(resultSet.getString("executed_by"),
+                            ownedBy);
+                    setOfExecutedBy.add(executedByEncoded.to(usernameDecoder));
                 }
             }
             return setOfExecutedBy;

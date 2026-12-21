@@ -2,10 +2,12 @@ package com.damdamdeo.pulse.extension.core.query.file.query;
 
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
-import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameDecoder;
-import com.damdamdeo.pulse.extension.core.query.*;
+import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.core.query.GenericQuery;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.file.FileIdentifier;
 import com.damdamdeo.pulse.extension.core.query.file.traceability.*;
 
@@ -46,7 +48,7 @@ public final class GetTraceByFileIdentifierQuery implements GenericQuery<FileIde
                         encryptedTraceability.token(),
                         encryptedTraceability.fileIdentifier(),
                         new DownloadedBy(encryptedTraceability.encryptedDownloadedBy().executedByEncoded().to(
-                                usernameDecoder, encryptedTraceability.encryptedDownloadedBy().ownedBy())),
+                                usernameDecoder)),
                         encryptedTraceability.downloadedAt()
                 ));
             }

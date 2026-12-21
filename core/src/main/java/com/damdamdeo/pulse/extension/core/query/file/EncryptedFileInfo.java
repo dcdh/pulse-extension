@@ -11,7 +11,6 @@ public record EncryptedFileInfo(FileIdentifier fileIdentifier,
                                 ContentLength contentLength,
                                 UploadedAt uploadedAt,
                                 EncryptedUploadedBy encryptedUploadedBy,
-                                OwnedBy ownedBy,
                                 EncryptedFileMetadata encryptedFileMetadata,
                                 EncryptedCustomMetadata encryptedCustomMetadata) {
 
@@ -22,9 +21,13 @@ public record EncryptedFileInfo(FileIdentifier fileIdentifier,
         Objects.requireNonNull(contentLength);
         Objects.requireNonNull(uploadedAt);
         Objects.requireNonNull(encryptedUploadedBy);
-        Objects.requireNonNull(ownedBy);
         Objects.requireNonNull(encryptedFileMetadata);
         Objects.requireNonNull(encryptedCustomMetadata);
-        Validate.validState(encryptedUploadedBy.ownedBy().equals(ownedBy));
+        Validate.validState(encryptedUploadedBy.executedByEncoded().ownedBy().equals(encryptedFileMetadata.ownedBy()));
+        Validate.validState(encryptedFileMetadata.ownedBy().equals(encryptedCustomMetadata.ownedBy()));
+    }
+
+    public OwnedBy ownedBy() {
+        return encryptedUploadedBy.executedByEncoded().ownedBy();
     }
 }

@@ -32,4 +32,9 @@ public final class DecryptionException extends Exception {
     public Optional<OwnedBy> ownedBy() {
         return Optional.ofNullable(ownedBy);
     }
+
+    public boolean isBanned() {
+        return getCause() instanceof UnableToProvidePassphraseException
+                && ((UnableToProvidePassphraseException) getCause()).isBanned();
+    }
 }

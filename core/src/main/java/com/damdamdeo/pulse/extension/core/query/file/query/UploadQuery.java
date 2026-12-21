@@ -85,8 +85,7 @@ public final class UploadQuery implements GenericQuery<InputFile, FileIdentifier
                                 inputFile.contentType(),
                                 contentLength,
                                 uploadedAt,
-                                new EncryptedUploadedBy(executedByEncodedUploadedBy, ownedBy),
-                                ownedBy,
+                                new EncryptedUploadedBy(executedByEncodedUploadedBy),
                                 fileMetadataEncryption.encrypt(extracted, ownedBy),
                                 customMetadataEncryption.encrypt(inputFile.customMetadata(), ownedBy)
                         ), encrypted);

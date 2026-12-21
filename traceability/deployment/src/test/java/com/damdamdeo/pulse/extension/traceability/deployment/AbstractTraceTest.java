@@ -41,15 +41,15 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.from(new MarkTodoAsDone(TodoId.USER_1_TODO_1),
                                         new ExecutedByHashed("EU:alice-hashed"),
-                                        new ExecutedByEncoded("EU:aliceEncoded"),
+                                        new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1),
                                         new EventType("TodoCreated"), new AggregateVersion(0)),
                                 EncodedTraceIdentifiable.from(new MarkTodoAsDone(TodoId.USER_1_TODO_1),
                                         new ExecutedByHashed("EU:alice-hashed"),
-                                        new ExecutedByEncoded("EU:aliceEncoded"),
+                                        new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1),
                                         new EventType("TodoUpdated"), new AggregateVersion(1)),
                                 EncodedTraceIdentifiable.from(new MarkTodoAsDone(TodoId.USER_1_TODO_1),
                                         new ExecutedByHashed("EU:alice-hashed"),
-                                        new ExecutedByEncoded("EU:aliceEncoded"),
+                                        new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1),
                                         new EventType("TodoUpdated"), new AggregateVersion(2)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -61,7 +61,7 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.from(new MarkTodoAsDone(TodoId.USER_1_TODO_1),
                                         new ExecutedByHashed("EU:bob-hashed"),
-                                        new ExecutedByEncoded("EU:bobEncoded")))),
+                                        new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
                         new CorrelationId(3L),
@@ -72,7 +72,7 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.from(new MarkTodoAsDone(TodoId.USER_1_TODO_1),
                                         new ExecutedByHashed("EU:bob-hashed"),
-                                        new ExecutedByEncoded("EU:bobEncoded")))),
+                                        new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
                         new CorrelationId(4L),
@@ -86,7 +86,7 @@ public abstract class AbstractTraceTest {
                                                 ProjectionId.from(TodoId.USER_1_TODO_2),
                                                 new Description("lorem ipsum"),
                                                 Status.IN_PROGRESS, false, List.of(), Owner.USER_1),
-                                        new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded")))),
+                                        new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
                         new CorrelationId(5L),
@@ -100,7 +100,7 @@ public abstract class AbstractTraceTest {
                                                 ProjectionId.from(TodoId.USER_1_TODO_1),
                                                 new Description("lorem ipsum"),
                                                 Status.IN_PROGRESS, false, List.of(), Owner.USER_1),
-                                        new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded")))),
+                                        new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
                         new CorrelationId(6L),
@@ -113,7 +113,7 @@ public abstract class AbstractTraceTest {
                                         new TodoChecklistProjection(
                                                 ProjectionId.from(TodoChecklistId.USER_1_TODO_1_1),
                                                 "Implement Projection feature"),
-                                        new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded")))),
+                                        new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
                         new CorrelationId(7L),
@@ -124,7 +124,7 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.from(new MarkTodoAsDone(TodoId.USER_1_TODO_2),
                                         new ExecutedByHashed("EU:bob-hashed"),
-                                        new ExecutedByEncoded("EU:bobEncoded"),
+                                        new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1),
                                         new EventType("TodoCreated"), new AggregateVersion(0)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -136,7 +136,7 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.fromTraceability(TodoId.USER_1_TODO_2, AnyAggregateId.from(TodoId.USER_1_TODO_2),
                                         new ExecutedByHashed("EU:bob-hashed"),
-                                        new ExecutedByEncoded("EU:bobEncoded")))),
+                                        new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
                         new CorrelationId(9L),
@@ -147,7 +147,7 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.fromTraceability(TodoId.USER_1_TODO_2, AnyAggregateId.from(TodoId.USER_1_TODO_2),
                                         new ExecutedByHashed("EU:bob-hashed"),
-                                        new ExecutedByEncoded("EU:bobEncoded"))))
+                                        new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1))))
         )) {
             jdbcPostgresTraceRecorderRepository.store(traceRecorder);
         }

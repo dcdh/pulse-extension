@@ -93,8 +93,7 @@ public class UploadQueryUseCaseTest {
                                 inputFile.contentType(),
                                 inputFile.contentLength(),
                                 uploadedAt,
-                                new EncryptedUploadedBy(new ExecutedByEncoded("EU:bobEncoded"), inputFile.ownedBy()),
-                                inputFile.ownedBy(),
+                                new EncryptedUploadedBy(new ExecutedByEncoded("EU:bobEncoded", inputFile.ownedBy())),
                                 new EncryptedFileMetadata(Encrypted.of("encryptedFileMetadata".getBytes()), inputFile.ownedBy()),
                                 new EncryptedCustomMetadata(Encrypted.of("encryptedCustomMetadata".getBytes()), inputFile.ownedBy())
                         ),

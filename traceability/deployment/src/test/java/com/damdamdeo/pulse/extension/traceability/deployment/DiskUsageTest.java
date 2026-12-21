@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.traceability.deployment;
 
-import com.damdamdeo.pulse.extension.core.Description;
-import com.damdamdeo.pulse.extension.core.Owner;
-import com.damdamdeo.pulse.extension.core.Status;
-import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
@@ -58,7 +55,7 @@ class DiskUsageTest {
                                             new Description("lorem ipsum"),
                                             Status.IN_PROGRESS, false, List.of(), Owner.USER_1),
                                     new ExecutedByHashed("EU:alice-hashed"),
-                                    new ExecutedByEncoded("EU:aliceEncoded"))));
+                                    new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1))));
 
             // When
             jdbcPostgresTraceRecorderRepository.store(traceRecorder);

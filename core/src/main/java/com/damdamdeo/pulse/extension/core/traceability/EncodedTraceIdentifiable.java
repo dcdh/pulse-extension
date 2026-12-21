@@ -46,6 +46,11 @@ public record EncodedTraceIdentifiable(Source source,
                 executedByEncoded, null, null);
     }
 
+    public static EncodedTraceIdentifiable from(final AggregateId aggregateId, final ExecutedByHashed executedByHashed,
+                                                final ExecutedByEncoded executedByEncoded, final EventType eventType, final AggregateVersion aggregateVersion) {
+        return new EncodedTraceIdentifiable(Source.COMMAND, aggregateId, aggregateId, executedByHashed, executedByEncoded, eventType, aggregateVersion);
+    }
+
     public static EncodedTraceIdentifiable from(final Command<?> command, final ExecutedByHashed executedByHashed,
                                                 final ExecutedByEncoded executedByEncoded, final EventType eventType, final AggregateVersion aggregateVersion) {
         return new EncodedTraceIdentifiable(Source.COMMAND, command.id().id(), command.id().linkTo(), executedByHashed, executedByEncoded, eventType, aggregateVersion);

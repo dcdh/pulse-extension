@@ -33,7 +33,7 @@ class DefaultInvolvedFinderTest extends AbstractTraceTest {
     DefaultInvolvedFinder defaultInvolvedFinder;
 
     @Test
-    @RunOnVertxContext
+    @RunOnVertxContext(runOnEventLoop = false)
     void shouldFindByIdenifiable() throws FinderException {
         // Given
 
@@ -47,7 +47,7 @@ class DefaultInvolvedFinderTest extends AbstractTraceTest {
     }
 
     @Test
-    @RunOnVertxContext
+    @RunOnVertxContext(runOnEventLoop = false)
     void shouldFindByExecutedByHashed() throws FinderException {
         // Given
 

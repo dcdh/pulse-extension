@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.AggregateVersion;
+import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
 import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.Command;
@@ -20,7 +21,8 @@ import static org.mockito.Mockito.when;
 class EncodedTraceAggregateIdTest {
 
     private static final ExecutedByHashed EXECUTED_BY_HASHED = new ExecutedByHashed("A");
-    private static final ExecutedByEncoded EXECUTED_BY_ENCODED = new ExecutedByEncoded("A");
+    private static final ExecutedByEncoded EXECUTED_BY_ENCODED = new ExecutedByEncoded("A",
+            TodoAggregateRoot.OWNED_BY_USER_1);
 
     @Test
     void shouldCreateQueryTraceWithoutEvent() {

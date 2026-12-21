@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.traceability.runtime;
 
 import com.damdamdeo.pulse.extension.core.ApplicationNamingProvider;
 import com.damdamdeo.pulse.extension.core.consumer.SchemaName;
+import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
 import com.damdamdeo.pulse.extension.core.traceability.ExecutedByEncodedRepository;
@@ -22,13 +23,13 @@ public class JdbcPostgresExecutedByEncodedRepository implements ExecutedByEncode
 
     // language=sql
     public static final String INSERT_EXECUTED_BY_ENCODED_SQL = """
-            INSERT INTO %s.executed_by_encoded(executed_by_hashed, executed_by_encoded)
-            VALUES (?, ?) ON CONFLICT (executed_by_hashed) DO NOTHING;
+            INSERT INTO %s.executed_by_encoded(executed_by_hashed, executed_by_encoded, owned_by)
+            VALUES (?, ?, ?) ON CONFLICT (executed_by_hashed, owned_by) DO NOTHING;
             """;
 
     // language=sql
     public static final String FIND_BY_EXECUTED_BY_HASHED_SQL = """
-            SELECT executed_by_encoded FROM %s.executed_by_encoded WHERE executed_by_hashed = ?
+            SELECT executed_by_encoded FROM %s.executed_by_encoded WHERE executed_by_hashed = ? AND owned_by = ?
             """;
 
     private final DataSource dataSource;
@@ -41,15 +42,18 @@ public class JdbcPostgresExecutedByEncodedRepository implements ExecutedByEncode
     }
 
     @Override
-    public ExecutedByEncoded findBy(final ExecutedByHashed executedByHashed) throws ExecutedByEncodedRepositoryException {
+    public ExecutedByEncoded findBy(final ExecutedByHashed executedByHashed, final OwnedBy ownedBy)
+            throws ExecutedByEncodedRepositoryException {
         Objects.requireNonNull(executedByHashed);
+        Objects.requireNonNull(ownedBy);
         try (final Connection connection = dataSource.getConnection();
              final PreparedStatement preparedStatement = connection.prepareStatement(
                      FIND_BY_EXECUTED_BY_HASHED_SQL.formatted(schemaName.name()))) {
             preparedStatement.setString(1, executedByHashed.hashed());
+            preparedStatement.setString(2, ownedBy.id());
             final ResultSet resultSet = preparedStatement.executeQuery();
             if (resultSet.next()) {
-                return new ExecutedByEncoded(resultSet.getString("executed_by_encoded"));
+                return new ExecutedByEncoded(resultSet.getString("executed_by_encoded"), ownedBy);
             } else {
                 return null;
             }
@@ -68,6 +72,7 @@ public class JdbcPostgresExecutedByEncodedRepository implements ExecutedByEncode
                      INSERT_EXECUTED_BY_ENCODED_SQL.formatted(schemaName.name()))) {
             preparedStatement.setString(1, executedByHashed.hashed());
             preparedStatement.setString(2, executedByEncoded.encoded());
+            preparedStatement.setString(3, executedByEncoded.ownedBy().id());
             preparedStatement.executeUpdate();
         } catch (final SQLException exception) {
             throw new ExecutedByEncodedRepositoryException(exception);

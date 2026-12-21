@@ -29,9 +29,9 @@ public sealed interface Audience permits Audience.AllConnected, Audience.FromLis
             final List<ExecutedBy.EndUser> listOfEligibilityEndUser = new ArrayList<>();
             for (final String executedBy : value.substring((FromListOfEligibility.DISCRIMINANT + SEPARATOR).length())
                     .split(ELIGIBLE_SEPARATOR)) {
-                ExecutedByEncoded executedByEncoded = new ExecutedByEncoded(executedBy);
+                ExecutedByEncoded executedByEncoded = new ExecutedByEncoded(executedBy, ownedBy);
                 Validate.validState(executedBy.startsWith(ExecutedBy.EndUser.DISCRIMINANT + ExecutedBy.EndUser.SEPARATOR));
-                listOfEligibilityEndUser.add((ExecutedBy.EndUser) executedByEncoded.to(usernameDecoder, ownedBy));
+                listOfEligibilityEndUser.add((ExecutedBy.EndUser) executedByEncoded.to(usernameDecoder));
             }
             return new FromListOfEligibility(listOfEligibilityEndUser);
         }

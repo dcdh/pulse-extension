@@ -8,8 +8,8 @@ services:
     ports:
     - '5432'
     environment:
-    - POSTGRES_USER=quarkus
     - POSTGRES_PASSWORD=quarkus
+    - POSTGRES_USER=quarkus
     - POSTGRES_DB=quarkus
     command:
     - postgres
@@ -24,10 +24,10 @@ services:
     - -c
     - synchronized_standby_slots=replication_slot
     healthcheck:
-      retries: 5
-      interval: 10s
-      start_period: 10s
       timeout: 5s
+      start_period: 10s
+      interval: 10s
+      retries: 5
       test: [
         CMD,
         pg_isready

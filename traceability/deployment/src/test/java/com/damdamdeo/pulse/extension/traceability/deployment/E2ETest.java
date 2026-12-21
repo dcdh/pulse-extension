@@ -135,7 +135,7 @@ class E2ETest {
     }
 
     @Test
-    @RunOnVertxContext
+    @RunOnVertxContext(runOnEventLoop = false)
     void shouldStoreAndRetrieveTrace() throws TraceAppenderException, SQLException {
         // Given
         insertEvent(TodoId.USER_1_TODO_1.id(), "Todo", 0,

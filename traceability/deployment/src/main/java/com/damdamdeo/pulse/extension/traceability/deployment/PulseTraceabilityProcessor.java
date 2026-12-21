@@ -37,8 +37,9 @@ public class PulseTraceabilityProcessor {
                               id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
                               executed_by_hashed character varying(255) NOT NULL,
                               executed_by_encoded character varying(255) NOT NULL,
+                              owned_by character varying(255) NOT NULL,
                               CONSTRAINT ebe_pkey PRIMARY KEY (id),
-                              CONSTRAINT ebe_unique UNIQUE (executed_by_hashed)
+                              CONSTRAINT ebe_unique UNIQUE (executed_by_hashed, owned_by)
                             );
                             
                             CREATE TABLE IF NOT EXISTS %1$s.traceability_identifiable (

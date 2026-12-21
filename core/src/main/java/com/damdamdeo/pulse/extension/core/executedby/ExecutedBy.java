@@ -8,7 +8,7 @@ import java.util.Objects;
 
 public sealed interface ExecutedBy
         permits ExecutedBy.Anonymous, ExecutedBy.EndUser, ExecutedBy.ServiceAccount, ExecutedBy.NotAvailable,
-        ExecutedBy.Banned, ExecutedBy.Job {
+        ExecutedBy.Banned, ExecutedBy.Undecodable, ExecutedBy.Job {
 
     String SEPARATOR = ":";
 
@@ -32,7 +32,7 @@ public sealed interface ExecutedBy
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) {
-            return new ExecutedByEncoded(DISCRIMINANT);
+            return new ExecutedByEncoded(DISCRIMINANT, ownedBy);
         }
 
         @Override
@@ -71,7 +71,8 @@ public sealed interface ExecutedBy
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {
-            return new ExecutedByEncoded(DISCRIMINANT + SEPARATOR + usernameEncoder.encode(username(), ownedBy).encoded());
+            return new ExecutedByEncoded(DISCRIMINANT + SEPARATOR + usernameEncoder.encode(username(), ownedBy).encoded(),
+                    ownedBy);
         }
 
         @Override
@@ -108,7 +109,7 @@ public sealed interface ExecutedBy
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {
-            return new ExecutedByEncoded(DISCRIMINANT + SEPARATOR + by);
+            return new ExecutedByEncoded(DISCRIMINANT + SEPARATOR + by, ownedBy);
         }
 
         @Override
@@ -147,7 +148,7 @@ public sealed interface ExecutedBy
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {
-            return new ExecutedByEncoded(DISCRIMINANT + SEPARATOR + jobName.name());
+            return new ExecutedByEncoded(DISCRIMINANT + SEPARATOR + jobName.name(), ownedBy);
         }
 
         @Override
@@ -184,7 +185,7 @@ public sealed interface ExecutedBy
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {
-            return new ExecutedByEncoded(DISCRIMINANT);
+            return new ExecutedByEncoded(DISCRIMINANT, ownedBy);
         }
 
         @Override
@@ -218,6 +219,43 @@ public sealed interface ExecutedBy
         public static final String DISCRIMINANT = "BANNED";
 
         public static final Banned INSTANCE = new Banned();
+
+        @Override
+        public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {
+            throw new UnsupportedOperationException("Banned does not have an encoded value");
+        }
+
+        @Override
+        public ExecutedByHashed hash(final UsernameHasher usernameHasher) {
+            throw new UnsupportedOperationException("Banned does not have a hash");
+        }
+
+        @Override
+        public String value() {
+            return DISCRIMINANT;
+        }
+
+        @Override
+        public Username username() {
+            throw new UnsupportedOperationException("Banned does not have a username");
+        }
+
+        @Override
+        public boolean isEndUser() {
+            return false;
+        }
+
+        @Override
+        public boolean isAnonymous() {
+            return false;
+        }
+    }
+
+    record Undecodable() implements ExecutedBy {
+
+        public static final String DISCRIMINANT = "UNDECODABLE";
+
+        public static final Undecodable INSTANCE = new Undecodable();
 
         @Override
         public ExecutedByEncoded encode(final UsernameEncoder usernameEncoder, final OwnedBy ownedBy) throws UnableToEncodeException {

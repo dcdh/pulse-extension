@@ -64,7 +64,7 @@ class TokenApplierTest {
                         new EncryptedTraceability(
                                 token,
                                 fileContent.id(),
-                                new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded"), ownedBy),
+                                new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded", ownedBy)),
                                 downloadedAt
                         )
                 ),
@@ -129,7 +129,7 @@ class TokenApplierTest {
                         new EncryptedTraceability(
                                 token,
                                 fileContent.id(),
-                                new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded"), ownedBy),
+                                new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded", ownedBy)),
                                 downloadedAt
                         )
                 ),
@@ -201,7 +201,7 @@ class TokenApplierTest {
                         new EncryptedTraceability(
                                 token,
                                 fileContent.id(),
-                                new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded"), ownedBy),
+                                new EncryptedDownloadedBy(new ExecutedByEncoded("EU:bobEncoded", ownedBy)),
                                 downloadedAt
                         )
                 ),

@@ -59,7 +59,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                 for (final Permission<K, C> permission : permissions) {
                     if (permission.allow(command, context)) {
                         final Handled<A, T, K> executed = decorated.execute(command);
-                        traceAppender.append(command, List.of(), ExecutionStatus.SUCCESS);
+                        traceAppender.append(executed.id(), executed.events(), ExecutionStatus.SUCCESS);
                         return executed;
                     }
                 }

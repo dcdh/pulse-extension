@@ -139,7 +139,8 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K, T>,
                 try (final ResultSet resultSet = loadStmt.executeQuery()) {
                     while (resultSet.next()) {
                         final OwnedBy ownedBy = new OwnedBy(resultSet.getString("owned_by"));
-                        final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by")).to(usernameDecoder, ownedBy);
+                        final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by"), ownedBy)
+                                .to(usernameDecoder);
                         final Decrypted<byte[]> decryptedEventPayload = decryptionService.decrypt(Encrypted.of(resultSet.getBytes("event_payload")), ownedBy);
                         LOGGER.fine(new String(decryptedEventPayload.payload()));
                         final Event<K> event = (Event<K>)
@@ -175,7 +176,8 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K, T>,
             try (final ResultSet resultSet = loadStmt.executeQuery()) {
                 while (resultSet.next()) {
                     final OwnedBy ownedBy = new OwnedBy(resultSet.getString("owned_by"));
-                    final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by")).to(usernameDecoder, ownedBy);
+                    final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by"), ownedBy)
+                            .to(usernameDecoder);
                     final Decrypted<byte[]> decryptedEventPayload = decryptionService.decrypt(Encrypted.of(resultSet.getBytes("event_payload")), ownedBy);
                     LOGGER.fine(new String(decryptedEventPayload.payload()));
                     final Event<K> event = (Event<K>)
@@ -264,7 +266,8 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K, T>,
             try (final ResultSet resultSet = findStmt.executeQuery()) {
                 while (resultSet.next()) {
                     final OwnedBy ownedBy = new OwnedBy(resultSet.getString("owned_by"));
-                    final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by")).to(usernameDecoder, ownedBy);
+                    final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by"), ownedBy)
+                            .to(usernameDecoder);
                     eventsMetadata.add(new EventMetadata(
                             new AggregateRootType(resultSet.getString("aggregate_root_type")),
                             new EventType(resultSet.getString("event_type")),
@@ -306,7 +309,8 @@ public abstract class JdbcPostgresEventRepository<A extends AggregateRoot<K, T>,
                 try (final ResultSet resultSet = findStmt.executeQuery()) {
                     while (resultSet.next()) {
                         final OwnedBy ownedBy = new OwnedBy(resultSet.getString("owned_by"));
-                        final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by")).to(usernameDecoder, ownedBy);
+                        final ExecutedBy executedBy = new ExecutedByEncoded(resultSet.getString("executed_by"), ownedBy)
+                                .to(usernameDecoder);
                         eventsMetadata.add(new EventMetadata(
                                 new AggregateRootType(resultSet.getString("aggregate_root_type")),
                                 new EventType(resultSet.getString("event_type")),
