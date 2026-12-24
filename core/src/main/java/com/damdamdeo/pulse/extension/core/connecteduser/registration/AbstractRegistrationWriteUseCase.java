@@ -1,14 +1,12 @@
 package com.damdamdeo.pulse.extension.core.connecteduser.registration;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.Checkable;
-import com.damdamdeo.pulse.extension.core.SequenceNumber;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.CreationalCommand;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
@@ -18,8 +16,8 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable>
-        implements WriteUseCase<K, C, A, T> {
+public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+        implements WriteUseCase<K, C, A, T, V> {
 
     private final CommandHandler<A, T, K> commandHandler;
     private final ConnectionIdentifierProvider connectionIdentifierProvider;
@@ -34,14 +32,14 @@ public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C 
     }
 
     @Override
-    public final Handled<A, T, K> execute(final C registrationCommand) throws WriteUseCaseException {
+    public final WriteResult<K, V> execute(final C registrationCommand) throws WriteUseCaseException {
         Objects.requireNonNull(registrationCommand);
         try {
             final ConnectionIdentifier connectionIdentifier = connectionIdentifierProvider.provide();
             final Handled<A, T, K> handled = commandHandler.handle(this::from, registrationCommand, k -> new ConnectedUserAlreadyRegisteredException());
             connectionIdentifierRepository.store(connectionIdentifier, handled.id());
             onUserNameRegistered(handled, registrationCommand);
-            return handled;
+            return toWriteResult(handled);
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
             throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
@@ -58,6 +56,8 @@ public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C 
     protected abstract K from(SequenceNumber sequenceNumber);
 
     protected abstract void onUserNameRegistered(Handled<A, T, K> handled, C registrationCommand) throws WriteUseCaseException;
+
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled);
 
     @Override
     public final List<Permission<K, C>> permissions() {

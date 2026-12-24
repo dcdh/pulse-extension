@@ -1,12 +1,14 @@
 package com.damdamdeo.pulse.extension.core.connecteduser.update;
 
 import com.damdamdeo.pulse.extension.core.User;
+import com.damdamdeo.pulse.extension.core.UserAggregateRoot;
 import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +27,7 @@ import static org.mockito.Mockito.*;
 class AbstractUpdateUserNameUseCaseTest {
 
     @Mock
-    CommandHandler<User, UserCheckable, UserId> commandHandler;
+    CommandHandler<UserAggregateRoot, UserCheckable, UserId> commandHandler;
 
     @Mock
     ConnectionIdentifierProvider connectionIdentifierProvider;
@@ -41,16 +43,16 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
+        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(UserId.USER_1), List.of());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);
 
         // When
-        final Handled<User, UserCheckable, UserId> result = useCase.execute(command);
+        final WriteResult<UserId, User> result = useCase.execute(command);
 
         // Then
         assertAll(
-                () -> assertEquals(user, result),
+                () -> assertEquals(new WriteResult<>(user.aggregateRoot(), user.id(), List.of()), result),
                 () -> verify(connectionIdentifierProvider).provide(),
                 () -> verify(commandHandler).handle(eq(command), any()),
                 () -> verify(connectionIdentifierRepository).store(connectionIdentifier, user.id())
@@ -80,7 +82,7 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
+        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(UserId.USER_1), List.of());
         final ConnectionIdentifierRepositoryException cause = new ConnectionIdentifierRepositoryException("msg", new RuntimeException());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);

@@ -2,10 +2,10 @@ package com.damdamdeo.pulse.extension.job.jberet;
 
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.usecase.CreateTodoWriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.MarkTodoAsDoneWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
@@ -45,7 +45,7 @@ class JberetJobTest {
     @RunOnVertxContext(runOnEventLoop = false)
     void shouldExecuteJberetJob() throws WriteUseCaseException {
         // Given
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
+        final WriteResult<TodoId, Todo> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
         markTodoAsDoneWriteUseCase.execute(new MarkTodoAsDone(loremIpsum.id()));
 
         // When

@@ -1,21 +1,19 @@
 package com.damdamdeo.pulse.extension.core.connecteduser.registration;
 
-import com.damdamdeo.pulse.extension.core.SequenceNumber;
-import com.damdamdeo.pulse.extension.core.User;
-import com.damdamdeo.pulse.extension.core.UserCheckable;
-import com.damdamdeo.pulse.extension.core.UserId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProvider;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepository;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.Objects;
 
-public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCase<UserId, RegisterUser, User, UserCheckable> {
+public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCase<UserId, RegisterUser, UserAggregateRoot, UserCheckable, User> {
 
-    protected UserRegistrationWriteUseCase(final CommandHandler<User, UserCheckable, UserId> commandHandler,
+    protected UserRegistrationWriteUseCase(final CommandHandler<UserAggregateRoot, UserCheckable, UserId> commandHandler,
                                            final ConnectionIdentifierProvider connectionIdentifierProvider,
                                            final ConnectionIdentifierRepository connectionIdentifierRepository) {
         super(commandHandler, connectionIdentifierProvider, connectionIdentifierRepository);
@@ -27,8 +25,13 @@ public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCa
     }
 
     @Override
-    protected void onUserNameRegistered(final Handled<User, UserCheckable, UserId> handled, final RegisterUser registrationCommand) throws WriteUseCaseException {
+    protected void onUserNameRegistered(final Handled<UserAggregateRoot, UserCheckable, UserId> handled, final RegisterUser registrationCommand) throws WriteUseCaseException {
         Objects.requireNonNull(handled);
         Objects.requireNonNull(registrationCommand);
+    }
+
+    @Override
+    protected WriteResult<UserId, User> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled) {
+        return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
     }
 }

@@ -20,7 +20,6 @@ class DefaultFileMetadataEncryptionTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-//            .withApplicationRoot((jar) -> jar.addClasses(StubPassphraseProvider.class)) FCK
             .withConfigurationResource("application.properties");
 
     @Inject

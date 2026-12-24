@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.core.usecase;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.Checkable;
-import com.damdamdeo.pulse.extension.core.MissingAggregateException;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
@@ -12,8 +9,8 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
-        implements WriteUseCase<K, C, A, T> {
+public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+        implements WriteUseCase<K, C, A, T, V> {
 
     private final CommandHandler<A, T, K> commandHandler;
 
@@ -22,12 +19,13 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
     }
 
     @Override
-    public final Handled<A, T, K> execute(final C command) throws WriteUseCaseException {
+    public final WriteResult<K, V> execute(final C command) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         try {
             final C processedCommand = onBefore(command);
             final Handled<A, T, K> handled = commandHandler.handle(processedCommand, missingAggregateException());
-            return onAfter(command, handled);
+            final Handled<A, T, K> onAfterProcessed = onAfter(command, handled);
+            return toWriteResult(onAfterProcessed);
         } catch (final UseCaseExecutionException useCaseExecutionException) {
             throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final CommandException commandException) {
@@ -66,4 +64,6 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
         Objects.requireNonNull(handled);
         return handled;
     }
+
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled);
 }

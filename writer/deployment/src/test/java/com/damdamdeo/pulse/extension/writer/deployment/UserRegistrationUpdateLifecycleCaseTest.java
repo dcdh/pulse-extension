@@ -1,13 +1,12 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.core.User;
-import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
-import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationWriteUseCase;
 import com.damdamdeo.pulse.extension.core.connecteduser.update.UserUpdateUserNameWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
@@ -65,16 +64,16 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
         @Path("register")
         @Produces(MediaType.APPLICATION_JSON)
         public UserDTO register() throws WriteUseCaseException {
-            final Handled<User, UserCheckable, UserId> registered = userRegistrationWriteUseCase.execute(new RegisterUser());
-            return UserDTO.from(registered.aggregateRoot());
+            final WriteResult<UserId, User> registered = userRegistrationWriteUseCase.execute(new RegisterUser());
+            return UserDTO.from(registered.view());
         }
 
         @POST
         @Path("update")
         @Produces(MediaType.APPLICATION_JSON)
         public UserDTO update() throws WriteUseCaseException {
-            final Handled<User, UserCheckable, UserId> updated = userUpdateUserNameWriteUseCase.execute(new UserUpdateUsername(UserId.USER_1));
-            return UserDTO.from(updated.aggregateRoot());
+            final WriteResult<UserId, User> updated = userUpdateUserNameWriteUseCase.execute(new UserUpdateUsername(UserId.USER_1));
+            return UserDTO.from(updated.view());
         }
     }
 
@@ -124,7 +123,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
                 .statusCode(200)
                 .body("id", equalTo("U000001"))
                 .body("username", equalTo("bob@mail.com"));
-        assertThat(listEventsAggregateRootIdAggregateRootTypeEventType(dataSource)).containsExactly("U000001|User|UserRegistered");
+        assertThat(listEventsAggregateRootIdAggregateRootTypeEventType(dataSource)).containsExactly("U000001|UserAggregateRoot|UserRegistered");
     }
 
     // ok I only bob@gmail.com available - update should be allowed because other fields may have changed
@@ -162,7 +161,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
                 .statusCode(200)
                 .body("id", equalTo("U000001"))
                 .body("username", equalTo("bob@mail.com"));
-        assertThat(listEventsAggregateRootIdAggregateRootTypeEventType(dataSource)).containsExactly("U000001|User|UserRegistered",
-                "U000001|User|UsernameUpdated");
+        assertThat(listEventsAggregateRootIdAggregateRootTypeEventType(dataSource)).containsExactly("U000001|UserAggregateRoot|UserRegistered",
+                "U000001|UserAggregateRoot|UsernameUpdated");
     }
 }

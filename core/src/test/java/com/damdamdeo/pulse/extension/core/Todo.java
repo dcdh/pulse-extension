@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.core;
 
-public interface Todo extends AvailableActions<TodoCheckable> {
+public interface Todo extends AvailableActions<TodoCheckable>, View {
 
     TodoId todoId();
 

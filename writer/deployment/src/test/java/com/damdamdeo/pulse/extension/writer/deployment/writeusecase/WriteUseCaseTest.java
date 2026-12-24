@@ -41,7 +41,7 @@ class WriteUseCaseTest extends AbstractWriterTest {
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");
 
-    static class NoAudienceCreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class NoAudienceCreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
 
         protected NoAudienceCreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
@@ -65,6 +65,11 @@ class WriteUseCaseTest extends AbstractWriterTest {
             return todoId -> {
                 throw new RuntimeException("Should not be called");
             };
+        }
+
+        @Override
+        protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
+            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
         }
     }
 
@@ -95,13 +100,14 @@ class WriteUseCaseTest extends AbstractWriterTest {
         // Given
 
         // When
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
+        final WriteResult<TodoId, Todo> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
 
         // Then
         assertAll(
                 () -> assertThat(loremIpsum).isEqualTo(
-                        new Handled<>(
+                        new WriteResult<>(
                                 new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
+                                TodoId.USER_1_TODO_1,
                                 List.of(new VersionizedEvent<>(
                                         new AggregateVersion(0), new ExecutedByEvent<>(
                                         new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE))))),
@@ -124,7 +130,7 @@ class WriteUseCaseTest extends AbstractWriterTest {
         assertThat(listEventsAggregateRootId(dataSource)).containsExactly("U000001-T000001");
     }
 
-    static class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
 
         protected CreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
@@ -144,12 +150,17 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
 
         @Override
+        protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
+            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+        }
+
+        @Override
         public List<Permission<TodoId, CreateTodo>> permissions() {
             return List.of(new Everyone<>());
         }
     }
 
-    static class UseCaseExceptionTodoWriteUseCase extends AbstractWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class UseCaseExceptionTodoWriteUseCase extends AbstractWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
 
         protected UseCaseExceptionTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
@@ -158,6 +169,11 @@ class WriteUseCaseTest extends AbstractWriterTest {
         @Override
         protected CreateTodo onBefore(final CreateTodo command) throws UseCaseExecutionException {
             throw new UseCaseExecutionException(new RuntimeException("Something wrong happened"), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+        }
+
+        @Override
+        protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
+            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
         }
 
         @Override

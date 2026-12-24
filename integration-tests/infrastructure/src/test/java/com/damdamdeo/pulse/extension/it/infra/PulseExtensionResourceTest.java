@@ -50,7 +50,7 @@ class PulseExtensionResourceTest {
                 // aggregateRoots
                 .body("aggregateRoots", hasSize(3))
                 .body("aggregateRoots", hasItems(
-                        "U000001|User|0|U000001|U000001",
+                        "U000001|UserAggregateRoot|0|U000001|U000001",
                         "U000001-T000001|TodoAggregateRoot|0|U000001|U000001",
                         "U000001-T000001-CL000001|TodoChecklist|0|U000001|U000001-T000001"
                 ))
@@ -59,7 +59,7 @@ class PulseExtensionResourceTest {
                 .body("events", hasItems(
                         "U000001-T000001-CL000001|TodoChecklist|0|TodoItemAdded|U000001|U000001-T000001",
                         "U000001-T000001|TodoAggregateRoot|0|NewTodoCreated|U000001|U000001",
-                        "U000001|User|0|UserRegistered|U000001|U000001"
+                        "U000001|UserAggregateRoot|0|UserRegistered|U000001|U000001"
                 ))
                 // vaultKeys
                 .body("vaultKeys", hasSize(2))
@@ -87,7 +87,7 @@ class PulseExtensionResourceTest {
                 // purpose
                 .body("purpose", equalTo("statistics"))
                 // aggregate root
-                .body("aggregateRootType", equalTo("User"))
+                .body("aggregateRootType", equalTo("UserAggregateRoot"))
                 .body("aggregateId", matchesPattern(UUID_PATTERN))
                 // version
                 .body("currentVersionInConsumption", equalTo(0))
@@ -105,7 +105,7 @@ class PulseExtensionResourceTest {
                 // decryptable event payload
                 .body("decryptableEventPayload.decrypted", equalTo(true))
                 // aggregateRootLoaded
-                .body("aggregateRootLoaded.aggregateRootType", equalTo("User"))
+                .body("aggregateRootLoaded.aggregateRootType", equalTo("UserAggregateRoot"))
                 .body("aggregateRootLoaded.aggregateId", matchesPattern(UUID_PATTERN))
                 .body("aggregateRootLoaded.lastAggregateVersion", equalTo(0))
                 // encrypted aggregate payload

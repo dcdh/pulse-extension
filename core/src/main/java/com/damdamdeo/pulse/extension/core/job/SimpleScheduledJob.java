@@ -3,29 +3,33 @@ package com.damdamdeo.pulse.extension.core.job;
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
 import com.damdamdeo.pulse.extension.core.Checkable;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 import java.util.logging.Logger;
 
 public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input, P extends Projection<K>, R extends MultiplePageableResult<K, P>,
-        C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> {
+        C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View> {
 
     final Logger LOGGER = Logger.getLogger(this.getClass().getName());
 
     private final JobUnblockingLockManager jobUnblockingLockManager;
     private final ExecutionContextOverloader executionContextOverloader;
     private final PaginatedResultQueryUseCase<K, I, P, R> queryUseCase;
-    private final WriteUseCase<K, C, A, T> writeUseCase;
+    private final WriteUseCase<K, C, A, T, V> writeUseCase;
 
     protected SimpleScheduledJob(final JobUnblockingLockManager jobUnblockingLockManager,
                                  final ExecutionContextOverloader executionContextOverloader,
                                  final PaginatedResultQueryUseCase<K, I, P, R> queryUseCase,
-                                 final WriteUseCase<K, C, A, T> writeUseCase) {
+                                 final WriteUseCase<K, C, A, T, V> writeUseCase) {
         this.jobUnblockingLockManager = Objects.requireNonNull(jobUnblockingLockManager);
         this.executionContextOverloader = Objects.requireNonNull(executionContextOverloader);
         this.queryUseCase = Objects.requireNonNull(queryUseCase);

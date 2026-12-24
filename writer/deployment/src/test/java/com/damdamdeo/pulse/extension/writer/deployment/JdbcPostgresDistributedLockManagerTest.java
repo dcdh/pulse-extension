@@ -1,9 +1,7 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
-import com.damdamdeo.pulse.extension.core.TodoCheckable;
+import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.usecase.*;
 import com.damdamdeo.pulse.extension.writer.runtime.JdbcPostgresDistributedLockManager;
@@ -50,10 +48,10 @@ class JdbcPostgresDistributedLockManagerTest {
     @Test
     void shouldLock() throws LockingException, WriteUseCaseException {
         // Given
-        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable>() {
+        final UseCaseExecutor<TodoId, MarkTodoAsDone, Todo> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, Todo>() {
 
             @Override
-            public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
+            public WriteResult<TodoId, Todo> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
                 try {
                     LOGGER.info("Sleeping for 5 seconds");
                     TimeUnit.SECONDS.sleep(5);
@@ -95,10 +93,10 @@ class JdbcPostgresDistributedLockManagerTest {
         // Given
         final List<String> locksInExecute = new ArrayList<>();
 
-        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable>() {
+        final UseCaseExecutor<TodoId, MarkTodoAsDone, Todo> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, Todo>() {
 
             @Override
-            public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
+            public WriteResult<TodoId, Todo> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
                 locksInExecute.addAll(getLocks());
                 throw new WriteUseCaseException(new RuntimeException("Something went wrong"), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
             }
@@ -107,10 +105,10 @@ class JdbcPostgresDistributedLockManagerTest {
         // When / Then
         assertAll(
                 () -> assertThatThrownBy(() -> jdbcPostgresDistributedLockManager.executeWithLock(new MarkTodoAsDone(TodoId.USER_1_TODO_1), useCaseExecutor))
-                .isExactlyInstanceOf(WriteUseCaseException.class)
-                .cause()
-                .isExactlyInstanceOf(RuntimeException.class)
-                .hasMessage("Something went wrong"),
+                        .isExactlyInstanceOf(WriteUseCaseException.class)
+                        .cause()
+                        .isExactlyInstanceOf(RuntimeException.class)
+                        .hasMessage("Something went wrong"),
                 () -> assertThat(locksInExecute).containsExactly("ExclusiveLock|t|4294967295|2387084288"),
                 () -> assertThat(getLocks()).isEmpty());
     }

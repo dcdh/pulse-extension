@@ -4,6 +4,7 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,7 +46,7 @@ class CreationalWorkflowTest {
 
         final UserId userId = UserId.USER_1;
 
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(userId), List.of());
+        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(userId), List.of());
 
         final TodoId todoId = new TodoId(userId, TodoId.SEQUENCE_NUMBER_1);
         final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todo = new Handled<>(new TodoAggregateRoot(todoId), List.of());
@@ -54,7 +55,7 @@ class CreationalWorkflowTest {
         final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklist = new Handled<>(
                 new TodoChecklist(todoChecklistId), List.of());
 
-        when(userRegistrationWriteUseCase.execute(new RegisterUser())).thenReturn(user);
+        when(userRegistrationWriteUseCase.execute(new RegisterUser())).thenReturn(new WriteResult<>(user.aggregateRoot(), userId, List.of()));
         when(todoCommandHandler.handle(
                 ArgumentMatchers.<Function<SequenceNumber, TodoId>>any(),
                 eq(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)),

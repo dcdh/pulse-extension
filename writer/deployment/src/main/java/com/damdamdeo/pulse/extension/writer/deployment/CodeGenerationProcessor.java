@@ -57,6 +57,9 @@ public class CodeGenerationProcessor {
                             final Class<?> checkableClass = classLoader.loadClass(
                                     parameterizedType.arguments().get(3).name().toString());
 
+                            final Class<?> viewClass = classLoader.loadClass(
+                                    parameterizedType.arguments().get(4).name().toString());
+
                             final Class<?> queryClass = classLoader.loadClass(WriteUseCaseClassInfo.name().toString());
                             try (final ClassCreator beanClassCreator = ClassCreator.builder()
                                     .classOutput(new GeneratedBeanGizmoAdaptor(generatedBeanBuildItemBuildProducer))
@@ -68,7 +71,8 @@ public class CodeGenerationProcessor {
                                                             Type.classType(aggregateIdClass),
                                                             Type.classType(commandClass),
                                                             Type.classType(aggregateRootClass),
-                                                            Type.classType(checkableClass))))
+                                                            Type.classType(checkableClass),
+                                                            Type.classType(viewClass))))
                                     .setFinal(true)
                                     .build()) {
                                 beanClassCreator.addAnnotation(Unremovable.class);
@@ -94,7 +98,8 @@ public class CodeGenerationProcessor {
                                                             Type.classType(aggregateIdClass),
                                                             Type.classType(commandClass),
                                                             Type.classType(aggregateRootClass),
-                                                            Type.classType(checkableClass)))
+                                                            Type.classType(checkableClass),
+                                                            Type.classType(viewClass)))
                                                     .addParameterType(Type.classType(DistributedLockManager.class))
                                                     .addParameterType(Type.classType(TraceAppender.class))
                                                     .build());

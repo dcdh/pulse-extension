@@ -4,6 +4,7 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
 import org.slf4j.Logger;
@@ -29,7 +30,7 @@ public class CreationalWorkflow {
 
     public TodoAggregateRoot execute(final InitialiserCommand initialiserCommand) throws WriteUseCaseException {
         Objects.requireNonNull(initialiserCommand);
-        final Handled<User, UserCheckable, UserId> user = userRegistrationWriteUseCase.execute(new RegisterUser());
+        final WriteResult<UserId, User> user = userRegistrationWriteUseCase.execute(new RegisterUser());
         LOGGER.info("User registered : {}", user);
 
         try {

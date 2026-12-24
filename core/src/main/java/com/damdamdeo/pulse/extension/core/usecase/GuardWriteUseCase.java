@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.core.usecase;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.Checkable;
-import com.damdamdeo.pulse.extension.core.UnauthorizedException;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CreationalCommand;
 import com.damdamdeo.pulse.extension.core.command.Handled;
@@ -20,14 +17,14 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
-        implements WriteUseCase<K, C, A, T> {
+public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+        implements WriteUseCase<K, C, A, T, V> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;
     private final ExecutedByResolver executedByResolver;
     private final AggregateIdDecomposer aggregateIdDecomposer;
-    private final WriteUseCase<K, C, A, T> decorated;
+    private final WriteUseCase<K, C, A, T, V> decorated;
     private final DistributedLockManager distributedLockManager;
     private final TraceAppender traceAppender;
 
@@ -35,7 +32,7 @@ public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command
                              final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                              final ExecutedByResolver executedByResolver,
                              final AggregateIdDecomposer aggregateIdDecomposer,
-                             final WriteUseCase<K, C, A, T> decorated,
+                             final WriteUseCase<K, C, A, T, V> decorated,
                              final DistributedLockManager distributedLockManager,
                              final TraceAppender traceAppender) {
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
@@ -48,7 +45,7 @@ public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command
     }
 
     @Override
-    public final Handled<A, T, K> execute(final C command) throws WriteUseCaseException {
+    public final WriteResult<K, V> execute(final C command) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         final List<Permission<K, C>> permissions = decorated.permissions();
         final PermissionExecutionContext context = new PermissionExecutionContext(executionContextProvider,
@@ -58,7 +55,7 @@ public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command
             if (command instanceof CreationalCommand<?>) {
                 for (final Permission<K, C> permission : permissions) {
                     if (permission.allow(command, context)) {
-                        final Handled<A, T, K> executed = decorated.execute(command);
+                        final WriteResult<K, V> executed = decorated.execute(command);
                         traceAppender.append(executed.id(), executed.events(), ExecutionStatus.SUCCESS);
                         return executed;
                     }
@@ -69,10 +66,10 @@ public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command
                     for (final Permission<K, C> permission : permissions) {
                         if (permission.allow(command.id().linkTo(), command, context)) {
                             try {
-                                final Handled<A, T, K> executed = distributedLockManager.executeWithLock(command, new UseCaseExecutor<K, C, A, T>() {
+                                final WriteResult<K, V> executed = distributedLockManager.executeWithLock(command, new UseCaseExecutor<K, C, V>() {
 
                                     @Override
-                                    public Handled<A, T, K> execute(final C command) throws WriteUseCaseException {
+                                    public WriteResult<K, V> execute(final C command) throws WriteUseCaseException {
                                         Objects.requireNonNull(command);
                                         return decorated.execute(command);
                                     }

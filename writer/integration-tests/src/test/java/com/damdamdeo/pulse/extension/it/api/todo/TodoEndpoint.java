@@ -35,7 +35,7 @@ public class TodoEndpoint {
     public Response createTodo(@FormParam("description") final Description description,
                                @FormParam("ownerId") final String ownerId) throws WriteUseCaseException {
         final CreateTodo command = new CreateTodo(description, new Owner(UserId.from(ownerId)));
-        final Todo todo = createTodoWriteUseCase.execute(command).aggregateRoot();
+        final Todo todo = createTodoWriteUseCase.execute(command).view();
         return Response.status(Response.Status.CREATED).entity(new TodoDTO(todo)).build();
     }
 

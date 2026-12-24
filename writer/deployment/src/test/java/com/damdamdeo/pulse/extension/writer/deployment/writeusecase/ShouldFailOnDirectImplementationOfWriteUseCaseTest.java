@@ -1,10 +1,11 @@
 package com.damdamdeo.pulse.extension.writer.deployment.writeusecase;
 
+import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
 import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.command.Handled;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
@@ -42,10 +43,10 @@ class ShouldFailOnDirectImplementationOfWriteUseCaseTest {
         Assertions.fail("Startup should have failed");
     }
 
-    static class CreateTodoWriteUseCase implements WriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class CreateTodoWriteUseCase implements WriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
 
         @Override
-        public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final CreateTodo command) throws WriteUseCaseException {
+        public WriteResult<TodoId, Todo> execute(final CreateTodo command) throws WriteUseCaseException {
             throw new IllegalStateException("Should not be called");
         }
 

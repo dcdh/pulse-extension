@@ -11,7 +11,7 @@ public record UserCheckable(UserId userId, Username username) implements Checkab
         Objects.requireNonNull(username);
     }
 
-    public static UserCheckable from(final User user) {
+    public static UserCheckable from(final UserAggregateRoot user) {
         return new UserCheckable(user.id(), user.username());
     }
 }

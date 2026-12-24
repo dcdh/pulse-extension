@@ -43,7 +43,7 @@ class ScheduledJobTest {
     private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection>> queryUseCase;
 
     @Mock
-    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable> writeUseCase;
+    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, Todo> writeUseCase;
 
     @Mock
     private ResultProcessor resultProcessor;
@@ -287,7 +287,8 @@ class ScheduledJobTest {
             MultiplePageableResult<TestId, TestProjection>,
             TestCommand,
             TestAggregate,
-            TestCheckable> {
+            TestCheckable,
+            Todo> {
 
         private final ResultProcessor resultProcessor;
 
@@ -296,7 +297,7 @@ class ScheduledJobTest {
                 final ExecutionContextOverloader executionContextOverloader,
                 final PaginatedResultQueryUseCase<TestId, TestInput, TestProjection,
                         MultiplePageableResult<TestId, TestProjection>> queryUseCase,
-                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable> writeUseCase,
+                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, Todo> writeUseCase,
                 final ResultProcessor resultProcessor) {
             super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, writeUseCase);
             this.resultProcessor = resultProcessor;

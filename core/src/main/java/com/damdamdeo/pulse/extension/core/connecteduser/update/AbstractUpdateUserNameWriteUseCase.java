@@ -3,19 +3,21 @@ package com.damdamdeo.pulse.extension.core.connecteduser.update;
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateRoot;
 import com.damdamdeo.pulse.extension.core.Checkable;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
+import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
 
 import java.util.Objects;
 
-public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
-        implements WriteUseCase<K, C, A, T> {
+public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+        implements WriteUseCase<K, C, A, T, V> {
 
     private final CommandHandler<A, T, K> commandHandler;
     private final ConnectionIdentifierProvider connectionIdentifierProvider;
@@ -30,7 +32,7 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
     }
 
     @Override
-    public final Handled<A, T, K> execute(final C updateUserNameCommand) throws WriteUseCaseException {
+    public final WriteResult<K, V> execute(final C updateUserNameCommand) throws WriteUseCaseException {
         Objects.requireNonNull(updateUserNameCommand);
         try {
             final ConnectionIdentifier connectionIdentifier = connectionIdentifierProvider.provide();
@@ -41,7 +43,7 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
                 // do nothing
             }
             onUserNameUpdated(handled, updateUserNameCommand);
-            return handled;
+            return toWriteResult(handled);
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
             throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
@@ -54,4 +56,6 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
     }
 
     protected abstract void onUserNameUpdated(Handled<A, T, K> handled, C updateUserNameCommand) throws WriteUseCaseException;
+
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled);
 }

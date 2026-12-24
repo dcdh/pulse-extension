@@ -23,7 +23,7 @@ public class ScheduledJobRegistrar {
 
     @Inject
     @All
-    List<SimpleScheduledJob<?, ?, ?, ?, ?, ?, ?>> simpleScheduledJobs;
+    List<SimpleScheduledJob<?, ?, ?, ?, ?, ?, ?, ?>> simpleScheduledJobs;
 
     @Inject
     Scheduler scheduler;
