@@ -1,12 +1,12 @@
-package com.damdamdeo.pulse.extension.writer.deployment.domainusecase;
+package com.damdamdeo.pulse.extension.writer.deployment.writeusecase;
 
 import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
 import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
 import com.damdamdeo.pulse.extension.core.command.Handled;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
@@ -20,11 +20,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ShouldFailOnDirectImplementationOfDomainUseCaseTest {
+class ShouldFailOnDirectImplementationOfWriteUseCaseTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class,
                     AbstractWriterTest.InMemoryTodoRepository.class))
@@ -34,7 +34,7 @@ class ShouldFailOnDirectImplementationOfDomainUseCaseTest {
                     .isExactlyInstanceOf(DeploymentException.class)
                     .rootCause()
                     .isExactlyInstanceOf(IllegalStateException.class)
-                    .hasMessage("Illegal DomainUseCase implementation: com.damdamdeo.pulse.extension.writer.deployment.domainusecase.ShouldFailOnDirectImplementationOfDomainUseCaseTest$CreateTodoDomainUseCase. DomainUseCase may only be implemented by [com.damdamdeo.pulse.extension.core.usecase.AbstractDomainUseCase, com.damdamdeo.pulse.extension.core.usecase.AbstractCreationalDomainUseCase, com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractRegistrationDomainUseCase, com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameUseCase, com.damdamdeo.pulse.extension.core.usecase.GuardDomainUseCase]")
+                    .hasMessage("Illegal WriteUseCase implementation: com.damdamdeo.pulse.extension.writer.deployment.writeusecase.ShouldFailOnDirectImplementationOfWriteUseCaseTest$CreateTodoWriteUseCase. WriteUseCase may only be implemented by [com.damdamdeo.pulse.extension.core.usecase.AbstractWriteUseCase, com.damdamdeo.pulse.extension.core.usecase.AbstractCreationalWriteUseCase, com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractRegistrationWriteUseCase, com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameWriteUseCase, com.damdamdeo.pulse.extension.core.usecase.GuardWriteUseCase]")
                     .hasNoSuppressedExceptions());
 
     @Test
@@ -42,10 +42,10 @@ class ShouldFailOnDirectImplementationOfDomainUseCaseTest {
         Assertions.fail("Startup should have failed");
     }
 
-    static class CreateTodoDomainUseCase implements DomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class CreateTodoWriteUseCase implements WriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
         @Override
-        public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final CreateTodo command) throws DomainUseCaseException {
+        public Handled<TodoAggregateRoot, TodoCheckable, TodoId> execute(final CreateTodo command) throws WriteUseCaseException {
             throw new IllegalStateException("Should not be called");
         }
 

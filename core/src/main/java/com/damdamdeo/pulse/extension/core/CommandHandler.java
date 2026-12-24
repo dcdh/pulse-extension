@@ -8,7 +8,7 @@ public interface CommandHandler<K extends AggregateId, T extends Checkable, C ex
 
     void handle(C command, ExecutionContext executionContext, EventAppender<K> eventAppender);
 
-    default Checker<T> checker() {
+    default Checker<T> checker(final C command) {
         return null;
     }
 }

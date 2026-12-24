@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import io.quarkus.builder.Version;
 import io.quarkus.logging.Log;
 import io.quarkus.maven.dependency.Dependency;

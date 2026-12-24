@@ -6,7 +6,7 @@ import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.job.ExecutionContextOverloader;
 import com.damdamdeo.pulse.extension.core.job.JobName;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import jakarta.batch.api.chunk.AbstractItemWriter;
 import jakarta.batch.api.chunk.ItemWriter;
 import jakarta.batch.runtime.context.JobContext;
@@ -17,14 +17,14 @@ import java.util.Objects;
 public abstract class UseCaseWriter<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
         extends AbstractItemWriter implements ItemWriter {
 
-    private final DomainUseCase<K, C, A, T> domainUseCase;
+    private final WriteUseCase<K, C, A, T> writeUseCase;
     private final JobContext jobContext;
     private final ExecutionContextOverloader executionContextOverloader;
 
-    public UseCaseWriter(final DomainUseCase<K, C, A, T> domainUseCase,
+    public UseCaseWriter(final WriteUseCase<K, C, A, T> writeUseCase,
                          final JobContext jobContext,
                          final ExecutionContextOverloader executionContextOverloader) {
-        this.domainUseCase = Objects.requireNonNull(domainUseCase);
+        this.writeUseCase = Objects.requireNonNull(writeUseCase);
         this.jobContext = Objects.requireNonNull(jobContext);
         this.executionContextOverloader = Objects.requireNonNull(executionContextOverloader);
     }
@@ -37,7 +37,7 @@ public abstract class UseCaseWriter<K extends AggregateId, C extends Command<K>,
         executionContextOverloader.overload(jobName);
         try {
             for (final Object command : commands) {
-                domainUseCase.execute((C) command);
+                writeUseCase.execute((C) command);
             }
         } finally {
             executionContextOverloader.clean(jobName);

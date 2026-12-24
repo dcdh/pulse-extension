@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractRegistrationDomainUseCase;
+import com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractRegistrationWriteUseCase;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.deployment.Capabilities;
@@ -12,7 +12,7 @@ import org.jboss.jandex.DotName;
 
 import java.util.List;
 
-public class RegistrationDomainUseCaseProcessor {
+public class RegistrationWriteUseCaseProcessor {
 
     @BuildStep
     List<AdditionalBeanBuildItem> produceAdditionalBeanBuildItem(final CombinedIndexBuildItem combinedIndexBuildItem,
@@ -22,7 +22,7 @@ public class RegistrationDomainUseCaseProcessor {
         }
         final var index = combinedIndexBuildItem.getIndex();
         final var classLoader = Thread.currentThread().getContextClassLoader();
-        return index.getAllKnownSubclasses(AbstractRegistrationDomainUseCase.class)
+        return index.getAllKnownSubclasses(AbstractRegistrationWriteUseCase.class)
                 .stream()
                 .map(ClassInfo::name)
                 .map(DotName::toString)

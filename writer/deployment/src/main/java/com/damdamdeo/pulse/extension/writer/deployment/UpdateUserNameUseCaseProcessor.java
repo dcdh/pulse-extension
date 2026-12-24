@@ -1,6 +1,6 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameUseCase;
+import com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameWriteUseCase;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.deployment.Capabilities;
@@ -22,7 +22,7 @@ public class UpdateUserNameUseCaseProcessor {
         }
         final var index = combinedIndexBuildItem.getIndex();
         final var classLoader = Thread.currentThread().getContextClassLoader();
-        return index.getAllKnownSubclasses(AbstractUpdateUserNameUseCase.class)
+        return index.getAllKnownSubclasses(AbstractUpdateUserNameWriteUseCase.class)
                 .stream()
                 .map(ClassInfo::name)
                 .map(DotName::toString)

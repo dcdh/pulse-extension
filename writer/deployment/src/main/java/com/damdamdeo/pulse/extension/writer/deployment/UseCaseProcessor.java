@@ -1,10 +1,10 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractRegistrationDomainUseCase;
-import com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameUseCase;
+import com.damdamdeo.pulse.extension.core.connecteduser.registration.AbstractRegistrationWriteUseCase;
+import com.damdamdeo.pulse.extension.core.connecteduser.update.AbstractUpdateUserNameWriteUseCase;
 import com.damdamdeo.pulse.extension.core.query.AggregateIdDecomposer;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.AnnotationsTransformerBuildItem;
 import io.quarkus.arc.processor.DotNames;
@@ -27,8 +27,8 @@ public class UseCaseProcessor {
     }
 
     @BuildStep
-    List<AdditionalBeanBuildItem> registerDomainUseCase(final CombinedIndexBuildItem combinedIndexBuildItem) {
-        return combinedIndexBuildItem.getIndex().getAllKnownImplementations(DomainUseCase.class)
+    List<AdditionalBeanBuildItem> registerWriteUseCase(final CombinedIndexBuildItem combinedIndexBuildItem) {
+        return combinedIndexBuildItem.getIndex().getAllKnownImplementations(WriteUseCase.class)
                 .stream()
                 .map(useCase -> AdditionalBeanBuildItem.builder()
                         .addBeanClass(useCase.name().toString())
@@ -42,7 +42,7 @@ public class UseCaseProcessor {
     AnnotationsTransformerBuildItem addTransactionalToUseCases(final CombinedIndexBuildItem combinedIndexBuildItem) {
         final IndexView index = combinedIndexBuildItem.getIndex();
         final AnnotationValue valueUseCaseException = AnnotationValue.createClassValue("", Type.create(
-                DotName.createSimple(DomainUseCaseException.class),
+                DotName.createSimple(WriteUseCaseException.class),
                 Type.Kind.CLASS
         ));
         // RuntimeException likes TechnicalException are always rolled back.
@@ -58,9 +58,9 @@ public class UseCaseProcessor {
                 (AnnotationTransformation) context -> {
                     final Declaration target = context.declaration();
                     if (target.kind() == AnnotationTarget.Kind.CLASS) {
-                        if (UtilsProcessor.hasDirectImplementation(target.asClass(), index, DomainUseCase.class)
-                                || UtilsProcessor.hasSuperClass(target.asClass(), index, AbstractRegistrationDomainUseCase.class)
-                                || UtilsProcessor.hasSuperClass(target.asClass(), index, AbstractUpdateUserNameUseCase.class)) {
+                        if (UtilsProcessor.hasDirectImplementation(target.asClass(), index, WriteUseCase.class)
+                                || UtilsProcessor.hasSuperClass(target.asClass(), index, AbstractRegistrationWriteUseCase.class)
+                                || UtilsProcessor.hasSuperClass(target.asClass(), index, AbstractUpdateUserNameWriteUseCase.class)) {
                             context.add(transactionalAnnotation);
                         }
                     }

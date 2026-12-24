@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.it.domain;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
-import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationDomainUseCase;
+import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationWriteUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 class CreationalWorkflowTest {
 
     @Mock
-    UserRegistrationDomainUseCase userRegistrationDomainUseCase;
+    UserRegistrationWriteUseCase userRegistrationWriteUseCase;
 
     @Mock
     CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler;
@@ -35,7 +35,7 @@ class CreationalWorkflowTest {
 
     @BeforeEach
     void setup() {
-        creationalWorkflow = new CreationalWorkflow(userRegistrationDomainUseCase, todoCommandHandler, todoChecklistCommandHandler);
+        creationalWorkflow = new CreationalWorkflow(userRegistrationWriteUseCase, todoCommandHandler, todoChecklistCommandHandler);
     }
 
     @Test
@@ -45,16 +45,16 @@ class CreationalWorkflowTest {
 
         final UserId userId = UserId.USER_1;
 
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(userId), List.of(), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(userId), List.of());
 
         final TodoId todoId = new TodoId(userId, TodoId.SEQUENCE_NUMBER_1);
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todo = new Handled<>(new TodoAggregateRoot(todoId), List.of(), List.of());
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todo = new Handled<>(new TodoAggregateRoot(todoId), List.of());
 
         final TodoChecklistId todoChecklistId = new TodoChecklistId(todoId, TodoChecklistId.SEQUENCE_NUMBER_1);
         final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklist = new Handled<>(
-                new TodoChecklist(todoChecklistId), List.of(), List.of());
+                new TodoChecklist(todoChecklistId), List.of());
 
-        when(userRegistrationDomainUseCase.execute(new RegisterUser())).thenReturn(user);
+        when(userRegistrationWriteUseCase.execute(new RegisterUser())).thenReturn(user);
         when(todoCommandHandler.handle(
                 ArgumentMatchers.<Function<SequenceNumber, TodoId>>any(),
                 eq(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)),
@@ -70,7 +70,7 @@ class CreationalWorkflowTest {
 
         // Then
         assertAll(
-                () -> verify(userRegistrationDomainUseCase, times(1)).execute(any()),
+                () -> verify(userRegistrationWriteUseCase, times(1)).execute(any()),
                 () -> verify(todoCommandHandler).handle(ArgumentMatchers.<Function<SequenceNumber, TodoId>>any(),
                         any(CreateTodo.class),
                         ArgumentMatchers.<Function<TodoId, DuplicateAggregateException>>any()),

@@ -7,8 +7,8 @@ import com.damdamdeo.pulse.extension.core.command.CreateTodo;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.listener.AbstractOnStoredEventListener;
 import com.damdamdeo.pulse.extension.core.listener.OnStoredEventListener;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import io.quarkus.arc.All;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
@@ -27,7 +27,7 @@ class OnStoredEventListenerTest extends AbstractWriterTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(CommandHandlerTest.DuplicateTodoException.class,
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");

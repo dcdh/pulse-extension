@@ -74,7 +74,7 @@ public final class TodoAggregateRoot extends AggregateRoot<TodoId, TodoCheckable
                     }
 
                     @Override
-                    public Checker<TodoCheckable> checker() {
+                    public Checker<TodoCheckable> checker(final MarkTodoAsDone command) {
                         return TodoChecker.MARK_TODO_AS_DONE;
                     }
                 })

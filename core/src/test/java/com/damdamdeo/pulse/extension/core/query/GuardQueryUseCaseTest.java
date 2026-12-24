@@ -36,7 +36,7 @@ class GuardQueryUseCaseTest {
     private static final Input INPUT = new SampleInput();
 
     @Mock
-    SingleResult<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable> result;
+    SingleResult<TodoId, Projection<TodoId>> result;
 
     @Mock
     ExecutionContextProvider executionContextProvider;
@@ -48,12 +48,12 @@ class GuardQueryUseCaseTest {
     ExecutedByResolver executedByResolver;
 
     @Mock
-    SingleResultQueryUseCase<TodoId, Input, Projection<TodoId, TodoCheckable>, SingleResult<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable>, TodoCheckable> decorated;
+    SingleResultQueryUseCase<TodoId, Input, Projection<TodoId>, SingleResult<TodoId, Projection<TodoId>>> decorated;
 
     @Mock
     TraceAppender traceAppender;
 
-    private SingleResultGuardQueryUseCase<TodoId, Input, Projection<TodoId, TodoCheckable>, SingleResult<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable>, TodoCheckable> guardQuery;
+    private SingleResultGuardQueryUseCase<TodoId, Input, Projection<TodoId>, SingleResult<TodoId, Projection<TodoId>>> guardQuery;
 
     @BeforeEach
     void setUp() {
@@ -70,7 +70,7 @@ class GuardQueryUseCaseTest {
         when(decorated.traceabilityDetails()).thenReturn(TraceabilityDetails.INVOLVED_ONLY);
 
         // When
-        final SingleResult<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable> executed = guardQuery.execute(INPUT);
+        final SingleResult<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
@@ -92,7 +92,7 @@ class GuardQueryUseCaseTest {
         when(decorated.traceabilityDetails()).thenReturn(TraceabilityDetails.INVOLVED_ONLY);
 
         // When
-        final Result<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable> executed = guardQuery.execute(INPUT);
+        final Result<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
@@ -115,7 +115,7 @@ class GuardQueryUseCaseTest {
         when(decorated.traceabilityDetails()).thenReturn(TraceabilityDetails.INVOLVED_ONLY);
 
         // When
-        final SingleResult<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable> executed = guardQuery.execute(INPUT);
+        final SingleResult<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
@@ -135,7 +135,7 @@ class GuardQueryUseCaseTest {
         when(decorated.execute(INPUT)).thenReturn(result);
 
         // When
-        final SingleResult<TodoId, Projection<TodoId, TodoCheckable>, TodoCheckable> executed = guardQuery.execute(INPUT);
+        final SingleResult<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(

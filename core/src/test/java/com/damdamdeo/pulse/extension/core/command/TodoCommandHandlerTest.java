@@ -41,6 +41,9 @@ class TodoCommandHandlerTest {
     @Mock
     AggregateIdGenerator aggregateIdGenerator;
 
+    @Mock
+    ExecutionContext executionContext;
+
     List<OnStoredEventListener<TodoId, Event<TodoId>>> todoOnStoredEventListeners = new ArrayList<>();
 
     List<OnStoredEventListener<TodoChecklistId, Event<TodoChecklistId>>> todoChecklistOnStoredEventListeners = new ArrayList<>();
@@ -71,7 +74,7 @@ class TodoCommandHandlerTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
-                () -> assertThat(todoCreated.availableActions()).containsExactly("markTodoAsDone"),
+                () -> assertThat(todoCreated.aggregateRoot().availableActions(executionContext)).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(0),
@@ -106,7 +109,7 @@ class TodoCommandHandlerTest {
         assertAll(
                 () -> assertThat(todoChecklistCreated.id()).isEqualTo(TodoChecklistId.USER_1_TODO_1_1),
                 () -> assertThat(todoChecklistCreated.aggregateRoot().description()).isEqualTo("lorem ipsum"),
-                () -> assertThat(todoChecklistCreated.availableActions()).containsExactly(),
+                () -> assertThat(todoChecklistCreated.aggregateRoot().availableActions(executionContext)).containsExactly(),
                 () -> assertThat(todoChecklistCreated.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(0),
@@ -139,7 +142,7 @@ class TodoCommandHandlerTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("IMPORTANT lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.TRUE),
-                () -> assertThat(todoCreated.availableActions()).containsExactly("markTodoAsDone"),
+                () -> assertThat(todoCreated.aggregateRoot().availableActions(executionContext)).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(new VersionizedEvent<>(
                                 new AggregateVersion(0),
                                 new ExecutedByEvent<>(new NewTodoCreated("IMPORTANT lorem ipsum",
@@ -181,7 +184,7 @@ class TodoCommandHandlerTest {
                 () -> assertThat(todoMarkedAsDone.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoMarkedAsDone.aggregateRoot().status()).isEqualTo(Status.DONE),
                 () -> assertThat(todoMarkedAsDone.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
-                () -> assertThat(todoMarkedAsDone.availableActions()).containsExactly(),
+                () -> assertThat(todoMarkedAsDone.aggregateRoot().availableActions(executionContext)).containsExactly(),
                 () -> assertThat(todoMarkedAsDone.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(1),

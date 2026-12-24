@@ -6,30 +6,30 @@ import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.*;
 import java.util.logging.Logger;
 
-public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input, P extends Projection<K, T>, R extends MultiplePageableResult<K, P, T>,
+public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input, P extends Projection<K>, R extends MultiplePageableResult<K, P>,
         C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> {
 
     final Logger LOGGER = Logger.getLogger(this.getClass().getName());
 
     private final JobUnblockingLockManager jobUnblockingLockManager;
     private final ExecutionContextOverloader executionContextOverloader;
-    private final PaginatedResultQueryUseCase<K, I, P, R, T> queryUseCase;
-    private final DomainUseCase<K, C, A, T> domainUseCase;
+    private final PaginatedResultQueryUseCase<K, I, P, R> queryUseCase;
+    private final WriteUseCase<K, C, A, T> writeUseCase;
 
     protected SimpleScheduledJob(final JobUnblockingLockManager jobUnblockingLockManager,
                                  final ExecutionContextOverloader executionContextOverloader,
-                                 final PaginatedResultQueryUseCase<K, I, P, R, T> queryUseCase,
-                                 final DomainUseCase<K, C, A, T> domainUseCase) {
+                                 final PaginatedResultQueryUseCase<K, I, P, R> queryUseCase,
+                                 final WriteUseCase<K, C, A, T> writeUseCase) {
         this.jobUnblockingLockManager = Objects.requireNonNull(jobUnblockingLockManager);
         this.executionContextOverloader = Objects.requireNonNull(executionContextOverloader);
         this.queryUseCase = Objects.requireNonNull(queryUseCase);
-        this.domainUseCase = Objects.requireNonNull(domainUseCase);
+        this.writeUseCase = Objects.requireNonNull(writeUseCase);
     }
 
     public final void execute() throws JobExecutionException {
@@ -70,8 +70,8 @@ public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input,
                                 for (final P projection : executed.projections()) {
                                     final C command = process(projection);
                                     try {
-                                        domainUseCase.execute(command);
-                                    } catch (final DomainUseCaseException exception) {
+                                        writeUseCase.execute(command);
+                                    } catch (final WriteUseCaseException exception) {
                                         if (exception.isBusinessFailure()) {
                                             LOGGER.warning("Job %s fail to process domain use case with business failure - continue to process other commands".formatted(jobName));
                                         }

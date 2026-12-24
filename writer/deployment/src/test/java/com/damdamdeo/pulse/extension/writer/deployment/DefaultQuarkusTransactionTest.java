@@ -6,8 +6,8 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.CommandCallable;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.Handled;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import com.damdamdeo.pulse.extension.writer.runtime.DefaultQuarkusTransaction;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
@@ -20,7 +20,7 @@ class DefaultQuarkusTransactionTest extends AbstractWriterTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");

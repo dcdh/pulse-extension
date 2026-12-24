@@ -1,4 +1,4 @@
-package com.damdamdeo.pulse.extension.writer.deployment.domainusecase;
+package com.damdamdeo.pulse.extension.writer.deployment.writeusecase;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;

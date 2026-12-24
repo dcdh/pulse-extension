@@ -9,8 +9,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record MultiplePageableResult<A extends AggregateId, P extends Projection<A, T>, T extends Checkable>(Page<P> projectionsParPage)
-        implements Result<A, P, T> {
+public record MultiplePageableResult<A extends AggregateId, P extends Projection<A>>(Page<P> projectionsParPage)
+        implements Result<A, P> {
 
     public MultiplePageableResult {
         Objects.requireNonNull(projectionsParPage);

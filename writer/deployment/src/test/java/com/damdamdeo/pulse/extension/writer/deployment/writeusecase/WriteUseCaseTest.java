@@ -1,4 +1,4 @@
-package com.damdamdeo.pulse.extension.writer.deployment.domainusecase;
+package com.damdamdeo.pulse.extension.writer.deployment.writeusecase;
 
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
@@ -32,18 +32,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class DomainUseCaseTest extends AbstractWriterTest {
+class WriteUseCaseTest extends AbstractWriterTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(CommandHandlerTest.DuplicateTodoException.class,
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");
 
-    static class NoAudienceCreateTodoDomainUseCase extends AbstractCreationalDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class NoAudienceCreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
-        protected NoAudienceCreateTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
+        protected NoAudienceCreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
         }
 
@@ -72,30 +72,30 @@ class DomainUseCaseTest extends AbstractWriterTest {
     DataSource dataSource;
 
     @Inject
-    CreateTodoDomainUseCase createTodoDomainUseCase;
+    CreateTodoWriteUseCase createTodoWriteUseCase;
 
     @Inject
-    UseCaseExceptionTodoDomainUseCase useCaseExceptionTodoDomainUseCase;
+    UseCaseExceptionTodoWriteUseCase useCaseExceptionTodoWriteUseCase;
 
     @Inject
-    NoAudienceCreateTodoDomainUseCase noAudienceCreateTodoDomainUseCase;
+    NoAudienceCreateTodoWriteUseCase noAudienceCreateTodoWriteUseCase;
 
     @Test
     void shouldFailWhenNoAudienceIsDefined() {
-        assertThatThrownBy(() -> noAudienceCreateTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)))
-                .isExactlyInstanceOf(DomainUseCaseException.class)
-                .hasFieldOrPropertyWithValue("domainUseCaseExceptionCode", DomainUseCaseExceptionCode.FORBIDDEN)
+        assertThatThrownBy(() -> noAudienceCreateTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)))
+                .isExactlyInstanceOf(WriteUseCaseException.class)
+                .hasFieldOrPropertyWithValue("writeUseCaseExceptionCode", WriteUseCaseExceptionCode.FORBIDDEN)
                 .cause()
                 .isExactlyInstanceOf(UnauthorizedException.class);
     }
 
     @Order(1)
     @Test
-    void shouldCreateTodo() throws DomainUseCaseException {
+    void shouldCreateTodo() throws WriteUseCaseException {
         // Given
 
         // When
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> loremIpsum = createTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
 
         // Then
         assertAll(
@@ -104,8 +104,7 @@ class DomainUseCaseTest extends AbstractWriterTest {
                                 new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
                                 List.of(new VersionizedEvent<>(
                                         new AggregateVersion(0), new ExecutedByEvent<>(
-                                        new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE))),
-                                List.of("markTodoAsDone"))),
+                                        new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE))))),
                 () -> assertThat(listEventsAggregateRootId(dataSource)).containsExactly("U000001-T000001")
         );
     }
@@ -116,8 +115,8 @@ class DomainUseCaseTest extends AbstractWriterTest {
         // Given
 
         // When
-        assertThatThrownBy(() -> useCaseExceptionTodoDomainUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)))
-                .isInstanceOf(DomainUseCaseException.class)
+        assertThatThrownBy(() -> useCaseExceptionTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)))
+                .isInstanceOf(WriteUseCaseException.class)
                 .hasRootCauseInstanceOf(RuntimeException.class)
                 .hasRootCauseMessage("Something wrong happened");
 
@@ -125,9 +124,9 @@ class DomainUseCaseTest extends AbstractWriterTest {
         assertThat(listEventsAggregateRootId(dataSource)).containsExactly("U000001-T000001");
     }
 
-    static class CreateTodoDomainUseCase extends AbstractCreationalDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
-        protected CreateTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
+        protected CreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
         }
 
@@ -150,15 +149,15 @@ class DomainUseCaseTest extends AbstractWriterTest {
         }
     }
 
-    static class UseCaseExceptionTodoDomainUseCase extends AbstractDomainUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
+    static class UseCaseExceptionTodoWriteUseCase extends AbstractWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable> {
 
-        protected UseCaseExceptionTodoDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
+        protected UseCaseExceptionTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
             super(commandHandler);
         }
 
         @Override
         protected CreateTodo onBefore(final CreateTodo command) throws UseCaseExecutionException {
-            throw new UseCaseExecutionException(new RuntimeException("Something wrong happened"), DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new UseCaseExecutionException(new RuntimeException("Something wrong happened"), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
 
         @Override

@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class GuardDomainUseCaseTest {
+class GuardWriteUseCaseTest {
 
     private static final MarkTodoAsDone INPUT = new MarkTodoAsDone(TodoId.USER_1_TODO_1);
 
@@ -56,7 +56,7 @@ class GuardDomainUseCaseTest {
 
         @Override
         public <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> Handled<A, T, K> executeWithLock(
-                final C command, final UseCaseExecutor<K, C, A, T> useCaseExecutor) throws LockingException, DomainUseCaseException {
+                final C command, final UseCaseExecutor<K, C, A, T> useCaseExecutor) throws LockingException, WriteUseCaseException {
             if (INPUT_LOCKING_EXCEPTION.equals(command)) {
                 throw new LockingException(new RuntimeException("BOOM"));
             }
@@ -71,19 +71,19 @@ class GuardDomainUseCaseTest {
         throw new RuntimeException("Should not be called");
     };
 
-    StubDomainUseCase decorated;
+    StubWriteUseCase decorated;
 
-    private GuardDomainUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> guardDomainUseCase;
+    private GuardWriteUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> guardWriteUseCase;
 
-    public static class StubDomainUseCase extends AbstractDomainUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> {
+    public static class StubWriteUseCase extends AbstractWriteUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable> {
 
         final List<String> called = new ArrayList<>();
         private final List<Permission<TodoId, MarkTodoAsDone>> permissions;
         private final Supplier<MissingAggregateException> missingAggregateException;
 
-        protected StubDomainUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
-                                    final List<Permission<TodoId, MarkTodoAsDone>> permissions,
-                                    final Supplier<MissingAggregateException> missingAggregateException) {
+        protected StubWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                   final List<Permission<TodoId, MarkTodoAsDone>> permissions,
+                                   final Supplier<MissingAggregateException> missingAggregateException) {
             super(commandHandler);
             this.permissions = permissions;
             this.missingAggregateException = missingAggregateException;
@@ -118,20 +118,20 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldReturnResultWhenEveryoneAllowsAccess() throws DomainUseCaseException, CommandException {
+    void shouldReturnResultWhenEveryoneAllowsAccess() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()));
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>()), missingAggregateException);
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardDomainUseCase.execute(INPUT);
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()), executed),
+                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
@@ -140,20 +140,20 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws DomainUseCaseException, CommandException {
+    void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()));
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardDomainUseCase.execute(INPUT);
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()), executed),
+                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
@@ -162,20 +162,20 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldExecutePermissionsInPriorityOrder() throws DomainUseCaseException, CommandException {
+    void shouldExecutePermissionsInPriorityOrder() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()));
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardDomainUseCase.execute(INPUT);
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()), executed),
+                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS)
@@ -183,20 +183,20 @@ class GuardDomainUseCaseTest {
     }
 
     @Test
-    void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws DomainUseCaseException, CommandException {
+    void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()));
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardDomainUseCase.execute(INPUT);
+        final Handled<TodoAggregateRoot, TodoCheckable, TodoId> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of(), List.of()), executed),
+                () -> assertEquals(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
                 () -> verifyNoInteractions(executionContextProvider, backendUserVisibilityRolesProvider,
@@ -210,8 +210,8 @@ class GuardDomainUseCaseTest {
         // Given
         final ExecutionContext executionContext = new ExecutionContext(
                 new ExecutedBy.ServiceAccount("backend"), Set.of("reader"));
-        decorated = new StubDomainUseCase(commandHandler, List.of(new VisibilityRoleRestricted<>()), missingAggregateException);
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, List.of(new VisibilityRoleRestricted<>()), missingAggregateException);
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
         when(executionContextProvider.provide()).thenReturn(executionContext);
@@ -219,8 +219,8 @@ class GuardDomainUseCaseTest {
 
         // When / Then
         assertAll(
-                () -> assertThatThrownBy(() -> guardDomainUseCase.execute(INPUT))
-                        .isExactlyInstanceOf(DomainUseCaseException.class)
+                () -> assertThatThrownBy(() -> guardWriteUseCase.execute(INPUT))
+                        .isExactlyInstanceOf(WriteUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(UnauthorizedException.class),
                 () -> assertThat(decorated.called()).containsExactly("permissions"),
@@ -232,17 +232,17 @@ class GuardDomainUseCaseTest {
     @Test
     void shouldThrowUseCaseExceptionWhenUseCaseExceptionFromBusinessException() throws CommandException {
         // Given
-        decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         doThrow(new CommandException(new BusinessException(new RuntimeException("BOOM"))))
                 .when(commandHandler).handle(INPUT, missingAggregateException);
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When / Then
         assertAll(
-                () -> assertThatThrownBy(() -> guardDomainUseCase.execute(INPUT))
-                        .isExactlyInstanceOf(DomainUseCaseException.class)
+                () -> assertThatThrownBy(() -> guardWriteUseCase.execute(INPUT))
+                        .isExactlyInstanceOf(WriteUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(CommandException.class)
                         .cause()
@@ -256,15 +256,15 @@ class GuardDomainUseCaseTest {
     @Test
     void shouldThrowUseCaseExceptionFromLockingExceptionOnExecute() throws CommandException {
         // Given
-        decorated = new StubDomainUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When / Then
         assertAll(
-                () -> assertThatThrownBy(() -> guardDomainUseCase.execute(INPUT_LOCKING_EXCEPTION))
-                        .isExactlyInstanceOf(DomainUseCaseException.class)
+                () -> assertThatThrownBy(() -> guardWriteUseCase.execute(INPUT_LOCKING_EXCEPTION))
+                        .isExactlyInstanceOf(WriteUseCaseException.class)
                         .cause()
                         .isExactlyInstanceOf(LockingException.class)
                         .cause()
@@ -280,13 +280,13 @@ class GuardDomainUseCaseTest {
     void shouldDelegatePermissions() {
         // Given
         final List<Permission<TodoId, MarkTodoAsDone>> permissions = List.of(new Everyone<>(), new VisibilityRoleRestricted<>());
-        decorated = new StubDomainUseCase(commandHandler, permissions, missingAggregateException);
-        guardDomainUseCase = new GuardDomainUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
+        decorated = new StubWriteUseCase(commandHandler, permissions, missingAggregateException);
+        guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final List<Permission<TodoId, MarkTodoAsDone>> result = guardDomainUseCase.permissions();
+        final List<Permission<TodoId, MarkTodoAsDone>> result = guardWriteUseCase.permissions();
 
         // Then
         assertSame(permissions, result);

@@ -1,10 +1,8 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.query.Projection;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.spec.Checker;
 import io.quarkus.test.QuarkusExtensionTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -13,7 +11,6 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.Month;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -32,17 +29,7 @@ class ProjectionJdkValuesTest {
     }
 
     public record TestProjection(ProjectionId<TestId> id, Amount amount, LocalDate date, Month month)
-            implements Projection<TestId, TodoCheckable> {
-
-        @Override
-        public List<Checker<TodoCheckable>> checkers() {
-            return List.of();
-        }
-
-        @Override
-        public TodoCheckable checkable() {
-            return null;
-        }
+            implements Projection<TestId> {
     }
 
     @Test
@@ -52,21 +39,12 @@ class ProjectionJdkValuesTest {
         assertEquals(new BigDecimal("42.50"), projection.amount().decimal());
     }
 
-    static Projection<TestId, TodoCheckable> captured(final java.util.List<Integer> values) {
+    static Projection<TestId> captured(final java.util.List<Integer> values) {
         return new Projection<>() {
+
             @Override
             public ProjectionId<TestId> id() {
                 return ProjectionId.from(new TestId(values.getFirst().toString()));
-            }
-
-            @Override
-            public List<Checker<TodoCheckable>> checkers() {
-                return List.of();
-            }
-
-            @Override
-            public TodoCheckable checkable() {
-                return null;
             }
         };
     }

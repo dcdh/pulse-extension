@@ -3,14 +3,14 @@ package com.damdamdeo.pulse.extension.core.usecase.permission;
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.Objects;
 
 public final class Everyone<K extends AggregateId, C extends Command<K>> implements CompositePermission<K, C> {
 
     @Override
-    public boolean allow(final K aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+    public boolean allow(final K aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
@@ -18,7 +18,7 @@ public final class Everyone<K extends AggregateId, C extends Command<K>> impleme
     }
 
     @Override
-    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
         return true;

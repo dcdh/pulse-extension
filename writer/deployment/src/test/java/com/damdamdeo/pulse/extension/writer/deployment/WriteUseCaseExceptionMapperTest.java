@@ -1,10 +1,10 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.core.BusinessException;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import com.damdamdeo.pulse.extension.writer.runtime.BusinessExceptionToHttpProblemDetailMapper;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.restassured.http.ContentType;
@@ -24,7 +24,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 
-class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
+class WriteUseCaseExceptionMapperTest extends AbstractWriterTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
@@ -44,42 +44,42 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
         }
     }
 
-    @Path("/domainUseCaseException")
-    public static class DomainUseCaseExceptionResource {
+    @Path("/writeUseCaseException")
+    public static class WriteUseCaseExceptionResource {
 
         @GET
         @Produces(MediaType.TEXT_PLAIN)
         @Path("businessException")
-        public String businessException() throws DomainUseCaseException {
-            throw new DomainUseCaseException(new BusinessException(new RuntimeException()), DomainUseCaseExceptionCode.BUSINESS_FAILURE);
+        public String businessException() throws WriteUseCaseException {
+            throw new WriteUseCaseException(new BusinessException(new RuntimeException()), WriteUseCaseExceptionCode.BUSINESS_FAILURE);
         }
 
         @GET
         @Produces(MediaType.TEXT_PLAIN)
         @Path("businessException/myException")
-        public String businessExceptionMyException() throws DomainUseCaseException {
-            throw new DomainUseCaseException(new BusinessException(new MyException()), DomainUseCaseExceptionCode.BUSINESS_FAILURE);
+        public String businessExceptionMyException() throws WriteUseCaseException {
+            throw new WriteUseCaseException(new BusinessException(new MyException()), WriteUseCaseExceptionCode.BUSINESS_FAILURE);
         }
 
         @GET
         @Produces(MediaType.TEXT_PLAIN)
         @Path("forbidden")
-        public String forbidden() throws DomainUseCaseException {
-            throw new DomainUseCaseException(new RuntimeException(), DomainUseCaseExceptionCode.FORBIDDEN);
+        public String forbidden() throws WriteUseCaseException {
+            throw new WriteUseCaseException(new RuntimeException(), WriteUseCaseExceptionCode.FORBIDDEN);
         }
 
         @GET
         @Produces(MediaType.TEXT_PLAIN)
         @Path("infrastructureFailure")
-        public String infrastructureFailure() throws DomainUseCaseException {
-            throw new DomainUseCaseException(new RuntimeException(), DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+        public String infrastructureFailure() throws WriteUseCaseException {
+            throw new WriteUseCaseException(new RuntimeException(), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
 
         @GET
         @Produces(MediaType.TEXT_PLAIN)
         @Path("unknown")
-        public String unknown() throws DomainUseCaseException {
-            throw new DomainUseCaseException(new RuntimeException(), DomainUseCaseExceptionCode.UNKNOWN);
+        public String unknown() throws WriteUseCaseException {
+            throw new WriteUseCaseException(new RuntimeException(), WriteUseCaseExceptionCode.UNKNOWN);
         }
     }
 
@@ -100,9 +100,9 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
                 .body("components.schemas.HttpProblem.type", equalTo("object"));
 
         openApi
-                .rootPath("paths['/domainUseCaseException/businessException'].get")
+                .rootPath("paths['/writeUseCaseException/businessException'].get")
                 .body("summary", equalTo("Business Exception"))
-                .body("tags", equalTo(List.of("Domain Use Case Exception Resource")))
+                .body("tags", equalTo(List.of("Write Use Case Exception Resource")))
                 .body("responses['200'].description", equalTo("OK"))
                 .body("responses['200'].content['text/plain'].schema.type", equalTo("string"))
                 .body("responses['409'].description", equalTo("Conflict"))
@@ -111,9 +111,9 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
                 .body("responses['500'].content['application/problem+json'].schema.$ref", equalTo(httpProblemRef));
 
         openApi
-                .rootPath("paths['/domainUseCaseException/businessException/myException'].get")
+                .rootPath("paths['/writeUseCaseException/businessException/myException'].get")
                 .body("summary", equalTo("Business Exception My Exception"))
-                .body("tags", equalTo(List.of("Domain Use Case Exception Resource")))
+                .body("tags", equalTo(List.of("Write Use Case Exception Resource")))
                 .body("responses['200'].description", equalTo("OK"))
                 .body("responses['200'].content['text/plain'].schema.type", equalTo("string"))
                 .body("responses['409'].description", equalTo("Conflict"))
@@ -122,9 +122,9 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
                 .body("responses['500'].content['application/problem+json'].schema.$ref", equalTo(httpProblemRef));
 
         openApi
-                .rootPath("paths['/domainUseCaseException/forbidden'].get")
+                .rootPath("paths['/writeUseCaseException/forbidden'].get")
                 .body("summary", equalTo("Forbidden"))
-                .body("tags", equalTo(List.of("Domain Use Case Exception Resource")))
+                .body("tags", equalTo(List.of("Write Use Case Exception Resource")))
                 .body("responses['200'].description", equalTo("OK"))
                 .body("responses['200'].content['text/plain'].schema.type", equalTo("string"))
                 .body("responses['409'].description", equalTo("Conflict"))
@@ -133,9 +133,9 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
                 .body("responses['500'].content['application/problem+json'].schema.$ref", equalTo(httpProblemRef));
 
         openApi
-                .rootPath("paths['/domainUseCaseException/infrastructureFailure'].get")
+                .rootPath("paths['/writeUseCaseException/infrastructureFailure'].get")
                 .body("summary", equalTo("Infrastructure Failure"))
-                .body("tags", equalTo(List.of("Domain Use Case Exception Resource")))
+                .body("tags", equalTo(List.of("Write Use Case Exception Resource")))
                 .body("responses['200'].description", equalTo("OK"))
                 .body("responses['200'].content['text/plain'].schema.type", equalTo("string"))
                 .body("responses['409'].description", equalTo("Conflict"))
@@ -144,9 +144,9 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
                 .body("responses['500'].content['application/problem+json'].schema.$ref", equalTo(httpProblemRef));
 
         openApi
-                .rootPath("paths['/domainUseCaseException/unknown'].get")
+                .rootPath("paths['/writeUseCaseException/unknown'].get")
                 .body("summary", equalTo("Unknown"))
-                .body("tags", equalTo(List.of("Domain Use Case Exception Resource")))
+                .body("tags", equalTo(List.of("Write Use Case Exception Resource")))
                 .body("responses['200'].description", equalTo("OK"))
                 .body("responses['200'].content['text/plain'].schema.type", equalTo("string"))
                 .body("responses['409'].description", equalTo("Conflict"))
@@ -158,55 +158,55 @@ class DomainUseCaseExceptionMapperTest extends AbstractWriterTest {
     @Test
     void shouldReturnExpectedResponseOnBusinessException() {
         given()
-                .when().get("/domainUseCaseException/businessException")
+                .when().get("/writeUseCaseException/businessException")
                 .then().statusCode(400)
                 .body("status", is(400))
                 .body("title", is("Bad Request"))
                 .body("detail", is("BusinessException with context detail"))
-                .body("instance", is("/domainUseCaseException/businessException"));
+                .body("instance", is("/writeUseCaseException/businessException"));
     }
 
     @Test
     void shouldReturnExpectedResponseOnCustomBusinessException() {
         given()
-                .when().get("/domainUseCaseException/businessException/myException")
+                .when().get("/writeUseCaseException/businessException/myException")
                 .then().statusCode(400)
                 .body("status", is(400))
                 .body("title", is("Bad Request"))
                 .body("detail", is("MyException with context detail"))
-                .body("instance", is("/domainUseCaseException/businessException/myException"));
+                .body("instance", is("/writeUseCaseException/businessException/myException"));
     }
 
     @Test
     void shouldReturnExpectedResponseOnForbidden() {
         given()
-                .when().get("/domainUseCaseException/forbidden")
+                .when().get("/writeUseCaseException/forbidden")
                 .then().statusCode(403)
                 .body("status", is(403))
                 .body("title", is("Forbidden"))
                 .body("detail", nullValue())
-                .body("instance", is("/domainUseCaseException/forbidden"));
+                .body("instance", is("/writeUseCaseException/forbidden"));
     }
 
     @Test
     void shouldReturnExpectedResponseOnInfrastructureFailure() {
         given()
-                .when().get("/domainUseCaseException/infrastructureFailure")
+                .when().get("/writeUseCaseException/infrastructureFailure")
                 .then().statusCode(500)
                 .body("status", is(500))
                 .body("title", is("Internal Server Error"))
                 .body("detail", nullValue())
-                .body("instance", is("/domainUseCaseException/infrastructureFailure"));
+                .body("instance", is("/writeUseCaseException/infrastructureFailure"));
     }
 
     @Test
     void shouldReturnExpectedResponseOnUnknown() {
         given()
-                .when().get("/domainUseCaseException/unknown")
+                .when().get("/writeUseCaseException/unknown")
                 .then().statusCode(404)
                 .body("status", is(404))
                 .body("title", is("Not Found"))
                 .body("detail", nullValue())
-                .body("instance", is("/domainUseCaseException/unknown"));
+                .body("instance", is("/writeUseCaseException/unknown"));
     }
 }

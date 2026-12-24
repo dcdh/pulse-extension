@@ -9,15 +9,15 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProvider;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepository;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.Objects;
 
-public class UserRegistrationDomainUseCase extends AbstractRegistrationDomainUseCase<UserId, RegisterUser, User, UserCheckable> {
+public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCase<UserId, RegisterUser, User, UserCheckable> {
 
-    protected UserRegistrationDomainUseCase(final CommandHandler<User, UserCheckable, UserId> commandHandler,
-                                            final ConnectionIdentifierProvider connectionIdentifierProvider,
-                                            final ConnectionIdentifierRepository connectionIdentifierRepository) {
+    protected UserRegistrationWriteUseCase(final CommandHandler<User, UserCheckable, UserId> commandHandler,
+                                           final ConnectionIdentifierProvider connectionIdentifierProvider,
+                                           final ConnectionIdentifierRepository connectionIdentifierRepository) {
         super(commandHandler, connectionIdentifierProvider, connectionIdentifierRepository);
     }
 
@@ -27,7 +27,7 @@ public class UserRegistrationDomainUseCase extends AbstractRegistrationDomainUse
     }
 
     @Override
-    protected void onUserNameRegistered(final Handled<User, UserCheckable, UserId> handled, final RegisterUser registrationCommand) throws DomainUseCaseException {
+    protected void onUserNameRegistered(final Handled<User, UserCheckable, UserId> handled, final RegisterUser registrationCommand) throws WriteUseCaseException {
         Objects.requireNonNull(handled);
         Objects.requireNonNull(registrationCommand);
     }

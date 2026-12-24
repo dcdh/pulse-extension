@@ -6,8 +6,8 @@ import com.damdamdeo.pulse.extension.core.Status;
 import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.usecase.CreateTodoDomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.CreateTodoWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
@@ -25,17 +25,17 @@ import java.util.Objects;
 @ApplicationScoped
 public class TodoEndpoint {
 
-    private final CreateTodoDomainUseCase createTodoDomainUseCase;
+    private final CreateTodoWriteUseCase createTodoWriteUseCase;
 
-    public TodoEndpoint(final CreateTodoDomainUseCase createTodoDomainUseCase) {
-        this.createTodoDomainUseCase = Objects.requireNonNull(createTodoDomainUseCase);
+    public TodoEndpoint(final CreateTodoWriteUseCase createTodoWriteUseCase) {
+        this.createTodoWriteUseCase = Objects.requireNonNull(createTodoWriteUseCase);
     }
 
     @POST
     public Response createTodo(@FormParam("description") final Description description,
-                               @FormParam("ownerId") final String ownerId) throws DomainUseCaseException {
+                               @FormParam("ownerId") final String ownerId) throws WriteUseCaseException {
         final CreateTodo command = new CreateTodo(description, new Owner(UserId.from(ownerId)));
-        final Todo todo = createTodoDomainUseCase.execute(command).aggregateRoot();
+        final Todo todo = createTodoWriteUseCase.execute(command).aggregateRoot();
         return Response.status(Response.Status.CREATED).entity(new TodoDTO(todo)).build();
     }
 

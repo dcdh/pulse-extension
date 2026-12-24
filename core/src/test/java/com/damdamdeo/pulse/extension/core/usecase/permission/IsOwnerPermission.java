@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.Objects;
 
@@ -20,7 +20,7 @@ public final class IsOwnerPermission<C extends Command<TodoId>> extends Specific
     }
 
     @Override
-    public boolean allow(final TodoId aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+    public boolean allow(final TodoId aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
@@ -28,7 +28,7 @@ public final class IsOwnerPermission<C extends Command<TodoId>> extends Specific
     }
 
     @Override
-    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
         return ownerQuery.getByTodoId(command.id().linkTo()).id().equals(userId);

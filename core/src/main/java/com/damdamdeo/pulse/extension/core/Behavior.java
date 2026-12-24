@@ -15,12 +15,14 @@ public record Behavior<K extends AggregateId, T extends Checkable>(
         Map<Class<? extends Command<K>>, CommandHandler<K, T, Command<K>>> commandHandlers,
         Map<Class<? extends Event<K>>, EventHandler<K, Event<K>>> eventHandlers) {
 
-    public Behavior(final CheckableProvider<T> checkableProvider,
-                    final Map<Class<? extends Command<K>>, CommandHandler<K, T, Command<K>>> commandHandlers,
-                    final Map<Class<? extends Event<K>>, EventHandler<K, Event<K>>> eventHandlers) {
-        this.checkableProvider = Objects.requireNonNull(checkableProvider);
-        this.commandHandlers = Objects.requireNonNull(commandHandlers);
-        this.eventHandlers = Objects.requireNonNull(eventHandlers);
+    public Behavior(final BehaviorBuilder<K, T> behaviorBuilder) {
+        this(behaviorBuilder.checkableProvider, behaviorBuilder.commandHandlers, behaviorBuilder.eventHandlers);
+    }
+
+    public Behavior {
+        Objects.requireNonNull(checkableProvider);
+        Objects.requireNonNull(commandHandlers);
+        Objects.requireNonNull(eventHandlers);
     }
 
     @Override
@@ -64,8 +66,8 @@ public record Behavior<K extends AggregateId, T extends Checkable>(
                 }
 
                 @Override
-                public Checker<T> checker() {
-                    return commandHandler.checker();
+                public Checker<T> checker(final Command<K> value) {
+                    return commandHandler.checker(command.cast(value));
                 }
             });
             return this;
@@ -79,7 +81,7 @@ public record Behavior<K extends AggregateId, T extends Checkable>(
         }
 
         public Behavior<K, T> build() {
-            return new Behavior<>(checkableProvider, commandHandlers, eventHandlers);
+            return new Behavior<>(this);
         }
     }
 }

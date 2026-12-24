@@ -10,7 +10,7 @@
         <chunk>
             <reader ref="listDoneTodosQueryUseCaseReader"/>
             <processor ref="todoItemProcessor"/>
-            <writer ref="archiveTodoDomainUseCaseWriter"/>
+            <writer ref="archiveTodoWriteUseCaseWriter"/>
         </chunk>
     </step>
 </job>

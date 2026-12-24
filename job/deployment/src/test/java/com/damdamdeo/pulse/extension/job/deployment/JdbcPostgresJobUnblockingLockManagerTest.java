@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.job.JobExecutionException;
 import com.damdamdeo.pulse.extension.core.job.JobExecutor;
 import com.damdamdeo.pulse.extension.core.job.JobLockingException;
 import com.damdamdeo.pulse.extension.core.job.JobName;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.LockingException;
 import com.damdamdeo.pulse.extension.job.runtime.JdbcPostgresJobUnblockingLockManager;
 import io.quarkus.arc.Arc;
@@ -47,7 +47,7 @@ class JdbcPostgresJobUnblockingLockManagerTest {
     JdbcPostgresJobUnblockingLockManager jdbcPostgresJobUnblockingLockManager;
 
     @Test
-    void shouldLockUnblockingOnlyOnce() throws LockingException, DomainUseCaseException {
+    void shouldLockUnblockingOnlyOnce() throws LockingException, WriteUseCaseException {
         // Given
         final JobExecutor jobExecutor = spy(new JobExecutor() {
 
@@ -87,7 +87,7 @@ class JdbcPostgresJobUnblockingLockManagerTest {
     }
 
     @Test
-    void shouldThrowJobExecutionExceptionReleaseLock() throws LockingException, DomainUseCaseException {
+    void shouldThrowJobExecutionExceptionReleaseLock() throws LockingException, WriteUseCaseException {
         // Given
         final List<String> locksInExecute = new ArrayList<>();
 

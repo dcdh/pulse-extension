@@ -64,7 +64,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K, T>, T extends Ch
                     }
                 }
                 eventRepository.save(newEvents, aggregate, executionContext.executedBy());
-                return new Handled<>(aggregate, newEvents, stateApplier.availableActions(executionContext));
+                return new Handled<>(aggregate, newEvents);
             } catch (final SequenceGenerationException | DuplicateAggregateException |
                            OnStoredEventListenerException exception) {
                 throw new CommandException(exception);
@@ -94,7 +94,7 @@ public abstract class CommandHandler<A extends AggregateRoot<K, T>, T extends Ch
                     }
                 }
                 eventRepository.save(newEvents, aggregate, executionContext.executedBy());
-                return new Handled<>(aggregate, newEvents, stateApplier.availableActions(executionContext));
+                return new Handled<>(aggregate, newEvents);
             } catch (final MissingAggregateException exception) {
                 throw new CommandException(exception);
             } catch (final OnStoredEventListenerException exception) {

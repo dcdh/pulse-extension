@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.core.usecase.permission;
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ public final class AndPermission<K extends AggregateId, C extends Command<K>> im
 
     @Override
     public boolean allow(final K aggregateId, final C command,
-                         final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+                         final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
@@ -38,7 +38,7 @@ public final class AndPermission<K extends AggregateId, C extends Command<K>> im
 
     @Override
     public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext)
-            throws DomainUseCaseException {
+            throws WriteUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
         for (final Permission<K, C> Permission : Permissions) {

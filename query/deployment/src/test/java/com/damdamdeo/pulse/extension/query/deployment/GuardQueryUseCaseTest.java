@@ -1,6 +1,5 @@
 package com.damdamdeo.pulse.extension.query.deployment;
 
-import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
 import com.damdamdeo.pulse.extension.core.query.*;
@@ -37,10 +36,10 @@ class GuardQueryUseCaseTest {
     @Inject
     StubQueryUseCaseCaller stubQueryUseCaseCaller;
 
-    static class NoAudienceQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection, TodoCheckable>, TodoCheckable> {
+    static class NoAudienceQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection>> {
 
         @Override
-        public MultipleResult<TodoId, TodoProjection, TodoCheckable> execute(final ListTodos input) throws QueryUseCaseException {
+        public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryUseCaseException {
             return new MultipleResult<>(List.of());
         }
 
@@ -68,18 +67,18 @@ class GuardQueryUseCaseTest {
     @Unremovable
     @Priority(2)
     @Decorator
-    static class StubQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection, TodoCheckable>, TodoCheckable> {
+    static class StubQueryUseCase implements MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection>> {
 
         @Inject
         @Any
         @Delegate
-        MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection, TodoCheckable>, TodoCheckable> delegate;
+        MultipleResultQueryUseCase<TodoId, ListTodos, TodoProjection, MultipleResult<TodoId, TodoProjection>> delegate;
 
         @Inject
         StubQueryUseCaseCaller stubQueryUseCaseCaller;
 
         @Override
-        public MultipleResult<TodoId, TodoProjection, TodoCheckable> execute(final ListTodos input) throws QueryUseCaseException {
+        public MultipleResult<TodoId, TodoProjection> execute(final ListTodos input) throws QueryUseCaseException {
             Objects.requireNonNull(input);
             stubQueryUseCaseCaller.add("execute");
             return delegate.execute(input);

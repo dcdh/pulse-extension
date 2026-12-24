@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -34,14 +34,14 @@ class AbstractUpdateUserNameUseCaseTest {
     ConnectionIdentifierRepository connectionIdentifierRepository;
 
     @InjectMocks
-    UserUpdateUserNameUseCase useCase;
+    UserUpdateUserNameWriteUseCase useCase;
 
     @Test
     void shouldUpdateUsernameSuccessfully() throws Exception {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);
 
@@ -65,7 +65,7 @@ class AbstractUpdateUserNameUseCaseTest {
         when(connectionIdentifierProvider.provide()).thenThrow(cause);
 
         // When
-        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
+        final WriteUseCaseException exception = assertThrows(WriteUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertAll(
@@ -80,7 +80,7 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
         final ConnectionIdentifierRepositoryException cause = new ConnectionIdentifierRepositoryException("msg", new RuntimeException());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);
@@ -89,7 +89,7 @@ class AbstractUpdateUserNameUseCaseTest {
                 .store(connectionIdentifier, user.id());
 
         // When
-        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
+        final WriteUseCaseException exception = assertThrows(WriteUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertSame(cause, exception.getCause());

@@ -20,7 +20,7 @@ A classic application has no separate `runtime` and `deployment` modules. It is 
 
 - Map REST parameters or request DTOs to domain command records. For form-based command endpoints, use `@Consumes(MediaType.APPLICATION_FORM_URLENCODED)` and `@FormParam` with domain value-object types where conversion is supported. Inject the concrete domain use case and invoke its `execute(command)` method, then map the result to the application's response DTO and HTTP contract.
 - Keep command validation and domain transitions in the domain. Endpoints must not directly change aggregate state or write events, snapshots, or projections to implement a command.
-- Use the supported domain use-case base classes, including `AbstractCreationalDomainUseCase` and `AbstractDomainUseCase`, as appropriate. Writer validates use-case shapes and discovers their beans and generated guards. Do not introduce a direct implementation of `DomainUseCase` or redundant producers to work around discovery problems.
+- Use the supported domain use-case base classes, including `AbstractCreationalWriteUseCase` and `AbstractWriteUseCase`, as appropriate. Writer validates use-case shapes and discovers their beans and generated guards. Do not introduce a direct implementation of `WriteUseCase` or redundant producers to work around discovery problems.
 - Preserve generated permissions, execution context, transaction handling, and distributed locking by entering through the injected use case. Configure the application's real authentication and execution-context providers as required by its permissions.
 - Let Writer provide its event repository, sequence generation, transaction adapter, and distributed lock implementation. Add application adapters only for application-specific ports. Preserve extension exception mapping and the application's REST error contract.
 - Inspect existing datasource, encryption, and migration configuration before changing it. Keep secrets out of source-controlled production configuration and preserve encrypted event and identity storage.
@@ -75,7 +75,7 @@ import com.damdamdeo.pulse.extension.core.Status;
 import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.usecase.CreateTodoDomainUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.CreateTodoWriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Consumes;
@@ -94,17 +94,17 @@ import java.util.Objects;
 @ApplicationScoped
 public class TodoEndpoint {
 
-    private final CreateTodoDomainUseCase createTodoDomainUseCase;
+    private final CreateTodoWriteUseCase createTodoWriteUseCase;
 
-    public TodoEndpoint(final CreateTodoDomainUseCase createTodoDomainUseCase) {
-        this.createTodoDomainUseCase = Objects.requireNonNull(createTodoDomainUseCase);
+    public TodoEndpoint(final CreateTodoWriteUseCase createTodoWriteUseCase) {
+        this.createTodoWriteUseCase = Objects.requireNonNull(createTodoWriteUseCase);
     }
 
     @POST
     public Response createTodo(@FormParam("description") final Description description,
                                @FormParam("ownerId") final String ownerId) throws UseCaseException {
         final CreateTodo command = new CreateTodo(description, new Owner(UserId.from(ownerId)));
-        final Todo todo = createTodoDomainUseCase.execute(command).aggregateRoot();
+        final Todo todo = createTodoWriteUseCase.execute(command).aggregateRoot();
         return Response.status(Response.Status.CREATED).entity(new TodoDTO(todo)).build();
     }
 
@@ -185,7 +185,7 @@ quarkus.index-dependency.pulse-core-tests.artifact-id=pulse-core
 quarkus.index-dependency.pulse-core-tests.classifier=tests
 quarkus.index-dependency.pulse-core-tests.type=test-jar
 
-quarkus.arc.exclude-types=com.damdamdeo.pulse.extension.core.usecase.GuardDomainUseCaseTest$StubDomainUseCase
+quarkus.arc.exclude-types=com.damdamdeo.pulse.extension.core.usecase.GuardWriteUseCaseTest$StubWriteUseCase
 
 pulse.encryption-storage.master-key=0123456789abcdef0123456789abcdef
 ```
@@ -224,7 +224,7 @@ These paths are references inside the Pulse extension repository, not applicatio
 
 - `writer/integration-tests/src/test/java/com/damdamdeo/pulse/extension/it/api/todo/TodoEndpoint.java` and `TodoEndpointTest.java` are the primary form-based creation endpoint and HTTP test examples. Their supporting configuration and limitations are explained in the linked Todo REST example.
 - `writer/deployment/src/test/java/com/damdamdeo/pulse/extension/writer/deployment/UserRegistrationUpdateLifecycleCaseTest.java` demonstrates REST endpoints injecting use cases, executing commands, and mapping `Handled` results to DTOs. Adapt the behavior rather than copying its internal extension test harness or ordered tests.
-- `writer/deployment/src/test/java/com/damdamdeo/pulse/extension/writer/deployment/domainusecase/DomainUseCaseTest.java` exercises real use-case wiring and permissions.
+- `writeusecase` exercises real use-case wiring and permissions.
 - `query/integration-tests/src/test/java/com/damdamdeo/pulse/extension/it/api/todo/TodoEndpointTest.java` demonstrates REST projection assertions, repository access, cleanup, and an authorized test context. Its repository-seeded setup is a focused query test; replace that setup with the command REST call for the end-to-end flow.
 - `query/integration-tests/src/test/java/com/damdamdeo/pulse/extension/it/query/todo/TodoObjectMapperCustomizerQuarkusTest.java` verifies production Jackson wiring, projection round trips, and absence of sensitive plaintext.
 

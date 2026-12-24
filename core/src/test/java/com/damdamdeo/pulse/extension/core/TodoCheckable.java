@@ -10,6 +10,10 @@ public record TodoCheckable(TodoId id, boolean isInProgress, boolean important) 
         Objects.requireNonNull(id);
     }
 
+    public static TodoCheckable from(final Todo todo) {
+        return new TodoCheckable(todo.todoId(), todo.isInProgress(), todo.important());
+    }
+
     public static TodoCheckable from(final TodoAggregateRoot todoAggregateRoot) {
         Objects.requireNonNull(todoAggregateRoot);
         return new TodoCheckable(todoAggregateRoot.id(), todoAggregateRoot.isInProgress(), todoAggregateRoot.important());

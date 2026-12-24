@@ -32,7 +32,7 @@ class PartitionCheckerTest extends AbstractPublisherTest {
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withConfigurationResource("application.properties")
             .overrideConfigKey("quarkus.arc.exclude-types",
-                    "com.damdamdeo.pulse.extension.core.usecase.GuardDomainUseCaseTest$StubDomainUseCase,"
+                    "com.damdamdeo.pulse.extension.core.usecase.GuardWriteUseCaseTest$StubWriteUseCase,"
                             + DebeziumConfigurator.class.getName())
             .overrideConfigKey("pulse.debezium.topic-creation.default-partitions", "2");
 

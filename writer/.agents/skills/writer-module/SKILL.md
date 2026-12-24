@@ -30,7 +30,7 @@ Use this skill for changes under `writer/runtime`, `writer/deployment`, or `writ
 
 ## Job writer reference
 
-`job/runtime/.../batch/UseCaseWriter.java` is a caller-side batch adapter: it forwards commands to `DomainUseCase` and manages the job execution context. Use it to understand how jobs enter the core use-case API; its implementation belongs to the `job` module. Persistence behavior for those use cases belongs in `writer` through the core ports.
+`job/runtime/.../batch/UseCaseWriter.java` is a caller-side batch adapter: it forwards commands to `WriteUseCase` and manages the job execution context. Use it to understand how jobs enter the core use-case API; its implementation belongs to the `job` module. Persistence behavior for those use cases belongs in `writer` through the core ports.
 
 ## REST integration-test examples
 
@@ -82,7 +82,7 @@ import com.damdamdeo.pulse.extension.core.Status;
 import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.usecase.CreateTodoDomainUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.CreateTodoWriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Consumes;
@@ -101,17 +101,17 @@ import java.util.Objects;
 @ApplicationScoped
 public class TodoEndpoint {
 
-    private final CreateTodoDomainUseCase createTodoDomainUseCase;
+    private final CreateTodoWriteUseCase createTodoWriteUseCase;
 
-    public TodoEndpoint(final CreateTodoDomainUseCase createTodoDomainUseCase) {
-        this.createTodoDomainUseCase = Objects.requireNonNull(createTodoDomainUseCase);
+    public TodoEndpoint(final CreateTodoWriteUseCase createTodoWriteUseCase) {
+        this.createTodoWriteUseCase = Objects.requireNonNull(createTodoWriteUseCase);
     }
 
     @POST
     public Response createTodo(@FormParam("description") final Description description,
                                @FormParam("ownerId") final String ownerId) throws UseCaseException {
         final CreateTodo command = new CreateTodo(description, new Owner(UserId.from(ownerId)));
-        final Todo todo = createTodoDomainUseCase.execute(command).aggregateRoot();
+        final Todo todo = createTodoWriteUseCase.execute(command).aggregateRoot();
         return Response.status(Response.Status.CREATED).entity(new TodoDTO(todo)).build();
     }
 
@@ -192,7 +192,7 @@ quarkus.index-dependency.pulse-core-tests.artifact-id=pulse-core
 quarkus.index-dependency.pulse-core-tests.classifier=tests
 quarkus.index-dependency.pulse-core-tests.type=test-jar
 
-quarkus.arc.exclude-types=com.damdamdeo.pulse.extension.core.usecase.GuardDomainUseCaseTest$StubDomainUseCase
+quarkus.arc.exclude-types=com.damdamdeo.pulse.extension.core.usecase.GuardWriteUseCaseTest$StubWriteUseCase
 
 pulse.encryption-storage.master-key=0123456789abcdef0123456789abcdef
 ```

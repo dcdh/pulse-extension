@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.List;
 import java.util.Objects;
@@ -13,14 +13,14 @@ public final class VisibilityRoleRestricted<K extends AggregateId, C extends Com
         implements CompositePermission<K, C> {
 
     @Override
-    public boolean allow(final K aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+    public boolean allow(final K aggregateId, final C command, final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(aggregateId);
         Objects.requireNonNull(command);
         return allow(command, permissionExecutionContext);
     }
 
     @Override
-    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws DomainUseCaseException {
+    public boolean allow(final C command, final PermissionExecutionContext permissionExecutionContext) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();

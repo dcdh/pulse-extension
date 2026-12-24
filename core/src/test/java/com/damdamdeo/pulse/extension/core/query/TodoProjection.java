@@ -1,7 +1,6 @@
 package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.*;
-import com.damdamdeo.pulse.extension.core.spec.Checker;
 
 import java.util.List;
 import java.util.Objects;
@@ -11,7 +10,7 @@ public record TodoProjection(ProjectionId<TodoId> projectionId,
                              Status status,
                              boolean important,
                              List<TodoChecklistProjection> checklist,
-                             Owner owner) implements Projection<TodoId, TodoCheckable>, Todo {
+                             Owner owner) implements Projection<TodoId>, Todo {
 
     public TodoProjection {
         Objects.requireNonNull(projectionId);
@@ -38,15 +37,5 @@ public record TodoProjection(ProjectionId<TodoId> projectionId,
     @Override
     public ProjectionId<TodoId> id() {
         return projectionId;
-    }
-
-    @Override
-    public List<Checker<TodoCheckable>> checkers() {
-        return List.of(TodoChecker.MARK_TODO_AS_DONE);
-    }
-
-    @Override
-    public TodoCheckable checkable() {
-        return TodoCheckable.from(this);
     }
 }

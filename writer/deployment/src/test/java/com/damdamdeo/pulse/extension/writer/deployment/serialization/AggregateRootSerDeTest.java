@@ -3,8 +3,8 @@ package com.damdamdeo.pulse.extension.writer.deployment.serialization;
 import com.damdamdeo.pulse.extension.common.runtime.serialization.Domain;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.json.JSONException;
@@ -25,7 +25,7 @@ class AggregateRootSerDeTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class,
                     AbstractWriterTest.InMemoryTodoRepository.class))

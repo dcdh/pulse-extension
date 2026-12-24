@@ -8,7 +8,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 
 import java.util.Objects;
 
-public final class TodoChecklist extends AggregateRoot<TodoChecklistId, TodoChecklistCheckable> {
+public final class TodoChecklist extends AggregateRoot<TodoChecklistId, TodoChecklistCheckable> implements AvailableActions<TodoChecklistCheckable> {
 
     public static final BelongsTo BELONGS_TO_USER_1_TODO_1 = BelongsTo.from(TodoId.USER_1_TODO_1);
     public static final BelongsTo BELONGS_TO_USER_2_TODO_1 = BelongsTo.from(TodoId.USER_2_TODO_1);
@@ -91,5 +91,17 @@ public final class TodoChecklist extends AggregateRoot<TodoChecklistId, TodoChec
                 ", description='" + description + '\'' +
                 ", id=" + id +
                 '}';
+    }
+
+    @Override
+    public ActionsBehavior<TodoChecklistCheckable> actionBehavior() {
+        return ActionsBehavior.<TodoChecklistCheckable>newBuilder()
+                .withCheckableProvider(new CheckableProvider<TodoChecklistCheckable>() {
+                    @Override
+                    public TodoChecklistCheckable provide() {
+                        return TodoChecklistCheckable.from(TodoChecklist.this);
+                    }
+                })
+                .build();
     }
 }

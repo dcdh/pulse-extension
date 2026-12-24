@@ -8,7 +8,7 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.hashing.Hash;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class AbstractRegistrationDomainUseCaseTest {
+class AbstractRegistrationWriteUseCaseTest {
 
     @Mock
     CommandHandler<User, UserCheckable, UserId> commandHandler;
@@ -36,7 +36,7 @@ class AbstractRegistrationDomainUseCaseTest {
     ConnectionIdentifierRepository connectionIdentifierRepository;
 
     @InjectMocks
-    UserRegistrationDomainUseCase useCase;
+    UserRegistrationWriteUseCase useCase;
 
     @Test
     void shouldRegisterUser() throws Exception {
@@ -44,7 +44,7 @@ class AbstractRegistrationDomainUseCaseTest {
         final RegisterUser command = new RegisterUser();
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from(new Hash<>("0000000000000000000000000000000000000000000000000000000000000000"));
 
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(any(Function.class), eq(command), any())).thenReturn(user);
 
@@ -69,7 +69,7 @@ class AbstractRegistrationDomainUseCaseTest {
         when(connectionIdentifierProvider.provide()).thenThrow(cause);
 
         // When
-        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
+        final WriteUseCaseException exception = assertThrows(WriteUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertAll(
@@ -85,7 +85,7 @@ class AbstractRegistrationDomainUseCaseTest {
         // Given
         final RegisterUser command = new RegisterUser();
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from(new Hash<>("0000000000000000000000000000000000000000000000000000000000000000"));
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
         final ConnectionIdentifierRepositoryException cause = new ConnectionIdentifierRepositoryException("msg", new RuntimeException());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(any(Function.class), eq(command), any())).thenReturn(user);
@@ -94,7 +94,7 @@ class AbstractRegistrationDomainUseCaseTest {
                 .store(connectionIdentifier, user.id());
 
         // When
-        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
+        final WriteUseCaseException exception = assertThrows(WriteUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertAll(
@@ -109,7 +109,7 @@ class AbstractRegistrationDomainUseCaseTest {
         // Given
         final RegisterUser command = new RegisterUser();
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from(new Hash<>("0000000000000000000000000000000000000000000000000000000000000000"));
-        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of(), List.of());
+        final Handled<User, UserCheckable, UserId> user = new Handled<>(new User(UserId.USER_1), List.of());
         final DuplicateConnectionIdentifierException cause = new DuplicateConnectionIdentifierException("msg");
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(any(Function.class), eq(command), any())).thenReturn(user);
@@ -118,7 +118,7 @@ class AbstractRegistrationDomainUseCaseTest {
                 .store(connectionIdentifier, user.id());
 
         // When
-        final DomainUseCaseException exception = assertThrows(DomainUseCaseException.class, () -> useCase.execute(command));
+        final WriteUseCaseException exception = assertThrows(WriteUseCaseException.class, () -> useCase.execute(command));
 
         // Then
         assertSame(cause, exception.getCause());

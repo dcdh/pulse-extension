@@ -55,10 +55,10 @@ public final class StateApplier<K extends AggregateId, A extends AggregateRoot<K
             if (commandHandler == null) {
                 throw new CommandHandlerNotFoundException();
             } else {
-                if (commandHandler.checker() != null) {
+                if (commandHandler.checker(command) != null) {
                     final CheckableProvider<T> checkableProvider = behavior.checkableProvider();
                     Objects.requireNonNull(checkableProvider);
-                    commandHandler.checker().check(checkableProvider.provide(), executionContext);
+                    commandHandler.checker(command).check(checkableProvider.provide(), executionContext);
                 }
                 commandHandler.handle(command, executionContext, this);
             }
@@ -81,20 +81,6 @@ public final class StateApplier<K extends AggregateId, A extends AggregateRoot<K
 
     A aggregate() {
         return aggregate;
-    }
-
-    public List<String> availableActions(final ExecutionContext executionContext) {
-        Objects.requireNonNull(behavior);
-        Objects.requireNonNull(executionContext);
-        return behavior.commandHandlers().values().stream()
-                .filter(commandHandler -> commandHandler.checker() != null)
-                .filter(commandHandler -> {
-                    final CheckableProvider<T> checkableProvider = behavior.checkableProvider();
-                    Objects.requireNonNull(checkableProvider);
-                    return commandHandler.checker().isSatisfiedBy(checkableProvider.provide(), executionContext);
-                })
-                .map(commandHandler -> commandHandler.checker().name())
-                .toList();
     }
 
     public List<VersionizedEvent<K>> getNewEvents() {

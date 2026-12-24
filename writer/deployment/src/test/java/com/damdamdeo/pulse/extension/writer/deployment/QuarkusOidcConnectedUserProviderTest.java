@@ -5,8 +5,8 @@ import com.damdamdeo.pulse.extension.core.connecteduser.ConnectedIsAnonymousExce
 import com.damdamdeo.pulse.extension.core.connecteduser.ConnectedUser;
 import com.damdamdeo.pulse.extension.core.connecteduser.ConnectedUserNotAvailableException;
 import com.damdamdeo.pulse.extension.core.connecteduser.UsernameNotAMailException;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import io.quarkus.builder.Version;
 import io.quarkus.maven.dependency.Dependency;
 import io.quarkus.test.QuarkusExtensionTest;
@@ -30,7 +30,7 @@ class QuarkusOidcConnectedUserProviderTest extends AbstractWriterTest {
     // cf. QuarkusOidcExecutionContextProviderTest
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .overrideConfigKey("quarkus.oidc.client-id", "account")

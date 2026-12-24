@@ -48,7 +48,7 @@ import com.damdamdeo.pulse.extension.core.Owner;
 import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.usecase.CreateTodoDomainUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.CreateTodoWriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.UseCaseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Consumes;
@@ -66,17 +66,17 @@ import java.util.Objects;
 @ApplicationScoped
 public class TodoEndpoint {
 
-    private final CreateTodoDomainUseCase createTodoDomainUseCase;
+    private final CreateTodoWriteUseCase createTodoWriteUseCase;
 
-    public TodoEndpoint(final CreateTodoDomainUseCase createTodoDomainUseCase) {
-        this.createTodoDomainUseCase = Objects.requireNonNull(createTodoDomainUseCase);
+    public TodoEndpoint(final CreateTodoWriteUseCase createTodoWriteUseCase) {
+        this.createTodoWriteUseCase = Objects.requireNonNull(createTodoWriteUseCase);
     }
 
     @POST
     public Response createTodo(@FormParam("description") final Description description,
                                @FormParam("ownerId") final String ownerId) throws UseCaseException {
         final CreateTodo command = new CreateTodo(description, new Owner(UserId.from(ownerId)));
-        final Todo todo = createTodoDomainUseCase.execute(command).aggregateRoot();
+        final Todo todo = createTodoWriteUseCase.execute(command).aggregateRoot();
         return Response.status(Response.Status.CREATED).entity(new TodoDTO(todo)).build();
     }
 
@@ -117,7 +117,7 @@ This checks form conversion, real command execution, and the creation response. 
 Supporting files in `writer/integration-tests`:
 
 - `pom.xml` belongs to `quarkus-pulse-writer-extension-parent` and depends on the Writer runtime artifact. It includes the core test-jar, Quarkus JUnit, and RestAssured. Use the application's dependency management when adapting it.
-- `src/test/resources/application.properties` sets the application name to `TodoWriter`, enables Compose Dev Services, indexes the `pulse-core` test-jar, excludes the unrelated `GuardDomainUseCaseTest$StubDomainUseCase`, and supplies a test-only `pulse.encryption-storage.master-key`. Real encrypted event persistence needs this key. Do not copy fixture-specific indexing or exclusions into production configuration.
+- `src/test/resources/application.properties` sets the application name to `TodoWriter`, enables Compose Dev Services, indexes the `pulse-core` test-jar, excludes the unrelated `GuardWriteUseCaseTest$StubWriteUseCase`, and supplies a test-only `pulse.encryption-storage.master-key`. Real encrypted event persistence needs this key. Do not copy fixture-specific indexing or exclusions into production configuration.
 - `src/test/java/com/damdamdeo/pulse/extension/it/query/todo/InMemoryTodoRepository.java` supports projection listeners discovered in the core fixtures. This in-memory fixture does not demonstrate durable query persistence or a REST query endpoint. For an application with Pulse Query, additionally test the full command REST → projection REST flow with its real query adapter, as required in the main skill.
 - `.gitignore` excludes the module's `target` directory and generated Compose/SQL files. Let the extension generate those files rather than hand-maintaining its database schema.
 

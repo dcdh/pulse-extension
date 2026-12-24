@@ -5,10 +5,9 @@ import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
-import com.damdamdeo.pulse.extension.core.spec.Checker;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,26 +40,26 @@ class ScheduledJobTest {
     private ExecutionContextOverloader executionContextOverloader;
 
     @Mock
-    private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection, TestCheckable>, TestCheckable> queryUseCase;
+    private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection>> queryUseCase;
 
     @Mock
-    private DomainUseCase<TestId, TestCommand, TestAggregate, TestCheckable> domainUseCase;
+    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable> writeUseCase;
 
     @Mock
     private ResultProcessor resultProcessor;
 
     @Mock
-    private MultiplePageableResult<TestId, TestProjection, TestCheckable> firstResult;
+    private MultiplePageableResult<TestId, TestProjection> firstResult;
 
     @Mock
-    private MultiplePageableResult<TestId, TestProjection, TestCheckable> secondResult;
+    private MultiplePageableResult<TestId, TestProjection> secondResult;
 
     private TestScheduledJob scheduledJob;
 
     @BeforeEach
     void setUp() {
         scheduledJob = new TestScheduledJob(jobUnblockingLockManager, executionContextOverloader,
-                queryUseCase, domainUseCase, resultProcessor
+                queryUseCase, writeUseCase, resultProcessor
         );
     }
 
@@ -91,14 +90,14 @@ class ScheduledJobTest {
                 executionContextOverloader,
                 queryUseCase,
                 resultProcessor,
-                domainUseCase
+                writeUseCase
         );
         inOrder.verify(executionContextOverloader).overload(JOB_NAME);
         inOrder.verify(queryUseCase).execute(INPUT, new Pagination(0, CHUNK_SIZE.size()));
         inOrder.verify(resultProcessor).process(firstProjection);
-        inOrder.verify(domainUseCase).execute(firstCommand);
+        inOrder.verify(writeUseCase).execute(firstCommand);
         inOrder.verify(resultProcessor).process(secondProjection);
-        inOrder.verify(domainUseCase).execute(secondCommand);
+        inOrder.verify(writeUseCase).execute(secondCommand);
         inOrder.verify(executionContextOverloader).clean(JOB_NAME);
     }
 
@@ -127,11 +126,11 @@ class ScheduledJobTest {
         scheduledJob.execute();
 
         // then
-        final InOrder inOrder = inOrder(queryUseCase, domainUseCase, executionContextOverloader);
+        final InOrder inOrder = inOrder(queryUseCase, writeUseCase, executionContextOverloader);
         inOrder.verify(queryUseCase).execute(INPUT, new Pagination(0, CHUNK_SIZE.size()));
-        inOrder.verify(domainUseCase).execute(firstCommand);
+        inOrder.verify(writeUseCase).execute(firstCommand);
         inOrder.verify(queryUseCase).execute(INPUT, new Pagination(0, CHUNK_SIZE.size()));
-        inOrder.verify(domainUseCase).execute(secondCommand);
+        inOrder.verify(writeUseCase).execute(secondCommand);
         inOrder.verify(executionContextOverloader).clean(JOB_NAME);
     }
 
@@ -155,7 +154,7 @@ class ScheduledJobTest {
         assertSame(queryException, exception.getCause());
         then(executionContextOverloader).should().clean(JOB_NAME);
         then(resultProcessor).shouldHaveNoInteractions();
-        then(domainUseCase).shouldHaveNoInteractions();
+        then(writeUseCase).shouldHaveNoInteractions();
     }
 
     @Test
@@ -165,9 +164,9 @@ class ScheduledJobTest {
         final TestCommand ignoredCommand = new TestCommand(new TestId("ignored"));
         final TestProjection failingProjection = new TestProjection(ProjectionId.from(failingCommand.aggregateId()));
         final TestProjection ignoredProjection = new TestProjection(ProjectionId.from(ignoredCommand.aggregateId()));
-        final DomainUseCaseException useCaseException = new DomainUseCaseException(
+        final WriteUseCaseException useCaseException = new WriteUseCaseException(
                 new RuntimeException("domain failure"),
-                DomainUseCaseExceptionCode.BUSINESS_FAILURE
+                WriteUseCaseExceptionCode.BUSINESS_FAILURE
         );
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size())))
@@ -177,7 +176,7 @@ class ScheduledJobTest {
                 ProjectionId.from(ignoredCommand.aggregateId())));
         given(firstResult.projections()).willReturn(List.of(failingProjection, ignoredProjection));
         given(resultProcessor.process(failingProjection)).willReturn(failingCommand);
-        given(domainUseCase.execute(failingCommand)).willThrow(useCaseException);
+        given(writeUseCase.execute(failingCommand)).willThrow(useCaseException);
 
         // when
         final JobExecutionException exception = assertThrows(
@@ -187,7 +186,7 @@ class ScheduledJobTest {
 
         // then
         assertSame(useCaseException, exception.getCause());
-        then(domainUseCase).should(never()).execute(ignoredCommand);
+        then(writeUseCase).should(never()).execute(ignoredCommand);
         then(executionContextOverloader).should().clean(JOB_NAME);
     }
 
@@ -211,7 +210,7 @@ class ScheduledJobTest {
         assertSame(lockingException, exception.getCause());
         then(executionContextOverloader).shouldHaveNoInteractions();
         then(queryUseCase).shouldHaveNoInteractions();
-        then(domainUseCase).shouldHaveNoInteractions();
+        then(writeUseCase).shouldHaveNoInteractions();
     }
 
     @Test
@@ -240,17 +239,7 @@ class ScheduledJobTest {
     public record TestInput() implements Input {
     }
 
-    public record TestProjection(ProjectionId<TestId> id) implements Projection<TestId, TestCheckable> {
-
-        @Override
-        public List<Checker<TestCheckable>> checkers() {
-            return List.of();
-        }
-
-        @Override
-        public TestCheckable checkable() {
-            return null;
-        }
+    public record TestProjection(ProjectionId<TestId> id) implements Projection<TestId> {
     }
 
     public record TestCommand(TestId aggregateId) implements Command<TestId> {
@@ -295,7 +284,7 @@ class ScheduledJobTest {
             TestId,
             TestInput,
             TestProjection,
-            MultiplePageableResult<TestId, TestProjection, TestCheckable>,
+            MultiplePageableResult<TestId, TestProjection>,
             TestCommand,
             TestAggregate,
             TestCheckable> {
@@ -306,10 +295,10 @@ class ScheduledJobTest {
                 final JobUnblockingLockManager jobUnblockingLockManager,
                 final ExecutionContextOverloader executionContextOverloader,
                 final PaginatedResultQueryUseCase<TestId, TestInput, TestProjection,
-                        MultiplePageableResult<TestId, TestProjection, TestCheckable>, TestCheckable> queryUseCase,
-                final DomainUseCase<TestId, TestCommand, TestAggregate, TestCheckable> domainUseCase,
+                        MultiplePageableResult<TestId, TestProjection>> queryUseCase,
+                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable> writeUseCase,
                 final ResultProcessor resultProcessor) {
-            super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, domainUseCase);
+            super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, writeUseCase);
             this.resultProcessor = resultProcessor;
         }
 

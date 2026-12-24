@@ -2,7 +2,6 @@ package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.AggregateVersion;
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
-import com.damdamdeo.pulse.extension.core.TodoCheckable;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandId;
@@ -12,7 +11,6 @@ import com.damdamdeo.pulse.extension.core.executedby.*;
 import com.damdamdeo.pulse.extension.core.query.Input;
 import com.damdamdeo.pulse.extension.core.query.Projection;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.spec.Checker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -440,17 +438,7 @@ class DefaultTraceAppenderTest {
     private record TestInput() implements Input {
     }
 
-    private record TestProjection(ProjectionId<TodoId> id) implements Projection<TodoId, TodoCheckable> {
-
-        @Override
-        public List<Checker<TodoCheckable>> checkers() {
-            return List.of();
-        }
-
-        @Override
-        public TodoCheckable checkable() {
-            return null;
-        }
+    private record TestProjection(ProjectionId<TodoId> id) implements Projection<TodoId> {
     }
 
     private record FirstTestEvent() implements Event<TodoId> {

@@ -20,24 +20,24 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardDomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
-        implements DomainUseCase<K, C, A, T> {
+public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements WriteUseCase<K, C, A, T> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;
     private final ExecutedByResolver executedByResolver;
     private final AggregateIdDecomposer aggregateIdDecomposer;
-    private final DomainUseCase<K, C, A, T> decorated;
+    private final WriteUseCase<K, C, A, T> decorated;
     private final DistributedLockManager distributedLockManager;
     private final TraceAppender traceAppender;
 
-    public GuardDomainUseCase(final ExecutionContextProvider executionContextProvider,
-                              final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
-                              final ExecutedByResolver executedByResolver,
-                              final AggregateIdDecomposer aggregateIdDecomposer,
-                              final DomainUseCase<K, C, A, T> decorated,
-                              final DistributedLockManager distributedLockManager,
-                              final TraceAppender traceAppender) {
+    public GuardWriteUseCase(final ExecutionContextProvider executionContextProvider,
+                             final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
+                             final ExecutedByResolver executedByResolver,
+                             final AggregateIdDecomposer aggregateIdDecomposer,
+                             final WriteUseCase<K, C, A, T> decorated,
+                             final DistributedLockManager distributedLockManager,
+                             final TraceAppender traceAppender) {
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
         this.backendUserVisibilityRolesProvider = Objects.requireNonNull(backendUserVisibilityRolesProvider);
         this.executedByResolver = Objects.requireNonNull(executedByResolver);
@@ -48,7 +48,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
     }
 
     @Override
-    public final Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C command) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         final List<Permission<K, C>> permissions = decorated.permissions();
         final PermissionExecutionContext context = new PermissionExecutionContext(executionContextProvider,
@@ -72,7 +72,7 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                                 final Handled<A, T, K> executed = distributedLockManager.executeWithLock(command, new UseCaseExecutor<K, C, A, T>() {
 
                                     @Override
-                                    public Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
+                                    public Handled<A, T, K> execute(final C command) throws WriteUseCaseException {
                                         Objects.requireNonNull(command);
                                         return decorated.execute(command);
                                     }
@@ -80,23 +80,23 @@ public abstract class GuardDomainUseCase<K extends AggregateId, C extends Comman
                                 traceAppender.append(command, executed.events(), ExecutionStatus.SUCCESS);
                                 return executed;
                             } catch (final LockingException exception) {
-                                throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+                                throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
                             }
                         }
                     }
                     traceAppender.append(command, List.of(), ExecutionStatus.FAILED_UNAUTHORIZED);
                     throw new UnauthorizedException();
-                } catch (final DomainUseCaseException exception) {
-                    if (DomainUseCaseExceptionCode.BUSINESS_FAILURE.equals(exception.domainUseCaseExceptionCode())) {
+                } catch (final WriteUseCaseException exception) {
+                    if (WriteUseCaseExceptionCode.BUSINESS_FAILURE.equals(exception.writeUseCaseExceptionCode())) {
                         traceAppender.append(command, List.of(), ExecutionStatus.FAILED_BUSINESS);
                     }
                     throw exception;
                 }
             }
         } catch (final UnauthorizedException exception) {
-            throw new DomainUseCaseException(new UnauthorizedException());
+            throw new WriteUseCaseException(new UnauthorizedException());
         } catch (final TraceAppenderException exception) {
-            throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 

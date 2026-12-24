@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceabilityDetails;
 
 import java.util.List;
 
-public interface QueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A, T>, R extends Result<A, P, T>, T extends Checkable> {
+public interface QueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends Result<A, P>> {
 
     List<Permission<A>> permissions();
 

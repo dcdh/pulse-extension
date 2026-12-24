@@ -9,30 +9,30 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import java.util.Objects;
 import java.util.function.Function;
 
-public abstract class AbstractCreationalDomainUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable>
-        implements DomainUseCase<K, C, A, T> {
+public abstract class AbstractCreationalWriteUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable>
+        implements WriteUseCase<K, C, A, T> {
 
     private final CommandHandler<A, T, K> commandHandler;
 
-    protected AbstractCreationalDomainUseCase(final CommandHandler<A, T, K> commandHandler) {
+    protected AbstractCreationalWriteUseCase(final CommandHandler<A, T, K> commandHandler) {
         this.commandHandler = Objects.requireNonNull(commandHandler);
     }
 
     @Override
-    public final Handled<A, T, K> execute(final C command) throws DomainUseCaseException {
+    public final Handled<A, T, K> execute(final C command) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         try {
             final C processedCommand = onBefore(command);
             final Handled<A, T, K> handled = commandHandler.handle(creational(processedCommand), processedCommand, duplicateAggregateException());
             return onAfter(command, handled);
         } catch (final UseCaseExecutionException useCaseExecutionException) {
-            throw new DomainUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
+            throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final CommandException commandException) {
-            final DomainUseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
-                case BUSINESS_FAILURE -> DomainUseCaseExceptionCode.BUSINESS_FAILURE;
-                case INFRASTRUCTURE_FAILURE -> DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
+            final WriteUseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
+                case BUSINESS_FAILURE -> WriteUseCaseExceptionCode.BUSINESS_FAILURE;
+                case INFRASTRUCTURE_FAILURE -> WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE;
             };
-            throw new DomainUseCaseException(commandException, useCaseExceptionCode);
+            throw new WriteUseCaseException(commandException, useCaseExceptionCode);
         }
     }
 

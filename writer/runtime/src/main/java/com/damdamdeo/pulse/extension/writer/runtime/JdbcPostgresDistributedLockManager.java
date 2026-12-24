@@ -27,7 +27,7 @@ public class JdbcPostgresDistributedLockManager implements DistributedLockManage
 
     @Override
     public <K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> Handled<A, T, K> executeWithLock(
-            final C command, final UseCaseExecutor<K, C, A, T> useCaseExecutor) throws LockingException, DomainUseCaseException {
+            final C command, final UseCaseExecutor<K, C, A, T> useCaseExecutor) throws LockingException, WriteUseCaseException {
         final int lockKey = command.id().hashCode();
         try (final Connection connection = dataSource.get().getConnection()) {
             acquireLock(connection, lockKey);

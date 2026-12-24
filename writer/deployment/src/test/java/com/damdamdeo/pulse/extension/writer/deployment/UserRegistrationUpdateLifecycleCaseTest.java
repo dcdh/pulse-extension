@@ -6,11 +6,11 @@ import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
-import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationDomainUseCase;
-import com.damdamdeo.pulse.extension.core.connecteduser.update.UserUpdateUserNameUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationWriteUseCase;
+import com.damdamdeo.pulse.extension.core.connecteduser.update.UserUpdateUserNameWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import io.quarkus.builder.Version;
 import io.quarkus.maven.dependency.Dependency;
 import io.quarkus.test.QuarkusExtensionTest;
@@ -40,7 +40,7 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .overrideConfigKey("quarkus.oidc.client-id", "account")
@@ -56,24 +56,24 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
     public static class RegistrationEndpoint {
 
         @Inject
-        UserRegistrationDomainUseCase userRegistrationDomainUseCase;
+        UserRegistrationWriteUseCase userRegistrationWriteUseCase;
 
         @Inject
-        UserUpdateUserNameUseCase userUpdateUserNameUseCase;
+        UserUpdateUserNameWriteUseCase userUpdateUserNameWriteUseCase;
 
         @POST
         @Path("register")
         @Produces(MediaType.APPLICATION_JSON)
-        public UserDTO register() throws DomainUseCaseException {
-            final Handled<User, UserCheckable, UserId> registered = userRegistrationDomainUseCase.execute(new RegisterUser());
+        public UserDTO register() throws WriteUseCaseException {
+            final Handled<User, UserCheckable, UserId> registered = userRegistrationWriteUseCase.execute(new RegisterUser());
             return UserDTO.from(registered.aggregateRoot());
         }
 
         @POST
         @Path("update")
         @Produces(MediaType.APPLICATION_JSON)
-        public UserDTO update() throws DomainUseCaseException {
-            final Handled<User, UserCheckable, UserId> updated = userUpdateUserNameUseCase.execute(new UserUpdateUsername(UserId.USER_1));
+        public UserDTO update() throws WriteUseCaseException {
+            final Handled<User, UserCheckable, UserId> updated = userUpdateUserNameWriteUseCase.execute(new UserUpdateUsername(UserId.USER_1));
             return UserDTO.from(updated.aggregateRoot());
         }
     }

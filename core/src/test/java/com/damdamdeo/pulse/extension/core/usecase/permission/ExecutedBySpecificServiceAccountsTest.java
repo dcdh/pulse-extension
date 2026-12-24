@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -33,7 +33,7 @@ class ExecutedBySpecificServiceAccountsTest {
     private static final ExecutedBy.ServiceAccount PAYMENT = new ExecutedBy.ServiceAccount("payment");
 
     @Test
-    void shouldAllowWhenExecutedByIsOneOfSpecificServiceAccounts() throws DomainUseCaseException {
+    void shouldAllowWhenExecutedByIsOneOfSpecificServiceAccounts() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificServiceAccounts<>("checkout", "payment");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -52,7 +52,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByMatchesSecondSpecificServiceAccount() throws DomainUseCaseException {
+    void shouldAllowWhenExecutedByMatchesSecondSpecificServiceAccount() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificServiceAccounts<>("checkout", "payment");
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -71,7 +71,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldReturnFalseWhenExecutedByIsNotOneOfSpecificServiceAccounts() throws DomainUseCaseException {
+    void shouldReturnFalseWhenExecutedByIsNotOneOfSpecificServiceAccounts() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificServiceAccounts<>("checkout", "payment");
         final ExecutedBy.ServiceAccount charlie = new ExecutedBy.ServiceAccount("charlie");
@@ -91,7 +91,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldReturnFalseWhenSpecificServiceAccountsAreEmpty() throws DomainUseCaseException {
+    void shouldReturnFalseWhenSpecificServiceAccountsAreEmpty() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificServiceAccounts<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -110,7 +110,7 @@ class ExecutedBySpecificServiceAccountsTest {
     }
 
     @Test
-    void shouldNotMatchEndUserWithSameName() throws DomainUseCaseException {
+    void shouldNotMatchEndUserWithSameName() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificServiceAccounts<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificServiceAccounts<>("checkout");
         final ExecutedBy.EndUser endUser = new ExecutedBy.EndUser(new Username("alice@mail.com"));

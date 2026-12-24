@@ -9,7 +9,7 @@ import jakarta.batch.api.chunk.ItemProcessor;
 import java.util.Objects;
 import java.util.logging.Logger;
 
-public abstract class QueryToCommandProcessor<A extends AggregateId, C extends Command<A>, P extends Projection<A, T>, T extends Checkable>
+public abstract class QueryToCommandProcessor<A extends AggregateId, C extends Command<A>, P extends Projection<A>>
         implements ItemProcessor {
 
     private final Logger LOGGER = Logger.getLogger(this.getClass().getName());

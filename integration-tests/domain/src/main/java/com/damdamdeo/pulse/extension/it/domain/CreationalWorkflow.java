@@ -3,9 +3,9 @@ package com.damdamdeo.pulse.extension.it.domain;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
-import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationDomainUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.connecteduser.registration.UserRegistrationWriteUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,21 +15,21 @@ public class CreationalWorkflow {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CreationalWorkflow.class);
 
-    private final UserRegistrationDomainUseCase userRegistrationDomainUseCase;
+    private final UserRegistrationWriteUseCase userRegistrationWriteUseCase;
     private final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler;
     private final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
 
-    public CreationalWorkflow(final UserRegistrationDomainUseCase userRegistrationDomainUseCase,
+    public CreationalWorkflow(final UserRegistrationWriteUseCase userRegistrationWriteUseCase,
                               final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler,
                               final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
-        this.userRegistrationDomainUseCase = Objects.requireNonNull(userRegistrationDomainUseCase);
+        this.userRegistrationWriteUseCase = Objects.requireNonNull(userRegistrationWriteUseCase);
         this.todoCommandHandler = Objects.requireNonNull(todoCommandHandler);
         this.todoChecklistCommandHandler = Objects.requireNonNull(todoChecklistCommandHandler);
     }
 
-    public TodoAggregateRoot execute(final InitialiserCommand initialiserCommand) throws DomainUseCaseException {
+    public TodoAggregateRoot execute(final InitialiserCommand initialiserCommand) throws WriteUseCaseException {
         Objects.requireNonNull(initialiserCommand);
-        final Handled<User, UserCheckable, UserId> user = userRegistrationDomainUseCase.execute(new RegisterUser());
+        final Handled<User, UserCheckable, UserId> user = userRegistrationWriteUseCase.execute(new RegisterUser());
         LOGGER.info("User registered : {}", user);
 
         try {
@@ -42,7 +42,7 @@ public class CreationalWorkflow {
             LOGGER.info("TodoChecklist added : {}", todoChecklistAdded);
             return todoCreated.aggregateRoot();
         } catch (final CommandException exception) {
-            throw new DomainUseCaseException(exception, DomainUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+            throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
     }
 }

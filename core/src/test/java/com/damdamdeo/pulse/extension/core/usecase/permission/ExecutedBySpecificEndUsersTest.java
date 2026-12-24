@@ -7,7 +7,7 @@ import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCaseException;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -33,7 +33,7 @@ class ExecutedBySpecificEndUsersTest {
     private static final ExecutedBy.EndUser BOB = new ExecutedBy.EndUser(new Username("bob@mail.com"));
 
     @Test
-    void shouldAllowWhenExecutedByIsOneOfSpecificEndUsers() throws DomainUseCaseException {
+    void shouldAllowWhenExecutedByIsOneOfSpecificEndUsers() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificEndUsers<>(ALICE, BOB);
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -52,7 +52,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldAllowWhenExecutedByMatchesSecondSpecificEndUser() throws DomainUseCaseException {
+    void shouldAllowWhenExecutedByMatchesSecondSpecificEndUser() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificEndUsers<>(ALICE, BOB);
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -71,7 +71,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldReturnFalseWhenExecutedByIsNotOneOfSpecificEndUsers() throws DomainUseCaseException {
+    void shouldReturnFalseWhenExecutedByIsNotOneOfSpecificEndUsers() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificEndUsers<>(ALICE, BOB);
         final ExecutedBy.EndUser charlie = new ExecutedBy.EndUser(new Username("charlie@mail.com"));
@@ -91,7 +91,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldReturnFalseWhenSpecificEndUsersAreEmpty() throws DomainUseCaseException {
+    void shouldReturnFalseWhenSpecificEndUsersAreEmpty() throws WriteUseCaseException {
         // Given
         final ExecutedBySpecificEndUsers<TodoId, MarkTodoAsDone> permission = new ExecutedBySpecificEndUsers<>();
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -110,7 +110,7 @@ class ExecutedBySpecificEndUsersTest {
     }
 
     @Test
-    void shouldMatchEndUserUsingValue() throws DomainUseCaseException {
+    void shouldMatchEndUserUsingValue() throws WriteUseCaseException {
         // Given
         final ExecutedBy.EndUser configuredEndUser = new ExecutedBy.EndUser(new Username("alice@mail.com"));
         final ExecutedBy.EndUser executionEndUser = new ExecutedBy.EndUser(new Username("alice@mail.com"));

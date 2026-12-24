@@ -9,14 +9,14 @@ import com.damdamdeo.pulse.extension.core.query.ListDoneTodos;
 import com.damdamdeo.pulse.extension.core.query.MultiplePageableResult;
 import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
-import com.damdamdeo.pulse.extension.core.usecase.DomainUseCase;
+import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
 public class ArchiveTodoSimpleScheduledJob extends SimpleScheduledJob<TodoId, ListDoneTodos, TodoProjection,
-        MultiplePageableResult<TodoId, TodoProjection, TodoCheckable>, ArchiveTodo, TodoAggregateRoot, TodoCheckable> {
+        MultiplePageableResult<TodoId, TodoProjection>, ArchiveTodo, TodoAggregateRoot, TodoCheckable> {
 
     public static final String JOB_NAME = ArchiveTodoSimpleScheduledJob.class.getSimpleName();
 
@@ -25,9 +25,9 @@ public class ArchiveTodoSimpleScheduledJob extends SimpleScheduledJob<TodoId, Li
     protected ArchiveTodoSimpleScheduledJob(
             final JobUnblockingLockManager jobUnblockingLockManager,
             final ExecutionContextOverloader executionContextOverloader,
-            final PaginatedResultQueryUseCase<TodoId, ListDoneTodos, TodoProjection, MultiplePageableResult<TodoId, TodoProjection, TodoCheckable>, TodoCheckable> queryUseCase,
-            final DomainUseCase<TodoId, ArchiveTodo, TodoAggregateRoot, TodoCheckable> domainUseCase) {
-        super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, domainUseCase);
+            final PaginatedResultQueryUseCase<TodoId, ListDoneTodos, TodoProjection, MultiplePageableResult<TodoId, TodoProjection>> queryUseCase,
+            final WriteUseCase<TodoId, ArchiveTodo, TodoAggregateRoot, TodoCheckable> writeUseCase) {
+        super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, writeUseCase);
     }
 
     @Override

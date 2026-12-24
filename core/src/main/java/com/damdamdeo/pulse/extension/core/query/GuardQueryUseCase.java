@@ -17,19 +17,19 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceabilityDetails;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A, T>, R extends Result<A, P, T>, T extends Checkable> implements QueryUseCase<A, I, P, R, T> {
+public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends Result<A, P>> implements QueryUseCase<A, I, P, R> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;
     private final ExecutedByResolver executedByResolver;
     private final AggregateIdDecomposer aggregateIdDecomposer;
-    private final QueryUseCase<A, I, P, R, T> decorated;
+    private final QueryUseCase<A, I, P, R> decorated;
     private final TraceAppender traceAppender;
 
     public GuardQueryUseCase(final ExecutionContextProvider executionContextProvider,
                              final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                              final ExecutedByResolver executedByResolver,
-                             final QueryUseCase<A, I, P, R, T> decorated,
+                             final QueryUseCase<A, I, P, R> decorated,
                              final TraceAppender traceAppender) {
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
         this.backendUserVisibilityRolesProvider = Objects.requireNonNull(backendUserVisibilityRolesProvider);

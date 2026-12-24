@@ -10,15 +10,15 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceAppender;
 
 import java.util.Objects;
 
-public abstract class MultipleResultGuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A, T>, R extends MultipleResult<A, P, T>, T extends Checkable>
-        extends GuardQueryUseCase<A, I, P, R, T> implements MultipleResultQueryUseCase<A, I, P, R, T> {
+public abstract class MultipleResultGuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends MultipleResult<A, P>>
+        extends GuardQueryUseCase<A, I, P, R> implements MultipleResultQueryUseCase<A, I, P, R> {
 
-    final MultipleResultQueryUseCase<A, I, P, R, T> decorated;
+    final MultipleResultQueryUseCase<A, I, P, R> decorated;
 
     public MultipleResultGuardQueryUseCase(final ExecutionContextProvider executionContextProvider,
                                            final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                                            final ExecutedByResolver executedByResolver,
-                                           final MultipleResultQueryUseCase<A, I, P, R, T> decorated, TraceAppender traceAppender) {
+                                           final MultipleResultQueryUseCase<A, I, P, R> decorated, TraceAppender traceAppender) {
         super(executionContextProvider, backendUserVisibilityRolesProvider, executedByResolver, decorated, traceAppender);
         this.decorated = Objects.requireNonNull(decorated);
     }

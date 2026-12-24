@@ -9,9 +9,9 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 
 import java.util.List;
 
-public interface DomainUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> {
+public interface WriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> {
 
-    Handled<A, T, K> execute(C command) throws DomainUseCaseException;
+    Handled<A, T, K> execute(C command) throws WriteUseCaseException;
 
     List<Permission<K, C>> permissions();
 }

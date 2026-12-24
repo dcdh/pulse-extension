@@ -9,8 +9,9 @@ import com.damdamdeo.pulse.extension.core.event.ExecutedByEvent;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.event.VersionizedEvent;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubBackendUserVisibilityRolesProvider;
-import com.damdamdeo.pulse.extension.writer.deployment.domainusecase.StubExecutedByResolver;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubBackendUserVisibilityRolesProvider;
+import com.damdamdeo.pulse.extension.writer.deployment.writeusecase.StubExecutedByResolver;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ public class CommandHandlerTest extends AbstractWriterTest {
 
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
-            // classes.add(GuardDomainUseCase.class);
+            // classes.add(GuardWriteUseCase.class);
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");
@@ -40,6 +41,9 @@ public class CommandHandlerTest extends AbstractWriterTest {
 
     @Inject
     DataSource dataSource;
+
+    @Inject
+    ExecutionContextProvider executionContextProvider;
 
     @Test
     void shouldExecuteCommand() throws CommandException {
@@ -56,7 +60,7 @@ public class CommandHandlerTest extends AbstractWriterTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
-                () -> assertThat(todoCreated.availableActions()).containsExactly("markTodoAsDone"),
+                () -> assertThat(todoCreated.aggregateRoot().availableActions(executionContextProvider.provide())).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(
                         new VersionizedEvent<>(new AggregateVersion(0),
                                 new ExecutedByEvent<>(new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE)))

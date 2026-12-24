@@ -11,15 +11,15 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceAppender;
 
 import java.util.Objects;
 
-public abstract class PaginatedResultGuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A, T>, R extends MultiplePageableResult<A, P, T>, T extends Checkable>
-        extends GuardQueryUseCase<A, I, P, R, T> implements PaginatedResultQueryUseCase<A, I, P, R, T> {
+public abstract class PaginatedResultGuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends MultiplePageableResult<A, P>>
+        extends GuardQueryUseCase<A, I, P, R> implements PaginatedResultQueryUseCase<A, I, P, R> {
 
-    final PaginatedResultQueryUseCase<A, I, P, R, T> decorated;
+    final PaginatedResultQueryUseCase<A, I, P, R> decorated;
 
     public PaginatedResultGuardQueryUseCase(final ExecutionContextProvider executionContextProvider,
                                             final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                                             final ExecutedByResolver executedByResolver,
-                                            final PaginatedResultQueryUseCase<A, I, P, R, T> decorated, TraceAppender traceAppender) {
+                                            final PaginatedResultQueryUseCase<A, I, P, R> decorated, TraceAppender traceAppender) {
         super(executionContextProvider, backendUserVisibilityRolesProvider, executedByResolver, decorated, traceAppender);
         this.decorated = Objects.requireNonNull(decorated);
     }
