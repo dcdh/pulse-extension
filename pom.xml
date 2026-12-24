@@ -26,6 +26,7 @@
         <module>query</module>
         <module>traceability</module>
         <module>job</module>
+        <module>file</module>
         <module>integration-tests</module>
     </modules>
 
