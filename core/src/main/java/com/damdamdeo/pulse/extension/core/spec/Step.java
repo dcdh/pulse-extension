@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.core.spec;
 import java.util.Objects;
 import java.util.function.Function;
 
-public record Step<T>(Specification<T> spec, Function<T, ? extends RuntimeException> exceptionProvider) {
+public record Step<T>(Specification<T> spec, Function<T, ? extends Exception> exceptionProvider) {
 
     public Step {
         Objects.requireNonNull(spec);
