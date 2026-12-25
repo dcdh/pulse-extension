@@ -16,14 +16,14 @@ public record Step<T>(Specification<T> spec, Function<T, ? extends Exception> ex
 
     public static class Builder<T> {
         private Specification<T> spec;
-        private Function<T, ? extends RuntimeException> exceptionProvider;
+        private Function<T, ? extends Exception> exceptionProvider;
 
         public Builder<T> spec(final Specification<T> spec) {
             this.spec = spec;
             return this;
         }
 
-        public Builder<T> exceptionProvider(final Function<T, ? extends RuntimeException> exceptionProvider) {
+        public Builder<T> exceptionProvider(final Function<T, ? extends Exception> exceptionProvider) {
             this.exceptionProvider = exceptionProvider;
             return this;
         }
