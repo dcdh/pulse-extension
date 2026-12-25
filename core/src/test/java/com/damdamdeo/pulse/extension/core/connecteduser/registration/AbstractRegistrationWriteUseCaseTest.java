@@ -8,6 +8,7 @@ import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.hashing.Hash;
 import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
@@ -36,6 +37,9 @@ class AbstractRegistrationWriteUseCaseTest {
 
     @Mock
     ConnectionIdentifierRepository connectionIdentifierRepository;
+
+    @Mock
+    ExecutionContextProvider executionContextProvider;
 
     @InjectMocks
     UserRegistrationWriteUseCase useCase;
