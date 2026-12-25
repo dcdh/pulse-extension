@@ -38,6 +38,11 @@ class ShouldFailWhenProjectionPropertyDoesNotImplementProjection {
         public ProjectionId<TodoId> id() {
             throw new IllegalStateException("Should not be called");
         }
+
+        @Override
+        public List<String> actions() {
+            return List.of();
+        }
     }
 
     public static final class TodoChecklistProjection {

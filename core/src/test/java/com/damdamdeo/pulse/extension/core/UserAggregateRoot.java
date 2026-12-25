@@ -9,6 +9,7 @@ import com.damdamdeo.pulse.extension.core.event.UserRegistered;
 import com.damdamdeo.pulse.extension.core.event.UsernameUpdated;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 
+import java.util.List;
 import java.util.Objects;
 
 public class UserAggregateRoot extends AggregateRoot<UserId, UserCheckable> implements User {
@@ -84,5 +85,10 @@ public class UserAggregateRoot extends AggregateRoot<UserId, UserCheckable> impl
         return "User{" +
                 "id=" + id +
                 '}';
+    }
+
+    @Override
+    public List<String> actions() {
+        return List.of();
     }
 }

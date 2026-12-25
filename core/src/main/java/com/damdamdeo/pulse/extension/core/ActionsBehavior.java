@@ -22,6 +22,15 @@ public record ActionsBehavior<T extends Checkable>(CheckableProvider<T> checkabl
         return new Builder<>();
     }
 
+    public List<String> actions(final ExecutionContext executionContext) {
+        Objects.requireNonNull(executionContext);
+        return checkers.stream()
+                .filter(checker -> checker.isSatisfiedBy(checkableProvider.provide(),
+                        executionContext))
+                .map(Checker::name)
+                .toList();
+    }
+
     public static class Builder<T extends Checkable> {
 
         private CheckableProvider<T> checkableProvider;

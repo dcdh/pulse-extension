@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.it.query.todo;
 
 import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -30,18 +30,18 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
     ObjectMapper objectMapper;
 
     @Override
-    public void store(final TodoProjection todoProjection) {
-        Objects.requireNonNull(todoProjection);
+    public void store(final TodoEntity todoEntity) {
+        Objects.requireNonNull(todoEntity);
         // language=sql
         final String sql = """
-                INSERT INTO todo_projection (todo_id, projection)
+                INSERT INTO todo (todo_id, payload)
                 VALUES (?, CAST(? AS JSONB))
                 ON CONFLICT (todo_id) DO UPDATE SET projection = EXCLUDED.projection
                 """;
         try (final Connection connection = dataSource.getConnection();
              final PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, todoProjection.id().linkTo().id());
-            statement.setString(2, objectMapper.writeValueAsString(todoProjection));
+            statement.setString(1, todoEntity.todoId().id());
+            statement.setString(2, objectMapper.writeValueAsString(todoEntity));
             statement.executeUpdate();
         } catch (final SQLException | JacksonException exception) {
             throw new IllegalStateException("Unable to store Todo projection", exception);
@@ -49,10 +49,10 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
     }
 
     @Override
-    public TodoProjection getByTodoId(final TodoId todoId) {
+    public TodoEntity getByTodoId(final TodoId todoId) {
         Objects.requireNonNull(todoId);
         // language=sql
-        final String sql = "SELECT projection FROM todo_projection WHERE todo_id = ?";
+        final String sql = "SELECT projection FROM todo WHERE todo_id = ?";
         try (final Connection connection = dataSource.getConnection();
              final PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, todoId.id());
@@ -65,13 +65,13 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
     }
 
     @Override
-    public Collection<TodoProjection> findAll() {
+    public Collection<TodoEntity> findAll() {
         // language=sql
-        final String sql = "SELECT projection FROM todo_projection ORDER BY todo_id";
+        final String sql = "SELECT projection FROM todo ORDER BY todo_id";
         try (final Connection connection = dataSource.getConnection();
              final PreparedStatement statement = connection.prepareStatement(sql);
              final ResultSet resultSet = statement.executeQuery()) {
-            final List<TodoProjection> projections = new ArrayList<>();
+            final List<TodoEntity> projections = new ArrayList<>();
             while (resultSet.next()) {
                 projections.add(readProjection(resultSet));
             }
@@ -81,8 +81,8 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
         }
     }
 
-    private TodoProjection readProjection(final ResultSet resultSet) throws SQLException, JacksonException {
-        return objectMapper.readValue(resultSet.getString("projection"), TodoProjection.class);
+    private TodoEntity readProjection(final ResultSet resultSet) throws SQLException, JacksonException {
+        return objectMapper.readValue(resultSet.getString("entity"), TodoEntity.class);
     }
 
 }

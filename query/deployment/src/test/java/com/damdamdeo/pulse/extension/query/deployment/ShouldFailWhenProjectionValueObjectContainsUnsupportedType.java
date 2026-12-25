@@ -34,6 +34,10 @@ class ShouldFailWhenProjectionValueObjectContainsUnsupportedType {
                                  ValueObject value,
                                  List<ValueObject> values,
                                  ValueObject[] array) implements Projection<TodoId> {
+        @Override
+        public List<String> actions() {
+            return List.of();
+        }
     }
 
     public record ValueObject(Unsupported child) {

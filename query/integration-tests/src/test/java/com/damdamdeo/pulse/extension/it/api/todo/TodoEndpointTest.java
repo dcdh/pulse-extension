@@ -1,16 +1,10 @@
 package com.damdamdeo.pulse.extension.it.api.todo;
 
-import com.damdamdeo.pulse.extension.core.Description;
-import com.damdamdeo.pulse.extension.core.ExecutionContext;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.job.JobName;
-import com.damdamdeo.pulse.extension.core.Owner;
-import com.damdamdeo.pulse.extension.core.Status;
-import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.UserId;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.common.mapper.TypeRef;
@@ -53,10 +47,10 @@ class TodoEndpointTest {
     @Test
     void shouldReturnOnlyDoneTodos() {
         // Given
-        final TodoProjection done = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
-                new Description("Todo terminé"), Status.DONE, true, List.of(), new Owner(UserId.USER_2));
-        final TodoProjection inProgress = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_2),
-                new Description("Todo en cours"), Status.IN_PROGRESS, false, List.of(), Owner.USER_1);
+        final TodoEntity done = new TodoEntity(TodoId.USER_1_TODO_1,
+                new Description("Todo terminé"), Status.DONE, false, false, List.of(), new Owner(UserId.USER_2));
+        final TodoEntity inProgress = new TodoEntity(TodoId.USER_1_TODO_2,
+                new Description("Todo en cours"), Status.IN_PROGRESS, true, false, List.of(), Owner.USER_1);
         todoRepository.store(done);
         todoRepository.store(inProgress);
 
@@ -64,7 +58,8 @@ class TodoEndpointTest {
         final List<TodoDTO> response = given()
                 .when().get("/todos/done")
                 .then().statusCode(200)
-                .extract().as(new TypeRef<List<TodoDTO>>() {});
+                .extract().as(new TypeRef<List<TodoDTO>>() {
+                });
 
         // Then
         assertThat(response).containsExactly(new TodoDTO(done));

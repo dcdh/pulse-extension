@@ -72,18 +72,19 @@ class GuardWriteUseCaseTest {
 
     StubWriteUseCase decorated;
 
-    private GuardWriteUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable, Todo> guardWriteUseCase;
+    private GuardWriteUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable, TodoView> guardWriteUseCase;
 
-    public static class StubWriteUseCase extends AbstractWriteUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable, Todo> {
+    public static class StubWriteUseCase extends AbstractWriteUseCase<TodoId, MarkTodoAsDone, TodoAggregateRoot, TodoCheckable, TodoView> {
 
         final List<String> called = new ArrayList<>();
         private final List<Permission<TodoId, MarkTodoAsDone>> permissions;
         private final Supplier<MissingAggregateException> missingAggregateException;
 
         protected StubWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                   final ExecutionContextProvider executionContextProvider,
                                    final List<Permission<TodoId, MarkTodoAsDone>> permissions,
                                    final Supplier<MissingAggregateException> missingAggregateException) {
-            super(commandHandler);
+            super(commandHandler, executionContextProvider);
             this.permissions = permissions;
             this.missingAggregateException = missingAggregateException;
         }
@@ -101,8 +102,11 @@ class GuardWriteUseCaseTest {
         }
 
         @Override
-        protected WriteResult<TodoId, Todo> toWriteResult(Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
-            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+        protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
+                                                              final ExecutionContext executionContext) {
+            return new WriteResult<>(
+                    TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext),
+                    handled.id(), handled.events());
         }
 
         @Override
@@ -121,21 +125,25 @@ class GuardWriteUseCaseTest {
         }
     }
 
+    @Mock
+    ExecutionContext executionContext;
+
     @Test
     void shouldReturnResultWhenEveryoneAllowsAccess() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>()), missingAggregateException);
+        doReturn(executionContext).when(executionContextProvider).provide();
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final WriteResult<TodoId, Todo> executed = guardWriteUseCase.execute(INPUT);
+        final WriteResult<TodoId, TodoView> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
@@ -146,18 +154,19 @@ class GuardWriteUseCaseTest {
     @Test
     void shouldReturnResultFromFirstAudienceThatAllowsAccess() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        doReturn(executionContext).when(executionContextProvider).provide();
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final WriteResult<TodoId, Todo> executed = guardWriteUseCase.execute(INPUT);
+        final WriteResult<TodoId, TodoView> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
@@ -168,18 +177,19 @@ class GuardWriteUseCaseTest {
     @Test
     void shouldExecutePermissionsInPriorityOrder() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        doReturn(executionContext).when(executionContextProvider).provide();
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final WriteResult<TodoId, Todo> executed = guardWriteUseCase.execute(INPUT);
+        final WriteResult<TodoId, TodoView> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS)
@@ -189,22 +199,23 @@ class GuardWriteUseCaseTest {
     @Test
     void shouldNotExecuteFollowingPermissionsWhenEveryoneAllowsAccess() throws WriteUseCaseException, CommandException {
         // Given
-        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        doReturn(executionContext).when(executionContextProvider).provide();
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
 
         // When
-        final WriteResult<TodoId, Todo> executed = guardWriteUseCase.execute(INPUT);
+        final WriteResult<TodoId, TodoView> executed = guardWriteUseCase.execute(INPUT);
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
-                () -> verifyNoInteractions(executionContextProvider, backendUserVisibilityRolesProvider,
-                        executedByResolver),
+                () -> verifyNoInteractions(backendUserVisibilityRolesProvider, executedByResolver),
+                () -> verify(executionContextProvider).provide(),
                 () -> verify(distributedLockManager).executeWithLock(eq(INPUT), any(UseCaseExecutor.class))
         );
     }
@@ -214,7 +225,7 @@ class GuardWriteUseCaseTest {
         // Given
         final ExecutionContext executionContext = new ExecutionContext(
                 new ExecutedBy.ServiceAccount("backend"), Set.of("reader"));
-        decorated = new StubWriteUseCase(commandHandler, List.of(new VisibilityRoleRestricted<>()), missingAggregateException);
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new VisibilityRoleRestricted<>()), missingAggregateException);
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
@@ -236,7 +247,7 @@ class GuardWriteUseCaseTest {
     @Test
     void shouldThrowUseCaseExceptionWhenUseCaseExceptionFromBusinessException() throws CommandException {
         // Given
-        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         doThrow(new CommandException(new BusinessException(new RuntimeException("BOOM"))))
                 .when(commandHandler).handle(INPUT, missingAggregateException);
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
@@ -260,7 +271,7 @@ class GuardWriteUseCaseTest {
     @Test
     void shouldThrowUseCaseExceptionFromLockingExceptionOnExecute() throws CommandException {
         // Given
-        decorated = new StubWriteUseCase(commandHandler, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
@@ -284,7 +295,7 @@ class GuardWriteUseCaseTest {
     void shouldDelegatePermissions() {
         // Given
         final List<Permission<TodoId, MarkTodoAsDone>> permissions = List.of(new Everyone<>(), new VisibilityRoleRestricted<>());
-        decorated = new StubWriteUseCase(commandHandler, permissions, missingAggregateException);
+        decorated = new StubWriteUseCase(commandHandler, executionContextProvider, permissions, missingAggregateException);
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };

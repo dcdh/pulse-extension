@@ -27,7 +27,7 @@ class GuardQueryUseCaseTest {
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubPassphraseProvider.class,
-                    TodoProjection.class, TodoChecklistProjection.class))
+                    TodoProjection.class, TodoChecklistEntity.class))
             .withConfigurationResource("application.properties");
 
     record ListTodos() implements Input {

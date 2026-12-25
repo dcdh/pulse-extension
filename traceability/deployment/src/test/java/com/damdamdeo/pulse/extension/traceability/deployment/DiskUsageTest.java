@@ -53,7 +53,7 @@ class DiskUsageTest {
                                     new TodoProjection(
                                             ProjectionId.from(TodoId.USER_1_TODO_1),
                                             new Description("lorem ipsum"),
-                                            Status.IN_PROGRESS, false, List.of(), Owner.USER_1),
+                                            Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of()),
                                     new ExecutedByHashed("EU:alice-hashed"),
                                     new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1))));
 

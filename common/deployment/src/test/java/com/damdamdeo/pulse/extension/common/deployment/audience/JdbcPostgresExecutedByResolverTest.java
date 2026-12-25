@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.event.TodoItemAdded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
-import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoChecklistEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
 import io.quarkus.test.QuarkusExtensionTest;
@@ -46,7 +46,7 @@ class JdbcPostgresExecutedByResolverTest {
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
-                    TodoProjection.class, TodoChecklistProjection.class))
+                    TodoProjection.class, TodoChecklistEntity.class))
             .withConfigurationResource("application.properties");
 
     @Inject

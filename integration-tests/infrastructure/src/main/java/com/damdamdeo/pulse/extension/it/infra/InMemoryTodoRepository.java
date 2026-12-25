@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.it.infra;
 
 import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
 import io.quarkus.arc.Unremovable;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -15,21 +15,21 @@ import java.util.Objects;
 @Unremovable
 public class InMemoryTodoRepository implements TodoRepository {
 
-    final Map<TodoId, TodoProjection> todos = new HashMap<>();
+    final Map<TodoId, TodoEntity> todos = new HashMap<>();
 
     @Override
-    public void store(final TodoProjection todoProjection) {
-        Objects.requireNonNull(todoProjection);
-        this.todos.put(todoProjection.id().linkTo(), todoProjection);
+    public void store(final TodoEntity todoEntity) {
+        Objects.requireNonNull(todoEntity);
+        this.todos.put(todoEntity.todoId(), todoEntity);
     }
 
     @Override
-    public TodoProjection getByTodoId(final TodoId todoId) {
+    public TodoEntity getByTodoId(final TodoId todoId) {
         return todos.get(todoId);
     }
 
     @Override
-    public Collection<TodoProjection> findAll() {
+    public Collection<TodoEntity> findAll() {
         return todos.values();
     }
 }

@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.it.query.todo;
 
 import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -14,20 +14,20 @@ import java.util.concurrent.ConcurrentHashMap;
 @ApplicationScoped
 public class InMemoryTodoRepository implements TodoRepository {
 
-    private final Map<TodoId, TodoProjection> todos = new ConcurrentHashMap<>();
+    private final Map<TodoId, TodoEntity> todos = new ConcurrentHashMap<>();
 
     @Override
-    public void store(final TodoProjection projection) {
-        todos.put(projection.id().linkTo(), projection);
+    public void store(final TodoEntity entity) {
+        todos.put(entity.todoId(), entity);
     }
 
     @Override
-    public TodoProjection getByTodoId(final TodoId todoId) {
+    public TodoEntity getByTodoId(final TodoId todoId) {
         return todos.get(todoId);
     }
 
     @Override
-    public Collection<TodoProjection> findAll() {
+    public Collection<TodoEntity> findAll() {
         return List.copyOf(todos.values());
     }
 }

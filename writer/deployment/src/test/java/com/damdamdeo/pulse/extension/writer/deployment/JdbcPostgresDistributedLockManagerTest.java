@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.writer.deployment;
 
 import com.damdamdeo.pulse.extension.core.Todo;
 import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.TodoView;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.usecase.*;
 import com.damdamdeo.pulse.extension.writer.runtime.JdbcPostgresDistributedLockManager;
@@ -48,10 +49,10 @@ class JdbcPostgresDistributedLockManagerTest {
     @Test
     void shouldLock() throws LockingException, WriteUseCaseException {
         // Given
-        final UseCaseExecutor<TodoId, MarkTodoAsDone, Todo> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, Todo>() {
+        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoView> useCaseExecutor = spy(new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoView>() {
 
             @Override
-            public WriteResult<TodoId, Todo> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
+            public WriteResult<TodoId, TodoView> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
                 try {
                     LOGGER.info("Sleeping for 5 seconds");
                     TimeUnit.SECONDS.sleep(5);
@@ -93,10 +94,10 @@ class JdbcPostgresDistributedLockManagerTest {
         // Given
         final List<String> locksInExecute = new ArrayList<>();
 
-        final UseCaseExecutor<TodoId, MarkTodoAsDone, Todo> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, Todo>() {
+        final UseCaseExecutor<TodoId, MarkTodoAsDone, TodoView> useCaseExecutor = new UseCaseExecutor<TodoId, MarkTodoAsDone, TodoView>() {
 
             @Override
-            public WriteResult<TodoId, Todo> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
+            public WriteResult<TodoId, TodoView> execute(final MarkTodoAsDone command) throws WriteUseCaseException {
                 locksInExecute.addAll(getLocks());
                 throw new WriteUseCaseException(new RuntimeException("Something went wrong"), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
             }

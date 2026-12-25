@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.Month;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -30,6 +31,11 @@ class ProjectionJdkValuesTest {
 
     public record TestProjection(ProjectionId<TestId> id, Amount amount, LocalDate date, Month month)
             implements Projection<TestId> {
+
+        @Override
+        public List<String> actions() {
+            return List.of();
+        }
     }
 
     @Test
@@ -41,6 +47,11 @@ class ProjectionJdkValuesTest {
 
     static Projection<TestId> captured(final java.util.List<Integer> values) {
         return new Projection<>() {
+
+            @Override
+            public List<String> actions() {
+                return List.of();
+            }
 
             @Override
             public ProjectionId<TestId> id() {

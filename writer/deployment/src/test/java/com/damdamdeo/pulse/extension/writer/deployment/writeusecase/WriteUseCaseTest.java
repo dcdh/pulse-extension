@@ -8,6 +8,7 @@ import com.damdamdeo.pulse.extension.core.event.ExecutedByEvent;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.event.VersionizedEvent;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.usecase.*;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
@@ -41,10 +42,11 @@ class WriteUseCaseTest extends AbstractWriterTest {
                     StubBackendUserVisibilityRolesProvider.class, StubExecutedByResolver.class))
             .withConfigurationResource("application.properties");
 
-    static class NoAudienceCreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
+    static class NoAudienceCreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, TodoView> {
 
-        protected NoAudienceCreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
-            super(commandHandler);
+        protected NoAudienceCreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                                   final ExecutionContextProvider executionContextProvider) {
+            super(commandHandler, executionContextProvider);
         }
 
         @Override
@@ -68,8 +70,9 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
 
         @Override
-        protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
-            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+        protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
+                                                              final ExecutionContext executionContext) {
+            return new WriteResult<>(TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext), handled.id(), handled.events());
         }
     }
 
@@ -84,6 +87,9 @@ class WriteUseCaseTest extends AbstractWriterTest {
 
     @Inject
     NoAudienceCreateTodoWriteUseCase noAudienceCreateTodoWriteUseCase;
+
+    @Inject
+    ExecutionContextProvider executionContextProvider;
 
     @Test
     void shouldFailWhenNoAudienceIsDefined() {
@@ -100,13 +106,14 @@ class WriteUseCaseTest extends AbstractWriterTest {
         // Given
 
         // When
-        final WriteResult<TodoId, Todo> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
+        final WriteResult<TodoId, TodoView> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1));
 
         // Then
         assertAll(
                 () -> assertThat(loremIpsum).isEqualTo(
                         new WriteResult<>(
-                                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
+                                TodoView.newBuilder().with(new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1))
+                                        .build(executionContextProvider.provide()),
                                 TodoId.USER_1_TODO_1,
                                 List.of(new VersionizedEvent<>(
                                         new AggregateVersion(0), new ExecutedByEvent<>(
@@ -130,10 +137,11 @@ class WriteUseCaseTest extends AbstractWriterTest {
         assertThat(listEventsAggregateRootId(dataSource)).containsExactly("U000001-T000001");
     }
 
-    static class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
+    static class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, TodoView> {
 
-        protected CreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
-            super(commandHandler);
+        protected CreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                         final ExecutionContextProvider executionContextProvider) {
+            super(commandHandler, executionContextProvider);
         }
 
         @Override
@@ -150,8 +158,9 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
 
         @Override
-        protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
-            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+        protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
+                                                              final ExecutionContext executionContext) {
+            return new WriteResult<>(TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext), handled.id(), handled.events());
         }
 
         @Override
@@ -160,10 +169,11 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
     }
 
-    static class UseCaseExceptionTodoWriteUseCase extends AbstractWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
+    static class UseCaseExceptionTodoWriteUseCase extends AbstractWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, TodoView> {
 
-        protected UseCaseExceptionTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
-            super(commandHandler);
+        protected UseCaseExceptionTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                                   final ExecutionContextProvider executionContextProvider) {
+            super(commandHandler, executionContextProvider);
         }
 
         @Override
@@ -172,8 +182,9 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
 
         @Override
-        protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
-            return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+        protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
+                                                              final ExecutionContext executionContext) {
+            return new WriteResult<>(TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext), handled.id(), handled.events());
         }
 
         @Override

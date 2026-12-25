@@ -439,6 +439,11 @@ class DefaultTraceAppenderTest {
     }
 
     private record TestProjection(ProjectionId<TodoId> id) implements Projection<TodoId> {
+
+        @Override
+        public List<String> actions() {
+            return List.of();
+        }
     }
 
     private record FirstTestEvent() implements Event<TodoId> {

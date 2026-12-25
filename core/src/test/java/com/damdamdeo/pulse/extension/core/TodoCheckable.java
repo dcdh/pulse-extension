@@ -21,7 +21,6 @@ public record TodoCheckable(TodoId id, boolean isInProgress, boolean important) 
 
     public static TodoCheckable from(final TodoProjection todoProjection) {
         Objects.requireNonNull(todoProjection);
-        return new TodoCheckable(todoProjection.id().linkTo(), Status.IN_PROGRESS.equals(todoProjection.status()),
-                todoProjection.important());
+        return new TodoCheckable(todoProjection.id().linkTo(), todoProjection.isInProgress(), todoProjection.important());
     }
 }

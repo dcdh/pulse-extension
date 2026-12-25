@@ -5,6 +5,7 @@ import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -13,9 +14,12 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
         implements WriteUseCase<K, C, A, T, V> {
 
     private final CommandHandler<A, T, K> commandHandler;
+    private final ExecutionContextProvider executionContextProvider;
 
-    protected AbstractWriteUseCase(final CommandHandler<A, T, K> commandHandler) {
+    protected AbstractWriteUseCase(final CommandHandler<A, T, K> commandHandler,
+                                   final ExecutionContextProvider executionContextProvider) {
         this.commandHandler = Objects.requireNonNull(commandHandler);
+        this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
     }
 
     @Override
@@ -25,7 +29,7 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
             final C processedCommand = onBefore(command);
             final Handled<A, T, K> handled = commandHandler.handle(processedCommand, missingAggregateException());
             final Handled<A, T, K> onAfterProcessed = onAfter(command, handled);
-            return toWriteResult(onAfterProcessed);
+            return toWriteResult(onAfterProcessed, executionContextProvider.provide());
         } catch (final UseCaseExecutionException useCaseExecutionException) {
             throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final CommandException commandException) {
@@ -65,5 +69,5 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
         return handled;
     }
 
-    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled);
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext);
 }

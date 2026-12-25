@@ -26,8 +26,9 @@ class TodoObjectMapperCustomizerQuarkusTest {
         // Given
         final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
                 new Description("Description confidentielle"), Status.IN_PROGRESS, true,
-                List.of(new TodoChecklistProjection(ProjectionId.from(TodoChecklistId.USER_1_TODO_1_1), "Checklist")),
-                new Owner(UserId.USER_2));
+                List.of(new TodoChecklistProjection(TodoChecklistId.USER_1_TODO_1_1,
+                        new Description("Checklist"), List.of())),
+                new Owner(UserId.USER_2), List.of());
 
         // When
         final String json = objectMapper.writeValueAsString(projection);

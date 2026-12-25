@@ -4,16 +4,18 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.CreateTodo;
 import com.damdamdeo.pulse.extension.core.command.Handled;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 
 import java.util.List;
 import java.util.function.Function;
 
-public final class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, Todo> {
+public final class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase<TodoId, CreateTodo, TodoAggregateRoot, TodoCheckable, TodoView> {
 
-    CreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler) {
-        super(commandHandler);
+    CreateTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                           final ExecutionContextProvider executionContextProvider) {
+        super(commandHandler, executionContextProvider);
     }
 
     @Override
@@ -27,8 +29,11 @@ public final class CreateTodoWriteUseCase extends AbstractCreationalWriteUseCase
     }
 
     @Override
-    protected WriteResult<TodoId, Todo> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) {
-        return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+    protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
+                                                          final ExecutionContext executionContext) {
+        return new WriteResult<>(
+                TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext),
+                handled.id(), handled.events());
     }
 
     @Override

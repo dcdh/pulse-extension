@@ -2,6 +2,7 @@ package com.damdamdeo.pulse.extension.core.job;
 
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
+import com.damdamdeo.pulse.extension.core.command.CommandId;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.*;
@@ -43,7 +44,7 @@ class ScheduledJobTest {
     private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection>> queryUseCase;
 
     @Mock
-    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, Todo> writeUseCase;
+    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, TodoView> writeUseCase;
 
     @Mock
     private ResultProcessor resultProcessor;
@@ -240,13 +241,18 @@ class ScheduledJobTest {
     }
 
     public record TestProjection(ProjectionId<TestId> id) implements Projection<TestId> {
+
+        @Override
+        public List<String> actions() {
+            return List.of();
+        }
     }
 
     public record TestCommand(TestId aggregateId) implements Command<TestId> {
 
         @Override
-        public com.damdamdeo.pulse.extension.core.command.CommandId<TestId> id() {
-            return com.damdamdeo.pulse.extension.core.command.CommandId.from(aggregateId);
+        public CommandId<TestId> id() {
+            return CommandId.from(aggregateId);
         }
     }
 
@@ -288,7 +294,7 @@ class ScheduledJobTest {
             TestCommand,
             TestAggregate,
             TestCheckable,
-            Todo> {
+            TodoView> {
 
         private final ResultProcessor resultProcessor;
 
@@ -297,7 +303,7 @@ class ScheduledJobTest {
                 final ExecutionContextOverloader executionContextOverloader,
                 final PaginatedResultQueryUseCase<TestId, TestInput, TestProjection,
                         MultiplePageableResult<TestId, TestProjection>> queryUseCase,
-                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, Todo> writeUseCase,
+                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, TodoView> writeUseCase,
                 final ResultProcessor resultProcessor) {
             super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, writeUseCase);
             this.resultProcessor = resultProcessor;

@@ -4,7 +4,7 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.event.TodoItemAdded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
-import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoChecklistEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.query.runtime.EventCounterException;
 import com.damdamdeo.pulse.extension.query.runtime.JdbcEventCounter;
@@ -33,7 +33,7 @@ class JdbcEventCounterTest {
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubPassphraseProvider.class,
-                    TodoProjection.class, TodoChecklistProjection.class, EventTestRepository.class))
+                    TodoProjection.class, TodoChecklistEntity.class, EventTestRepository.class))
             .withConfigurationResource("application.properties");
 
     @Inject

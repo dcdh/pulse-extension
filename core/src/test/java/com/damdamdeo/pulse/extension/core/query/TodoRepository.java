@@ -6,9 +6,9 @@ import java.util.Collection;
 
 public interface TodoRepository {
 
-    void store(TodoProjection todoProjection);
+    void store(TodoEntity todoEntity);
 
-    TodoProjection getByTodoId(TodoId todoId);
+    TodoEntity getByTodoId(TodoId todoId);
 
-    Collection<TodoProjection> findAll();
+    Collection<TodoEntity> findAll();
 }

@@ -3,7 +3,7 @@ package com.damdamdeo.pulse.extension.writer.deployment;
 import com.damdamdeo.pulse.extension.core.TodoId;
 import com.damdamdeo.pulse.extension.core.encryption.*;
 import com.damdamdeo.pulse.extension.core.event.OwnedBy;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
 import io.quarkus.arc.Unremovable;
 import jakarta.annotation.Priority;
@@ -16,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class AbstractWriterTest {
 
@@ -23,22 +24,21 @@ public abstract class AbstractWriterTest {
     @Unremovable
     public static class InMemoryTodoRepository implements TodoRepository {
 
-        final Map<TodoId, TodoProjection> todos = new HashMap<>();
+        private final Map<TodoId, TodoEntity> todos = new ConcurrentHashMap<>();
 
         @Override
-        public void store(final TodoProjection todoProjection) {
-            Objects.requireNonNull(todoProjection);
-            this.todos.put(todoProjection.id().linkTo(), todoProjection);
+        public void store(final TodoEntity entity) {
+            todos.put(entity.todoId(), entity);
         }
 
         @Override
-        public TodoProjection getByTodoId(final TodoId todoId) {
+        public TodoEntity getByTodoId(final TodoId todoId) {
             return todos.get(todoId);
         }
 
         @Override
-        public Collection<TodoProjection> findAll() {
-            return todos.values();
+        public Collection<TodoEntity> findAll() {
+            return List.copyOf(todos.values());
         }
     }
 

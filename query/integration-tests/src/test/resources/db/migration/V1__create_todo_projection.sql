@@ -1,4 +1,4 @@
-CREATE TABLE todo_projection (
+CREATE TABLE todo (
     todo_id TEXT PRIMARY KEY,
-    projection JSONB NOT NULL
+    entity JSONB NOT NULL
 );

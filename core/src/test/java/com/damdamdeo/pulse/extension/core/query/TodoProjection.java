@@ -10,7 +10,8 @@ public record TodoProjection(ProjectionId<TodoId> projectionId,
                              Status status,
                              boolean important,
                              List<TodoChecklistProjection> checklist,
-                             Owner owner) implements Projection<TodoId>, Todo {
+                             Owner owner,
+                             List<String> actions) implements Projection<TodoId>, Todo {
 
     public TodoProjection {
         Objects.requireNonNull(projectionId);
@@ -18,10 +19,6 @@ public record TodoProjection(ProjectionId<TodoId> projectionId,
         Objects.requireNonNull(status);
         Objects.requireNonNull(checklist);
         Objects.requireNonNull(owner);
-    }
-
-    public TodoProjection withStatus(final Status status) {
-        return new TodoProjection(projectionId, description, status, important, checklist, owner);
     }
 
     @Override
@@ -37,5 +34,55 @@ public record TodoProjection(ProjectionId<TodoId> projectionId,
     @Override
     public ProjectionId<TodoId> id() {
         return projectionId;
+    }
+
+    @Override
+    public List<String> actions() {
+        return actions;
+    }
+
+    public static Builder newBuilder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+
+        private TodoEntity todoEntity;
+
+        public Builder with(final TodoEntity todoEntity) {
+            this.todoEntity = Objects.requireNonNull(todoEntity);
+            return this;
+        }
+
+        public TodoProjection build(final ExecutionContext executionContext) {
+            Objects.requireNonNull(executionContext);
+            Objects.requireNonNull(todoEntity);
+            return new TodoProjection(
+                    ProjectionId.from(todoEntity.todoId()),
+                    todoEntity.description(),
+                    todoEntity.status(),
+                    todoEntity.important(),
+                    todoEntity.checklist().stream()
+                            .map(checklistEntity -> new TodoChecklistProjection(
+                                    checklistEntity.todoChecklistId(),
+                                    checklistEntity.description(),
+                                    List.of() // no actions but can add for sample - ActionsBehavior should be called
+                            ))
+                            .toList(),
+                    todoEntity.owner(),
+                    ActionsBehavior.<TodoCheckable>newBuilder()
+                            .withCheckableProvider(new CheckableProvider<TodoCheckable>() {
+
+                                @Override
+                                public TodoCheckable provide() {
+                                    return TodoCheckable.from(todoEntity);
+                                }
+                            })
+                            .addChecker(TodoChecker.MARK_TODO_AS_DONE)
+                            .build()
+                            .actions(executionContext)
+            );
+        }
+
     }
 }

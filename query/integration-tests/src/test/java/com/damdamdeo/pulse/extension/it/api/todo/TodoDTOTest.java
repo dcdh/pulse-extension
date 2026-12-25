@@ -37,7 +37,7 @@ class TodoDTOTest {
     void shouldRoundTripDtoWithPlainDescriptionDespiteSensitiveMixin() throws JacksonException {
         // Given
         final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
-                new Description("Description publique"), Status.DONE, true, List.of(), Owner.USER_1);
+                new Description("Description publique"), Status.DONE, true, List.of(), Owner.USER_1, List.of());
         final TodoDTO dto = new TodoDTO(projection);
 
         // When

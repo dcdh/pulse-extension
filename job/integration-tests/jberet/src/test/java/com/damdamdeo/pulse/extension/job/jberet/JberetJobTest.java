@@ -45,7 +45,7 @@ class JberetJobTest {
     @RunOnVertxContext(runOnEventLoop = false)
     void shouldExecuteJberetJob() throws WriteUseCaseException {
         // Given
-        final WriteResult<TodoId, Todo> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
+        final WriteResult<TodoId, TodoView> loremIpsum = createTodoWriteUseCase.execute(new CreateTodo(new Description("lorem ipsum"), new Owner(UserId.USER_1)));
         markTodoAsDoneWriteUseCase.execute(new MarkTodoAsDone(loremIpsum.id()));
 
         // When

@@ -60,7 +60,6 @@ public class CommandHandlerTest extends AbstractWriterTest {
                 () -> assertThat(todoCreated.aggregateRoot().description().description()).isEqualTo("lorem ipsum"),
                 () -> assertThat(todoCreated.aggregateRoot().status()).isEqualTo(Status.IN_PROGRESS),
                 () -> assertThat(todoCreated.aggregateRoot().important()).isEqualTo(Boolean.FALSE),
-                () -> assertThat(todoCreated.aggregateRoot().availableActions(executionContextProvider.provide())).containsExactly("markTodoAsDone"),
                 () -> assertThat(todoCreated.events()).containsExactly(
                         new VersionizedEvent<>(new AggregateVersion(0),
                                 new ExecutedByEvent<>(new NewTodoCreated("lorem ipsum", Owner.USER_1), ExecutedBy.NotAvailable.INSTANCE)))

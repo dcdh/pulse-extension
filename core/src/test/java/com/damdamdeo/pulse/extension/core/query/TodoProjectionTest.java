@@ -2,45 +2,37 @@ package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
+@ExtendWith(MockitoExtension.class)
 class TodoProjectionTest {
 
-    @Test
-    void shouldExposeTodoAndPreserveOwnerWhenStatusChanges() {
-        final Owner owner = new Owner(UserId.USER_2);
-        final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
-                new Description("description"), Status.IN_PROGRESS, true, List.of(), owner);
-        final Todo todo = projection;
-
-        assertThat(todo.todoId()).isEqualTo(TodoId.USER_1_TODO_1);
-        assertThat(todo.important()).isTrue();
-        assertThat(todo.isInProgress()).isTrue();
-        assertThat(todo.owner()).isEqualTo(owner);
-
-        final TodoProjection done = projection.withStatus(Status.DONE);
-        assertThat(done.isInProgress()).isFalse();
-        assertThat(done.owner()).isEqualTo(owner);
-        assertThat(done.id()).isEqualTo(projection.id());
-        assertThat(projection.status()).isEqualTo(Status.IN_PROGRESS);
-        assertThat(projection.withStatus(Status.ARCHIVED).isInProgress()).isFalse();
-    }
+    @Mock
+    ExecutionContext executionContext;
 
     @Test
     void shouldComputeAvailableActions() {
         // Given
         final Owner owner = new Owner(UserId.USER_2);
-        final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
-                new Description("description"), Status.IN_PROGRESS, true, List.of(), owner);
+        final TodoEntity todoEntity = new TodoEntity(TodoId.USER_1_TODO_1,
+                new Description("description"), Status.IN_PROGRESS, true, false, List.of(), owner);
 
         // When
-        final List<String> availableActions = projection.availableActions(mock(ExecutionContext.class));
+        final TodoProjection todoProjection = TodoProjection.newBuilder().with(todoEntity).build(executionContext);
 
         // Then
-        assertThat(availableActions).containsExactly("markTodoAsDone");
+        assertThat(todoProjection).isEqualTo(new TodoProjection(
+                ProjectionId.from(TodoId.USER_1_TODO_1),
+                new Description("description"),
+                Status.IN_PROGRESS,
+                false,
+                List.of(), owner, List.of("markTodoAsDone")
+        ));
     }
 }

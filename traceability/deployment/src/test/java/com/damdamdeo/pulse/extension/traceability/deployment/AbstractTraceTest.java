@@ -7,6 +7,7 @@ import com.damdamdeo.pulse.extension.core.event.EventType;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.query.TodoChecklistEntity;
 import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
 import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.traceability.*;
@@ -85,7 +86,7 @@ public abstract class AbstractTraceTest {
                                         new TodoProjection(
                                                 ProjectionId.from(TodoId.USER_1_TODO_2),
                                                 new Description("lorem ipsum"),
-                                                Status.IN_PROGRESS, false, List.of(), Owner.USER_1),
+                                                Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of()),
                                         new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -99,7 +100,7 @@ public abstract class AbstractTraceTest {
                                         new TodoProjection(
                                                 ProjectionId.from(TodoId.USER_1_TODO_1),
                                                 new Description("lorem ipsum"),
-                                                Status.IN_PROGRESS, false, List.of(), Owner.USER_1),
+                                                Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of()),
                                         new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -111,8 +112,8 @@ public abstract class AbstractTraceTest {
                         List.of(
                                 EncodedTraceIdentifiable.from(
                                         new TodoChecklistProjection(
-                                                ProjectionId.from(TodoChecklistId.USER_1_TODO_1_1),
-                                                "Implement Projection feature"),
+                                                TodoChecklistId.USER_1_TODO_1_1,
+                                                new Description("Implement Projection feature"), List.of()),
                                         new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
