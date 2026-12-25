@@ -71,7 +71,7 @@ class WriteUseCaseTest extends AbstractWriterTest {
 
         @Override
         protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
-                                                              final ExecutionContext executionContext) throws UseCaseExecutionException {
+                                                              final ExecutionContext executionContext) throws WriteUseCaseException {
             return new WriteResult<>(TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext), handled.id(), handled.events());
         }
     }
@@ -159,7 +159,7 @@ class WriteUseCaseTest extends AbstractWriterTest {
 
         @Override
         protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
-                                                              final ExecutionContext executionContext) throws UseCaseExecutionException {
+                                                              final ExecutionContext executionContext) throws WriteUseCaseException {
             return new WriteResult<>(TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext), handled.id(), handled.events());
         }
 
@@ -177,13 +177,13 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
 
         @Override
-        protected CreateTodo onBefore(final CreateTodo command) throws UseCaseExecutionException {
-            throw new UseCaseExecutionException(new RuntimeException("Something wrong happened"), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
+        protected CreateTodo onBefore(final CreateTodo command) throws WriteUseCaseException {
+            throw new WriteUseCaseException(new RuntimeException("Something wrong happened"), WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         }
 
         @Override
         protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
-                                                              final ExecutionContext executionContext) throws UseCaseExecutionException {
+                                                              final ExecutionContext executionContext) throws WriteUseCaseException {
             return new WriteResult<>(TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext), handled.id(), handled.events());
         }
 

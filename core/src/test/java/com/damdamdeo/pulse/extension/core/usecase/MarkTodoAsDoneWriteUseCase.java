@@ -25,7 +25,7 @@ public class MarkTodoAsDoneWriteUseCase extends AbstractWriteUseCase<TodoId, Mar
 
     @Override
     protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
-                                                          final ExecutionContext executionContext) throws UseCaseExecutionException {
+                                                          final ExecutionContext executionContext) throws WriteUseCaseException {
         return new WriteResult<>(
                 TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext),
                 handled.id(), handled.events());

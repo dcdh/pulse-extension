@@ -41,8 +41,6 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
             }
             onUserNameUpdated(handled, updateUserNameCommand);
             return toWriteResult(handled);
-        } catch (final UseCaseExecutionException useCaseExecutionException) {
-            throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
             throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
@@ -56,5 +54,5 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
 
     protected abstract void onUserNameUpdated(Handled<A, T, K> handled, C updateUserNameCommand) throws WriteUseCaseException;
 
-    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled) throws UseCaseExecutionException;
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled) throws WriteUseCaseException;
 }

@@ -30,8 +30,6 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
             final Handled<A, T, K> handled = commandHandler.handle(processedCommand, missingAggregateException());
             final Handled<A, T, K> onAfterProcessed = onAfter(command, handled);
             return toWriteResult(onAfterProcessed, executionContextProvider.provide());
-        } catch (final UseCaseExecutionException useCaseExecutionException) {
-            throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final CommandException commandException) {
             final WriteUseCaseExceptionCode useCaseExceptionCode = switch (commandException.commandExceptionCode()) {
                 case BUSINESS_FAILURE -> WriteUseCaseExceptionCode.BUSINESS_FAILURE;
@@ -48,9 +46,9 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
      *
      * @param command
      * @return
-     * @throws UseCaseExecutionException
+     * @throws WriteUseCaseException
      */
-    protected C onBefore(final C command) throws UseCaseExecutionException {
+    protected C onBefore(final C command) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         return command;
     }
@@ -61,14 +59,14 @@ public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Comm
      * @param command
      * @param handled
      * @return
-     * @throws UseCaseExecutionException
+     * @throws WriteUseCaseException
      */
-    protected Handled<A, T, K> onAfter(final C command, final Handled<A, T, K> handled) throws UseCaseExecutionException {
+    protected Handled<A, T, K> onAfter(final C command, final Handled<A, T, K> handled) throws WriteUseCaseException {
         Objects.requireNonNull(command);
         Objects.requireNonNull(handled);
         return handled;
     }
 
     protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext)
-            throws UseCaseExecutionException;
+            throws WriteUseCaseException;
 }

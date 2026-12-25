@@ -90,20 +90,20 @@ class GuardWriteUseCaseTest {
         }
 
         @Override
-        protected MarkTodoAsDone onBefore(final MarkTodoAsDone command) throws UseCaseExecutionException {
+        protected MarkTodoAsDone onBefore(final MarkTodoAsDone command) throws WriteUseCaseException {
             called.add("onBefore");
             return command;
         }
 
         @Override
-        protected Handled<TodoAggregateRoot, TodoCheckable, TodoId> onAfter(final MarkTodoAsDone command, final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) throws UseCaseExecutionException {
+        protected Handled<TodoAggregateRoot, TodoCheckable, TodoId> onAfter(final MarkTodoAsDone command, final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled) throws WriteUseCaseException {
             called.add("onAfter");
             return super.onAfter(command, handled);
         }
 
         @Override
         protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
-                                                              final ExecutionContext executionContext) throws UseCaseExecutionException {
+                                                              final ExecutionContext executionContext) throws WriteUseCaseException {
             return new WriteResult<>(
                     TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext),
                     handled.id(), handled.events());

@@ -41,8 +41,6 @@ public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C 
             connectionIdentifierRepository.store(connectionIdentifier, handled.id());
             onUserNameRegistered(handled, registrationCommand);
             return toWriteResult(handled, executionContextProvider.provide());
-        } catch (final UseCaseExecutionException useCaseExecutionException) {
-            throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
             throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
@@ -61,7 +59,7 @@ public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C 
     protected abstract void onUserNameRegistered(Handled<A, T, K> handled, C registrationCommand) throws WriteUseCaseException;
 
     protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext)
-            throws UseCaseExecutionException;
+            throws WriteUseCaseException;
 
     @Override
     public final List<Permission<K, C>> permissions() {
