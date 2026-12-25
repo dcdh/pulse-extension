@@ -9,10 +9,7 @@ import com.damdamdeo.pulse.extension.core.command.CommandException;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
-import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
-import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.usecase.*;
 
 import java.util.Objects;
 
@@ -44,6 +41,8 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
             }
             onUserNameUpdated(handled, updateUserNameCommand);
             return toWriteResult(handled);
+        } catch (final UseCaseExecutionException useCaseExecutionException) {
+            throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
             throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
@@ -57,5 +56,5 @@ public abstract class AbstractUpdateUserNameWriteUseCase<K extends AggregateId, 
 
     protected abstract void onUserNameUpdated(Handled<A, T, K> handled, C updateUserNameCommand) throws WriteUseCaseException;
 
-    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled);
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled) throws UseCaseExecutionException;
 }

@@ -9,6 +9,7 @@ import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProvider;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepository;
+import com.damdamdeo.pulse.extension.core.usecase.UseCaseExecutionException;
 import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Everyone;
@@ -32,7 +33,8 @@ public class UserUpdateUserNameWriteUseCase extends AbstractUpdateUserNameWriteU
     }
 
     @Override
-    protected WriteResult<UserId, User> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled) {
+    protected WriteResult<UserId, User> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled)
+            throws UseCaseExecutionException {
         return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
     }
 

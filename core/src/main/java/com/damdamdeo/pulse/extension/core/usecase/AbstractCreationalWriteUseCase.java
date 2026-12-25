@@ -82,5 +82,6 @@ public abstract class AbstractCreationalWriteUseCase<K extends AggregateId, C ex
         return handled;
     }
 
-    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext);
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext)
+            throws UseCaseExecutionException;
 }

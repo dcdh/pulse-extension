@@ -25,7 +25,7 @@ public class ArchiveTodoWriteUseCase extends AbstractWriteUseCase<TodoId, Archiv
 
     @Override
     protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
-                                                          final ExecutionContext executionContext) {
+                                                          final ExecutionContext executionContext)throws UseCaseExecutionException {
         return new WriteResult<>(
                 TodoView.newBuilder().with(handled.aggregateRoot()).build(executionContext),
                 handled.id(), handled.events());

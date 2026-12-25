@@ -7,6 +7,7 @@ import com.damdamdeo.pulse.extension.core.command.RegisterUser;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProvider;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepository;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
+import com.damdamdeo.pulse.extension.core.usecase.UseCaseExecutionException;
 import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
@@ -34,7 +35,7 @@ public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCa
 
     @Override
     protected WriteResult<UserId, User> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled,
-                                                      final ExecutionContext executionContext) {
+                                                      final ExecutionContext executionContext) throws UseCaseExecutionException {
         return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
     }
 }

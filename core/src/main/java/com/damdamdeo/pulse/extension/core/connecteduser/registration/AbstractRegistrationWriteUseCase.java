@@ -7,10 +7,7 @@ import com.damdamdeo.pulse.extension.core.command.CreationalCommand;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
-import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
-import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
-import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
-import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseExceptionCode;
+import com.damdamdeo.pulse.extension.core.usecase.*;
 import com.damdamdeo.pulse.extension.core.usecase.permission.AnyEndUser;
 import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 
@@ -44,6 +41,8 @@ public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C 
             connectionIdentifierRepository.store(connectionIdentifier, handled.id());
             onUserNameRegistered(handled, registrationCommand);
             return toWriteResult(handled, executionContextProvider.provide());
+        } catch (final UseCaseExecutionException useCaseExecutionException) {
+            throw new WriteUseCaseException(useCaseExecutionException, useCaseExecutionException.useCaseExceptionCode());
         } catch (final ConnectionIdentifierProviderException | ConnectionIdentifierRepositoryException exception) {
             throw new WriteUseCaseException(exception, WriteUseCaseExceptionCode.INFRASTRUCTURE_FAILURE);
         } catch (final CommandException commandException) {
@@ -61,7 +60,8 @@ public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C 
 
     protected abstract void onUserNameRegistered(Handled<A, T, K> handled, C registrationCommand) throws WriteUseCaseException;
 
-    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext);
+    protected abstract WriteResult<K, V> toWriteResult(Handled<A, T, K> handled, ExecutionContext executionContext)
+            throws UseCaseExecutionException;
 
     @Override
     public final List<Permission<K, C>> permissions() {
