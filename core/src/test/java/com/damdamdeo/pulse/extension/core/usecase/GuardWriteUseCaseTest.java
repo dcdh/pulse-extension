@@ -133,7 +133,9 @@ class GuardWriteUseCaseTest {
         // Given
         doReturn(executionContext).when(executionContextProvider).provide();
         decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(
+                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
+                List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
@@ -143,7 +145,9 @@ class GuardWriteUseCaseTest {
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(TodoView.newBuilder().with(
+                                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1))
+                        .build(executionContext), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
@@ -156,7 +160,8 @@ class GuardWriteUseCaseTest {
         // Given
         doReturn(executionContext).when(executionContextProvider).provide();
         decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(
+                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1), List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
@@ -166,7 +171,9 @@ class GuardWriteUseCaseTest {
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(TodoView.newBuilder().with(
+                                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1))
+                        .build(executionContext), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
@@ -179,7 +186,9 @@ class GuardWriteUseCaseTest {
         // Given
         doReturn(executionContext).when(executionContextProvider).provide();
         decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(
+                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
+                List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
@@ -189,7 +198,9 @@ class GuardWriteUseCaseTest {
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(TodoView.newBuilder().with(
+                                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1))
+                        .build(executionContext), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(commandHandler).handle(any(), any()),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS)
@@ -201,7 +212,9 @@ class GuardWriteUseCaseTest {
         // Given
         doReturn(executionContext).when(executionContextProvider).provide();
         decorated = new StubWriteUseCase(commandHandler, executionContextProvider, List.of(new Everyone<>(), new VisibilityRoleRestricted<>()), missingAggregateException);
-        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()));
+        when(commandHandler.handle(INPUT, missingAggregateException)).thenReturn(new Handled<>(
+                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1),
+                List.of()));
         guardWriteUseCase = new GuardWriteUseCase<>(executionContextProvider, backendUserVisibilityRolesProvider,
                 executedByResolver, aggregateIdDecomposer, decorated, distributedLockManager, traceAppender) {
         };
@@ -211,7 +224,9 @@ class GuardWriteUseCaseTest {
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(new TodoView(new TodoAggregateRoot(TodoId.USER_1_TODO_1), List.of()), TodoId.USER_1_TODO_1, List.of()), executed),
+                () -> assertEquals(new WriteResult<>(TodoView.newBuilder().with(
+                                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("lorem ipsum"), Status.IN_PROGRESS, false, Owner.USER_1))
+                        .build(executionContext), TodoId.USER_1_TODO_1, List.of()), executed),
                 () -> assertThat(decorated.called()).containsExactly("permissions", "onBefore", "onAfter"),
                 () -> verify(traceAppender).append(INPUT, List.of(), ExecutionStatus.SUCCESS),
                 () -> verifyNoInteractions(backendUserVisibilityRolesProvider, executedByResolver),

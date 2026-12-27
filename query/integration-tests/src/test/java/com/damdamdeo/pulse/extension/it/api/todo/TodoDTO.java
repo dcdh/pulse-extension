@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.it.api.todo;
 
 import com.damdamdeo.pulse.extension.core.Description;
 import com.damdamdeo.pulse.extension.core.Status;
-import com.damdamdeo.pulse.extension.core.Todo;
+import com.damdamdeo.pulse.extension.core.TodoView;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.util.StdConverter;
@@ -16,9 +16,9 @@ public record TodoDTO(String todoId,
                       boolean inProgress,
                       String ownerId) {
 
-    public TodoDTO(final Todo todo) {
-        this(todo.todoId().id(), todo.description(), todo.status(), todo.important(),
-                todo.isInProgress(), todo.owner().id().id());
+    public TodoDTO(final TodoView todoView) {
+        this(todoView.todoId().id(), todoView.description(), todoView.status(), todoView.important(),
+                todoView.isInProgress(), todoView.owner().id().id());
     }
 
     public static class DescriptionToString extends StdConverter<Description, String> {

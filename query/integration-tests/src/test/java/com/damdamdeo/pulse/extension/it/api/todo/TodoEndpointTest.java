@@ -35,6 +35,9 @@ class TodoEndpointTest {
     @Inject
     DataSource dataSource;
 
+    @Inject
+    ExecutionContextProvider executionContextProvider;
+
     @BeforeEach
     @AfterEach
     void teardown() throws SQLException {
@@ -47,6 +50,7 @@ class TodoEndpointTest {
     @Test
     void shouldReturnOnlyDoneTodos() {
         // Given
+        final ExecutionContext executionContext = executionContextProvider.provide();
         final TodoEntity done = new TodoEntity(TodoId.USER_1_TODO_1,
                 new Description("Todo terminé"), Status.DONE, false, false, List.of(), new Owner(UserId.USER_2));
         final TodoEntity inProgress = new TodoEntity(TodoId.USER_1_TODO_2,
@@ -62,7 +66,7 @@ class TodoEndpointTest {
                 });
 
         // Then
-        assertThat(response).containsExactly(new TodoDTO(done));
+        assertThat(response).containsExactly(new TodoDTO(TodoView.newBuilder().with(done).build(executionContext)));
     }
 
     @ApplicationScoped

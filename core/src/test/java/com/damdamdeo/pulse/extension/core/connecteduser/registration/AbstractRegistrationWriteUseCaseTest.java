@@ -7,6 +7,7 @@ import com.damdamdeo.pulse.extension.core.UserView;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
+import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.hashing.Hash;
@@ -50,7 +51,7 @@ class AbstractRegistrationWriteUseCaseTest {
         final RegisterUser command = new RegisterUser();
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from(new Hash<>("0000000000000000000000000000000000000000000000000000000000000000"));
 
-        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(UserId.USER_1), List.of());
+        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(UserId.USER_1, new Username("bob@mail.com")), List.of());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(any(Function.class), eq(command), any())).thenReturn(user);
 

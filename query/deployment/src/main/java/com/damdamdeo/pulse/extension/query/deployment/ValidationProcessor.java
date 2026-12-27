@@ -225,7 +225,7 @@ public final class ValidationProcessor {
         /*
          * views and record value objects
          */
-        if (views.contains(name) || (classInfo != null && (classInfo.isRecord() || classInfo.isInterface()))) {
+        if (views.contains(name) || (classInfo != null && classInfo.isRecord())) {
             if (classInfo != null) {
                 validateView(
                         index,

@@ -5,26 +5,25 @@ import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import java.util.List;
 import java.util.Objects;
 
-public record UserView(User user, List<String> actions) implements View<UserId>, User {
+public record UserView(UserId userId, Username username, List<String> actions) implements View<UserId> {
 
     public UserView {
-        Objects.requireNonNull(user);
+        Objects.requireNonNull(userId);
+        Objects.requireNonNull(username);
         Objects.requireNonNull(actions);
     }
 
     @Override
     public ViewId<UserId> id() {
-        return ViewId.from(user.userId());
+        return ViewId.from(userId);
     }
 
-    @Override
     public UserId userId() {
-        return user.userId();
+        return userId;
     }
 
-    @Override
     public Username username() {
-        return user.username();
+        return username;
     }
 
     public static Builder newBuilder() {
@@ -42,7 +41,7 @@ public record UserView(User user, List<String> actions) implements View<UserId>,
 
         public UserView build() {
             Objects.requireNonNull(user);
-            return new UserView(user, List.of());
+            return new UserView(user.userId(), user.username(), List.of());
         }
     }
 }

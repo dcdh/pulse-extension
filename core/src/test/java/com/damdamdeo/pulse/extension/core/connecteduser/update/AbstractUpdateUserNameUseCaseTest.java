@@ -7,6 +7,7 @@ import com.damdamdeo.pulse.extension.core.UserView;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
+import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.*;
 import com.damdamdeo.pulse.extension.core.usecase.WriteResult;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
@@ -43,7 +44,8 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(UserId.USER_1), List.of());
+        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(
+                new UserAggregateRoot(UserId.USER_1, new Username("bob@mail.com")), List.of());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);
 
@@ -83,7 +85,8 @@ class AbstractUpdateUserNameUseCaseTest {
         // Given
         final UserUpdateUsername command = new UserUpdateUsername(UserId.USER_1);
         final ConnectionIdentifier connectionIdentifier = ConnectionIdentifier.from("abcdef123456");
-        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(new UserAggregateRoot(UserId.USER_1), List.of());
+        final Handled<UserAggregateRoot, UserCheckable, UserId> user = new Handled<>(
+                new UserAggregateRoot(UserId.USER_1, new Username("bob@mail.com")), List.of());
         final ConnectionIdentifierRepositoryException cause = new ConnectionIdentifierRepositoryException("msg", new RuntimeException());
         when(connectionIdentifierProvider.provide()).thenReturn(connectionIdentifier);
         when(commandHandler.handle(eq(command), any())).thenReturn(user);

@@ -3,10 +3,21 @@ package com.damdamdeo.pulse.extension.core;
 import java.util.List;
 import java.util.Objects;
 
-public record TodoView(Todo todo, List<String> actions) implements View<TodoId>, Todo {
+public record TodoView(TodoId todoId,
+                       Description description,
+                       Status status,
+                       Boolean important,
+                       Boolean isInProgress,
+                       Owner owner,
+                       List<String> actions) implements View<TodoId> {
 
     public TodoView {
-        Objects.requireNonNull(todo);
+        Objects.requireNonNull(todoId);
+        Objects.requireNonNull(description);
+        Objects.requireNonNull(status);
+        Objects.requireNonNull(important);
+        Objects.requireNonNull(isInProgress);
+        Objects.requireNonNull(owner);
         Objects.requireNonNull(actions);
     }
 
@@ -15,34 +26,28 @@ public record TodoView(Todo todo, List<String> actions) implements View<TodoId>,
         return ViewId.from(todoId());
     }
 
-    @Override
     public TodoId todoId() {
-        return todo.todoId();
+        return todoId;
     }
 
-    @Override
     public Description description() {
-        return todo.description();
+        return description;
     }
 
-    @Override
     public Status status() {
-        return todo.status();
+        return status;
     }
 
-    @Override
-    public boolean important() {
-        return todo.important();
+    public Boolean important() {
+        return important;
     }
 
-    @Override
-    public boolean isInProgress() {
-        return todo.isInProgress();
+    public Boolean isInProgress() {
+        return isInProgress;
     }
 
-    @Override
     public Owner owner() {
-        return todo.owner();
+        return owner;
     }
 
     @Override
@@ -66,17 +71,23 @@ public record TodoView(Todo todo, List<String> actions) implements View<TodoId>,
         public TodoView build(final ExecutionContext executionContext) {
             Objects.requireNonNull(executionContext);
             Objects.requireNonNull(todo);
-            return new TodoView(todo, ActionsBehavior.<TodoCheckable>newBuilder()
-                    .withCheckableProvider(new CheckableProvider<TodoCheckable>() {
+            return new TodoView(todo.todoId(),
+                    todo.description(),
+                    todo.status(),
+                    todo.important(),
+                    todo.isInProgress(),
+                    todo.owner(),
+                    ActionsBehavior.<TodoCheckable>newBuilder()
+                            .withCheckableProvider(new CheckableProvider<TodoCheckable>() {
 
-                        @Override
-                        public TodoCheckable provide() {
-                            return TodoCheckable.from(todo);
-                        }
-                    })
-                    .addChecker(TodoChecker.MARK_TODO_AS_DONE)
-                    .build()
-                    .actions(executionContext));
+                                @Override
+                                public TodoCheckable provide() {
+                                    return TodoCheckable.from(todo);
+                                }
+                            })
+                            .addChecker(TodoChecker.MARK_TODO_AS_DONE)
+                            .build()
+                            .actions(executionContext));
         }
     }
 }

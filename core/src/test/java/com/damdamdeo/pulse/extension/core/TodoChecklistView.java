@@ -3,27 +3,27 @@ package com.damdamdeo.pulse.extension.core;
 import java.util.List;
 import java.util.Objects;
 
-public record TodoChecklistView(TodoChecklist todoChecklist,
-                                List<String> actions) implements View<TodoChecklistId>, TodoChecklist {
+public record TodoChecklistView(TodoChecklistId todoChecklistId,
+                                Description description,
+                                List<String> actions) implements View<TodoChecklistId> {
 
     public TodoChecklistView {
-        Objects.requireNonNull(todoChecklist);
+        Objects.requireNonNull(todoChecklistId);
+        Objects.requireNonNull(description);
         Objects.requireNonNull(actions);
     }
 
-    @Override
     public TodoChecklistId todoChecklistId() {
-        return todoChecklist.todoChecklistId();
+        return todoChecklistId;
     }
 
-    @Override
     public Description description() {
-        return todoChecklist.description();
+        return description;
     }
 
     @Override
     public ViewId<TodoChecklistId> id() {
-        return ViewId.from(todoChecklist.todoChecklistId());
+        return ViewId.from(todoChecklistId);
     }
 
     public static Builder newBuilder() {
@@ -41,7 +41,7 @@ public record TodoChecklistView(TodoChecklist todoChecklist,
 
         public TodoChecklistView build() {
             Objects.requireNonNull(todoChecklist);
-            return new TodoChecklistView(todoChecklist, List.of());
+            return new TodoChecklistView(todoChecklist.todoChecklistId(), todoChecklist.description(), List.of());
         }
     }
 }

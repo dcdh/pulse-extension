@@ -9,6 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 @ExtendWith(MockitoExtension.class)
 class TodoViewTest {
@@ -27,6 +28,10 @@ class TodoViewTest {
         final TodoView todoView = TodoView.newBuilder().with(todoEntity).build(executionContext);
 
         // Then
-        assertThat(todoView).isEqualTo(new TodoView(todoEntity, List.of("markTodoAsDone")));
+        assertAll(
+                () -> assertThat(todoView).isEqualTo(TodoView.newBuilder().with(
+                                new TodoAggregateRoot(TodoId.USER_1_TODO_1, new Description("description"), Status.IN_PROGRESS, false, owner))
+                        .build(executionContext)),
+                () -> assertThat(todoView.actions()).containsExactly("markTodoAsDone"));
     }
 }

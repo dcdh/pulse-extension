@@ -1,6 +1,5 @@
 package com.damdamdeo.pulse.extension.writer.deployment;
 
-import com.damdamdeo.pulse.extension.core.User;
 import com.damdamdeo.pulse.extension.core.UserId;
 import com.damdamdeo.pulse.extension.core.UserView;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
@@ -85,8 +84,8 @@ class UserRegistrationUpdateLifecycleCaseTest extends AbstractWriterTest {
             Objects.requireNonNull(username);
         }
 
-        public static UserDTO from(final User user) {
-            return new UserDTO(user.userId().id(), user.username().username());
+        public static UserDTO from(final UserView userView) {
+            return new UserDTO(userView.userId().id(), userView.username().username());
         }
     }
 
