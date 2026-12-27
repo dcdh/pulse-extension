@@ -30,7 +30,7 @@ class CreationalWorkflowTest {
     CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler;
 
     @Mock
-    CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
+    CommandHandler<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
 
     CreationalWorkflow creationalWorkflow;
 
@@ -52,17 +52,18 @@ class CreationalWorkflowTest {
         final Handled<TodoAggregateRoot, TodoCheckable, TodoId> todo = new Handled<>(new TodoAggregateRoot(todoId), List.of());
 
         final TodoChecklistId todoChecklistId = new TodoChecklistId(todoId, TodoChecklistId.SEQUENCE_NUMBER_1);
-        final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklist = new Handled<>(
-                new TodoChecklist(todoChecklistId), List.of());
+        final Handled<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklist = new Handled<>(
+                new TodoChecklistAggregateRoot(todoChecklistId), List.of());
 
-        when(userRegistrationWriteUseCase.execute(new RegisterUser())).thenReturn(new WriteResult<>(user.aggregateRoot(), userId, List.of()));
+        when(userRegistrationWriteUseCase.execute(new RegisterUser())).thenReturn(new WriteResult<>(
+                UserView.newBuilder().with(user.aggregateRoot()).build(), userId, List.of()));
         when(todoCommandHandler.handle(
                 ArgumentMatchers.<Function<SequenceNumber, TodoId>>any(),
                 eq(new CreateTodo(new Description("lorem ipsum"), Owner.USER_1)),
                 ArgumentMatchers.<Function<TodoId, DuplicateAggregateException>>any())).thenReturn(todo);
         when(todoChecklistCommandHandler.handle(
                 ArgumentMatchers.<Function<SequenceNumber, TodoChecklistId>>any(),
-                eq(new AddNewTodoItem(todoId, "Make it works !")),
+                eq(new AddNewTodoItem(todoId, new Description("Make it works !"))),
                 ArgumentMatchers.<Function<TodoChecklistId, DuplicateAggregateException>>any()
         )).thenReturn(todoChecklist);
 

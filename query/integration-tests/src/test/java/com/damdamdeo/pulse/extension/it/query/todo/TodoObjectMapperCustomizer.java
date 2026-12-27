@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.it.query.todo;
 
 import com.damdamdeo.pulse.extension.core.Description;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.TodoView;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.Sensitive;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.quarkus.jackson.JsonMapperBuilderCustomizer;
@@ -22,11 +22,11 @@ public class TodoObjectMapperCustomizer implements JsonMapperBuilderCustomizer {
     public static ObjectMapper internal(final JsonMapper.Builder builder) {
         Objects.requireNonNull(builder);
         builder.addMixIn(Description.class, DescriptionMixin.class)
-                .addMixIn(TodoProjection.class, TodoProjectionMixin.class);
+                .addMixIn(TodoView.class, TodoViewMixin.class);
         return builder.build();
     }
 
-    public abstract static class TodoProjectionMixin {
+    public abstract static class TodoViewMixin {
 
         @JsonIgnore
         public abstract boolean isInProgress();

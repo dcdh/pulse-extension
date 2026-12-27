@@ -5,7 +5,6 @@ import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.event.TodoItemAdded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.query.TodoChecklistEntity;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.query.runtime.EventCounterException;
 import com.damdamdeo.pulse.extension.query.runtime.JdbcEventCounter;
 import io.quarkus.test.QuarkusExtensionTest;
@@ -33,7 +32,7 @@ class JdbcEventCounterTest {
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(StubPassphraseProvider.class,
-                    TodoProjection.class, TodoChecklistEntity.class, EventTestRepository.class))
+                    TodoView.class, TodoChecklistEntity.class, EventTestRepository.class))
             .withConfigurationResource("application.properties");
 
     @Inject
@@ -61,11 +60,11 @@ class JdbcEventCounterTest {
                     BOB);
         }
         {
-            final TodoChecklist todoChecklist = new TodoChecklist(
+            final TodoChecklistAggregateRoot todoChecklist = new TodoChecklistAggregateRoot(
                     TodoChecklistId.USER_1_TODO_1_1,
-                    "Implement Projection feature");
+                    new Description("Implement Projection feature"));
             eventTestRepository.insert(
-                    new TodoItemAdded("Implement Projection feature"),
+                    new TodoItemAdded(new Description("Implement Projection feature")),
                     todoChecklist,
                     todoChecklist.ownedBy(),
                     ALICE);
@@ -83,11 +82,11 @@ class JdbcEventCounterTest {
                     BOB);
         }
         {
-            final TodoChecklist todoChecklist = new TodoChecklist(
+            final TodoChecklistAggregateRoot todoChecklist = new TodoChecklistAggregateRoot(
                     TodoChecklistId.USER_1_TODO_2_1,
-                    "Go see family");
+                    new Description("Go see family"));
             eventTestRepository.insert(
-                    new TodoItemAdded("Go see family"),
+                    new TodoItemAdded(new Description("Go see family")),
                     todoChecklist,
                     todoChecklist.ownedBy(),
                     BOB);

@@ -1,23 +1,24 @@
 package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.View;
+import com.damdamdeo.pulse.extension.core.ViewId;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record MultipleResult<A extends AggregateId, P extends Projection<A>>(
-        List<P> projections) implements Result<A, P> {
+public record MultipleResult<A extends AggregateId, V extends View<A>>(List<V> views) implements Result<A, V> {
 
     public MultipleResult {
-        Objects.requireNonNull(projections);
+        Objects.requireNonNull(views);
     }
 
     @Override
-    public Set<ProjectionId<A>> projectionIds() {
-        return projections.stream()
-                .map(Projection::id)
+    public Set<ViewId<A>> projectionIds() {
+        return views.stream()
+                .map(View::id)
                 .collect(Collectors.toSet());
     }
 }

@@ -52,14 +52,14 @@ class PulseExtensionResourceTest {
                 .body("aggregateRoots", hasItems(
                         "U000001|UserAggregateRoot|0|U000001|U000001",
                         "U000001-T000001|TodoAggregateRoot|0|U000001|U000001",
-                        "U000001-T000001-CL000001|TodoChecklist|0|U000001|U000001-T000001"
+                        "U000001-T000001-CL000001|TodoChecklistAggregateRoot|0|U000001|U000001-T000001"
                 ))
                 // events
                 .body("events", hasSize(3))
                 .body("events", hasItems(
-                        "U000001-T000001-CL000001|TodoChecklist|0|TodoItemAdded|U000001|U000001-T000001",
+                        "U000001|UserAggregateRoot|0|UserRegistered|U000001|U000001",
                         "U000001-T000001|TodoAggregateRoot|0|NewTodoCreated|U000001|U000001",
-                        "U000001|UserAggregateRoot|0|UserRegistered|U000001|U000001"
+                        "U000001-T000001-CL000001|TodoChecklistAggregateRoot|0|TodoItemAdded|U000001|U000001-T000001"
                 ))
                 // vaultKeys
                 .body("vaultKeys", hasSize(2))
@@ -127,14 +127,14 @@ class PulseExtensionResourceTest {
 
         // When && Then
         given()
-                .when().get("/pulse-extension/failingProjectionQuery")
+                .when().get("/pulse-extension/failingViewQuery")
                 .then()
                 .log().all()
                 .statusCode(403)
                 .body("status", equalTo(403))
                 .body("title", equalTo("Forbidden"))
                 .body("detail", equalTo("com.damdamdeo.pulse.extension.core.UnauthorizedException"))
-                .body("instance", equalTo("/pulse-extension/failingProjectionQuery"));
+                .body("instance", equalTo("/pulse-extension/failingViewQuery"));
     }
 
     private String getAccessToken() {

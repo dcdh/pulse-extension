@@ -1,12 +1,12 @@
 package com.damdamdeo.pulse.extension.core.job;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.AggregateRoot;
-import com.damdamdeo.pulse.extension.core.Checkable;
-import com.damdamdeo.pulse.extension.core.View;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
-import com.damdamdeo.pulse.extension.core.query.*;
+import com.damdamdeo.pulse.extension.core.query.Input;
+import com.damdamdeo.pulse.extension.core.query.MultiplePageableResult;
+import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
+import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
@@ -16,19 +16,19 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.logging.Logger;
 
-public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input, P extends Projection<K>, R extends MultiplePageableResult<K, P>,
-        C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View> {
+public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input, V extends View<K>, R extends MultiplePageableResult<K, V>,
+        C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable> {
 
     final Logger LOGGER = Logger.getLogger(this.getClass().getName());
 
     private final JobUnblockingLockManager jobUnblockingLockManager;
     private final ExecutionContextOverloader executionContextOverloader;
-    private final PaginatedResultQueryUseCase<K, I, P, R> queryUseCase;
+    private final PaginatedResultQueryUseCase<K, I, V, R> queryUseCase;
     private final WriteUseCase<K, C, A, T, V> writeUseCase;
 
     protected SimpleScheduledJob(final JobUnblockingLockManager jobUnblockingLockManager,
                                  final ExecutionContextOverloader executionContextOverloader,
-                                 final PaginatedResultQueryUseCase<K, I, P, R> queryUseCase,
+                                 final PaginatedResultQueryUseCase<K, I, V, R> queryUseCase,
                                  final WriteUseCase<K, C, A, T, V> writeUseCase) {
         this.jobUnblockingLockManager = Objects.requireNonNull(jobUnblockingLockManager);
         this.executionContextOverloader = Objects.requireNonNull(executionContextOverloader);
@@ -43,8 +43,8 @@ public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input,
                     () -> {
                         try {
                             LOGGER.info("Starting job %s".formatted(jobName));
-                            final Set<ProjectionId<K>> firstPageExecution = new HashSet<>();
-                            final Set<ProjectionId<K>> secondPageExecution = new HashSet<>();
+                            final Set<ViewId<K>> firstPageExecution = new HashSet<>();
+                            final Set<ViewId<K>> secondPageExecution = new HashSet<>();
                             executionContextOverloader.overload(jobName);
                             IncrementStrategy incrementStrategy = IncrementStrategy.UNKNOWN;
                             boolean hasMore = true;
@@ -71,8 +71,8 @@ public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input,
                                     case UNKNOWN, KEEP_ZERO_PAGINATION -> 0;
                                     case INCREMENT_PAGINATION -> currentPage + 1;
                                 };
-                                for (final P projection : executed.projections()) {
-                                    final C command = process(projection);
+                                for (final V view : executed.views()) {
+                                    final C command = process(view);
                                     try {
                                         writeUseCase.execute(command);
                                     } catch (final WriteUseCaseException exception) {
@@ -98,7 +98,7 @@ public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input,
 
     protected abstract I input();
 
-    protected abstract C process(P projection);
+    protected abstract C process(V view);
 
     protected abstract ChunkSize chunkSize();
 

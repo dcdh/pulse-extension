@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.core.query.permission;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ public final class OrPermission<A extends AggregateId> implements CompositePermi
     }
 
     @Override
-    public boolean allow(final ProjectionId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
+    public boolean allow(final ViewId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
             throws QueryUseCaseException {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(permissionExecutionContext);

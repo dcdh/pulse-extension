@@ -2,8 +2,8 @@ package com.damdamdeo.pulse.extension.query.deployment;
 
 import com.damdamdeo.pulse.extension.common.deployment.items.ValidationErrorBuildItem;
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
-import com.damdamdeo.pulse.extension.core.query.Projection;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import org.jboss.jandex.*;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 public final class ValidationProcessor {
 
-    private static final DotName PROJECTION = DotName.createSimple(Projection.class);
+    private static final DotName VIEW = DotName.createSimple(View.class);
     private static final DotName AGGREGATE_ID = DotName.createSimple(AggregateId.class);
     private static final DotName COLLECTION = DotName.createSimple(Collection.class);
     private static final Set<DotName> COLLECTION_TYPES = Set.of(
@@ -25,54 +25,53 @@ public final class ValidationProcessor {
     );
 
     @BuildStep
-    List<ValidationErrorBuildItem> validateProjectionChildren(
-            final CombinedIndexBuildItem combinedIndexBuildItem) {
+    List<ValidationErrorBuildItem> validateViewChildren(final CombinedIndexBuildItem combinedIndexBuildItem) {
         final IndexView index = combinedIndexBuildItem.getIndex();
-        final Set<DotName> projections = index.getAllKnownImplementations(PROJECTION)
+        final Set<DotName> views = index.getAllKnownImplementations(VIEW)
                 .stream()
                 .map(ClassInfo::name)
                 .collect(Collectors.toSet());
-        projections.add(PROJECTION);
+        views.add(VIEW);
         final Set<DotName> aggregateIds = index.getAllKnownImplementations(AGGREGATE_ID)
                 .stream()
                 .map(ClassInfo::name)
                 .collect(Collectors.toSet());
         aggregateIds.add(AGGREGATE_ID);
         final List<ValidationErrorBuildItem> errors = new ArrayList<>();
-        for (final ClassInfo projection : index.getAllKnownImplementations(PROJECTION)) {
-            validateProjection(
+        for (final ClassInfo view : index.getAllKnownImplementations(VIEW)) {
+            validateView(
                     index,
-                    projections,
+                    views,
                     aggregateIds,
-                    projection,
+                    view,
                     new HashSet<>(),
-                    projection.name().toString(),
+                    view.name().toString(),
                     errors
             );
         }
         return errors;
     }
 
-    private void validateProjection(
+    private void validateView(
             final IndexView index,
-            final Set<DotName> projections,
+            final Set<DotName> views,
             final Set<DotName> aggregateIds,
-            final ClassInfo projection,
+            final ClassInfo view,
             final Set<DotName> visited,
             final String path,
             final List<ValidationErrorBuildItem> errors) {
-        if (!visited.add(projection.name())) {
+        if (!visited.add(view.name())) {
             return;
         }
 
         /*
          * Support des records
          */
-        if (projection.isRecord()) {
-            for (final RecordComponentInfo component : projection.recordComponents()) {
+        if (view.isRecord()) {
+            for (final RecordComponentInfo component : view.recordComponents()) {
                 validateType(
                         index,
-                        projections,
+                        views,
                         aggregateIds,
                         component.type(),
                         visited,
@@ -86,14 +85,14 @@ public final class ValidationProcessor {
         /*
          * Support classes classiques
          */
-        for (final FieldInfo field : projection.fields()) {
-            // Compiler-generated captures and class constants are not projection properties.
+        for (final FieldInfo field : view.fields()) {
+            // Compiler-generated captures and class constants are not view properties.
             if (java.lang.reflect.Modifier.isStatic(field.flags()) || (field.flags() & 0x1000) != 0) {
                 continue;
             }
             validateType(
                     index,
-                    projections,
+                    views,
                     aggregateIds,
                     field.type(),
                     visited,
@@ -105,7 +104,7 @@ public final class ValidationProcessor {
 
     private void validateType(
             final IndexView index,
-            final Set<DotName> projections,
+            final Set<DotName> views,
             final Set<DotName> aggregateIds,
             final Type type,
             final Set<DotName> visited,
@@ -117,7 +116,7 @@ public final class ValidationProcessor {
             case ARRAY:
                 validateValueType(
                         index,
-                        projections,
+                        views,
                         aggregateIds,
                         type.asArrayType().constituent(),
                         visited,
@@ -134,7 +133,7 @@ public final class ValidationProcessor {
                     if (!parameterizedType.arguments().isEmpty()) {
                         validateValueType(
                                 index,
-                                projections,
+                                views,
                                 aggregateIds,
                                 parameterizedType.arguments().getFirst(),
                                 visited,
@@ -149,7 +148,7 @@ public final class ValidationProcessor {
                  */
                 validateValueType(
                         index,
-                        projections,
+                        views,
                         aggregateIds,
                         type,
                         visited,
@@ -160,7 +159,7 @@ public final class ValidationProcessor {
             case CLASS:
                 validateValueType(
                         index,
-                        projections,
+                        views,
                         aggregateIds,
                         type,
                         visited,
@@ -175,7 +174,7 @@ public final class ValidationProcessor {
 
     private void validateValueType(
             final IndexView index,
-            final Set<DotName> projections,
+            final Set<DotName> views,
             final Set<DotName> aggregateIds,
             final Type type,
             final Set<DotName> visited,
@@ -224,13 +223,13 @@ public final class ValidationProcessor {
         }
 
         /*
-         * Projections and record value objects
+         * views and record value objects
          */
-        if (projections.contains(name) || (classInfo != null && classInfo.isRecord())) {
+        if (views.contains(name) || (classInfo != null && (classInfo.isRecord() || classInfo.isInterface()))) {
             if (classInfo != null) {
-                validateProjection(
+                validateView(
                         index,
-                        projections,
+                        views,
                         aggregateIds,
                         classInfo,
                         new HashSet<>(visited),
@@ -243,10 +242,10 @@ public final class ValidationProcessor {
         errors.add(
                 new ValidationErrorBuildItem(
                         new IllegalStateException(
-                                "Invalid projection property '" + path
+                                "Invalid view property '" + path
                                         + "'. Type '"
                                         + name
-                                        + "' must be a record or implement Projection or AggregateId or ExecutedBy."
+                                        + "' must be an interface, a record or implement View or AggregateId or ExecutedBy."
                         )
                 )
         );

@@ -1,6 +1,6 @@
 ---
 name: query-module
-description: Work on the Pulse Query Quarkus extension or integrate it into an application, including query runtime adapters, projection validation, generated guards, caching, GDPR serialization, file queries, and query integration tests.
+description: Work on the Pulse Query Quarkus extension or integrate it into an application, including query runtime adapters, view validation, generated guards, caching, GDPR serialization, file queries, and query integration tests.
 ---
 
 # Query module

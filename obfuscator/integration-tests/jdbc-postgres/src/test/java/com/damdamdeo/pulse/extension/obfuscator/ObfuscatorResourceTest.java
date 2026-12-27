@@ -39,7 +39,7 @@ class ObfuscatorResourceTest {
     @Order(3)
     @Test
     void shouldObfuscateUsingObfuscatedAnnotation() {
-        given().when().get("/obfuscator/annotatedProjection")
+        given().when().get("/obfuscator/annotatedView")
                 .then()
                 .log().all()
                 .statusCode(200)

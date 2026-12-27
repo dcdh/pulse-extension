@@ -18,11 +18,11 @@ public class CreationalWorkflow {
 
     private final UserRegistrationWriteUseCase userRegistrationWriteUseCase;
     private final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler;
-    private final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
+    private final CommandHandler<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler;
 
     public CreationalWorkflow(final UserRegistrationWriteUseCase userRegistrationWriteUseCase,
                               final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler,
-                              final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
+                              final CommandHandler<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
         this.userRegistrationWriteUseCase = Objects.requireNonNull(userRegistrationWriteUseCase);
         this.todoCommandHandler = Objects.requireNonNull(todoCommandHandler);
         this.todoChecklistCommandHandler = Objects.requireNonNull(todoChecklistCommandHandler);
@@ -30,7 +30,7 @@ public class CreationalWorkflow {
 
     public TodoAggregateRoot execute(final InitialiserCommand initialiserCommand) throws WriteUseCaseException {
         Objects.requireNonNull(initialiserCommand);
-        final WriteResult<UserId, User> user = userRegistrationWriteUseCase.execute(new RegisterUser());
+        final WriteResult<UserId, UserView> user = userRegistrationWriteUseCase.execute(new RegisterUser());
         LOGGER.info("User registered : {}", user);
 
         try {
@@ -38,8 +38,8 @@ public class CreationalWorkflow {
                     new CreateTodo(new Description("lorem ipsum"), Owner.USER_1), DuplicateTodoException::new);
             LOGGER.info("Todo created : {}", todoCreated);
 
-            final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistAdded = todoChecklistCommandHandler.handle(sequenceNumber -> new TodoChecklistId(todoCreated.id(), sequenceNumber),
-                    new AddNewTodoItem(todoCreated.id(), "Make it works !"), DuplicateTodoChecklistException::new);
+            final Handled<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistAdded = todoChecklistCommandHandler.handle(sequenceNumber -> new TodoChecklistId(todoCreated.id(), sequenceNumber),
+                    new AddNewTodoItem(todoCreated.id(), new Description("Make it works !")), DuplicateTodoChecklistException::new);
             LOGGER.info("TodoChecklist added : {}", todoChecklistAdded);
             return todoCreated.aggregateRoot();
         } catch (final CommandException exception) {

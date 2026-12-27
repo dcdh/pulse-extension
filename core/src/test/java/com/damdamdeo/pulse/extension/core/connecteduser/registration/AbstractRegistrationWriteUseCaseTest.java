@@ -1,9 +1,9 @@
 package com.damdamdeo.pulse.extension.core.connecteduser.registration;
 
-import com.damdamdeo.pulse.extension.core.User;
 import com.damdamdeo.pulse.extension.core.UserAggregateRoot;
 import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
+import com.damdamdeo.pulse.extension.core.UserView;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.RegisterUser;
@@ -55,11 +55,12 @@ class AbstractRegistrationWriteUseCaseTest {
         when(commandHandler.handle(any(Function.class), eq(command), any())).thenReturn(user);
 
         // When
-        final WriteResult<UserId, User> result = useCase.execute(command);
+        final WriteResult<UserId, UserView> result = useCase.execute(command);
 
         // Then
         assertAll(
-                () -> assertEquals(new WriteResult<>(user.aggregateRoot(), user.id(), List.of()), result),
+                () -> assertEquals(new WriteResult<>(UserView.newBuilder().with(user.aggregateRoot()).build(),
+                        user.id(), List.of()), result),
                 () -> verify(connectionIdentifierProvider).provide(),
                 () -> verify(commandHandler).handle(any(Function.class), eq(command), any()),
                 () -> verify(connectionIdentifierRepository)

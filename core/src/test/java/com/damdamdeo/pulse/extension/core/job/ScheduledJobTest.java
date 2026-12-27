@@ -41,19 +41,19 @@ class ScheduledJobTest {
     private ExecutionContextOverloader executionContextOverloader;
 
     @Mock
-    private PaginatedResultQueryUseCase<TestId, TestInput, TestProjection, MultiplePageableResult<TestId, TestProjection>> queryUseCase;
+    private PaginatedResultQueryUseCase<TestId, TestInput, TestView, MultiplePageableResult<TestId, TestView>> queryUseCase;
 
     @Mock
-    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, TodoView> writeUseCase;
+    private WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, TestView> writeUseCase;
 
     @Mock
     private ResultProcessor resultProcessor;
 
     @Mock
-    private MultiplePageableResult<TestId, TestProjection> firstResult;
+    private MultiplePageableResult<TestId, TestView> firstResult;
 
     @Mock
-    private MultiplePageableResult<TestId, TestProjection> secondResult;
+    private MultiplePageableResult<TestId, TestView> secondResult;
 
     private TestScheduledJob scheduledJob;
 
@@ -69,16 +69,16 @@ class ScheduledJobTest {
         // given
         final TestCommand firstCommand = new TestCommand(new TestId("first"));
         final TestCommand secondCommand = new TestCommand(new TestId("second"));
-        final TestProjection firstProjection = new TestProjection(ProjectionId.from(firstCommand.aggregateId()));
-        final TestProjection secondProjection = new TestProjection(ProjectionId.from(secondCommand.aggregateId()));
+        final TestView firstView = new TestView(ViewId.from(firstCommand.aggregateId()));
+        final TestView secondView = new TestView(ViewId.from(secondCommand.aggregateId()));
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size()))).willReturn(firstResult);
         given(firstResult.projectionIds()).willReturn(Set.of(
-                ProjectionId.from(firstCommand.aggregateId()),
-                ProjectionId.from(secondCommand.aggregateId())));
-        given(firstResult.projections()).willReturn(List.of(firstProjection, secondProjection));
-        given(resultProcessor.process(firstProjection)).willReturn(firstCommand);
-        given(resultProcessor.process(secondProjection)).willReturn(secondCommand);
+                ViewId.from(firstCommand.aggregateId()),
+                ViewId.from(secondCommand.aggregateId())));
+        given(firstResult.views()).willReturn(List.of(firstView, secondView));
+        given(resultProcessor.process(firstView)).willReturn(firstCommand);
+        given(resultProcessor.process(secondView)).willReturn(secondCommand);
         given(firstResult.hasNext()).willReturn(false);
 
         // when
@@ -95,9 +95,9 @@ class ScheduledJobTest {
         );
         inOrder.verify(executionContextOverloader).overload(JOB_NAME);
         inOrder.verify(queryUseCase).execute(INPUT, new Pagination(0, CHUNK_SIZE.size()));
-        inOrder.verify(resultProcessor).process(firstProjection);
+        inOrder.verify(resultProcessor).process(firstView);
         inOrder.verify(writeUseCase).execute(firstCommand);
-        inOrder.verify(resultProcessor).process(secondProjection);
+        inOrder.verify(resultProcessor).process(secondView);
         inOrder.verify(writeUseCase).execute(secondCommand);
         inOrder.verify(executionContextOverloader).clean(JOB_NAME);
     }
@@ -107,19 +107,19 @@ class ScheduledJobTest {
         // given
         final TestCommand firstCommand = new TestCommand(new TestId("first"));
         final TestCommand secondCommand = new TestCommand(new TestId("second"));
-        final TestProjection firstProjection = new TestProjection(ProjectionId.from(firstCommand.aggregateId()));
-        final TestProjection secondProjection = new TestProjection(ProjectionId.from(secondCommand.aggregateId()));
+        final TestView firstView = new TestView(ViewId.from(firstCommand.aggregateId()));
+        final TestView secondView = new TestView(ViewId.from(secondCommand.aggregateId()));
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size())))
                 .willReturn(firstResult, secondResult);
         given(firstResult.projectionIds()).willReturn(Set.of(
-                ProjectionId.from(firstCommand.aggregateId())));
+                ViewId.from(firstCommand.aggregateId())));
         given(secondResult.projectionIds()).willReturn(Set.of(
-                ProjectionId.from(secondCommand.aggregateId())));
-        given(firstResult.projections()).willReturn(List.of(firstProjection));
-        given(secondResult.projections()).willReturn(List.of(secondProjection));
-        given(resultProcessor.process(firstProjection)).willReturn(firstCommand);
-        given(resultProcessor.process(secondProjection)).willReturn(secondCommand);
+                ViewId.from(secondCommand.aggregateId())));
+        given(firstResult.views()).willReturn(List.of(firstView));
+        given(secondResult.views()).willReturn(List.of(secondView));
+        given(resultProcessor.process(firstView)).willReturn(firstCommand);
+        given(resultProcessor.process(secondView)).willReturn(secondCommand);
         given(firstResult.hasNext()).willReturn(true);
         given(secondResult.hasNext()).willReturn(false);
 
@@ -163,8 +163,8 @@ class ScheduledJobTest {
         // given
         final TestCommand failingCommand = new TestCommand(new TestId("failing"));
         final TestCommand ignoredCommand = new TestCommand(new TestId("ignored"));
-        final TestProjection failingProjection = new TestProjection(ProjectionId.from(failingCommand.aggregateId()));
-        final TestProjection ignoredProjection = new TestProjection(ProjectionId.from(ignoredCommand.aggregateId()));
+        final TestView failingView = new TestView(ViewId.from(failingCommand.aggregateId()));
+        final TestView ignoredView = new TestView(ViewId.from(ignoredCommand.aggregateId()));
         final WriteUseCaseException useCaseException = new WriteUseCaseException(
                 new RuntimeException("domain failure"),
                 WriteUseCaseExceptionCode.BUSINESS_FAILURE
@@ -173,10 +173,10 @@ class ScheduledJobTest {
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size())))
                 .willReturn(firstResult);
         given(firstResult.projectionIds()).willReturn(Set.of(
-                ProjectionId.from(failingCommand.aggregateId()),
-                ProjectionId.from(ignoredCommand.aggregateId())));
-        given(firstResult.projections()).willReturn(List.of(failingProjection, ignoredProjection));
-        given(resultProcessor.process(failingProjection)).willReturn(failingCommand);
+                ViewId.from(failingCommand.aggregateId()),
+                ViewId.from(ignoredCommand.aggregateId())));
+        given(firstResult.views()).willReturn(List.of(failingView, ignoredView));
+        given(resultProcessor.process(failingView)).willReturn(failingCommand);
         given(writeUseCase.execute(failingCommand)).willThrow(useCaseException);
 
         // when
@@ -240,7 +240,7 @@ class ScheduledJobTest {
     public record TestInput() implements Input {
     }
 
-    public record TestProjection(ProjectionId<TestId> id) implements Projection<TestId> {
+    public record TestView(ViewId<TestId> id) implements View<TestId> {
 
         @Override
         public List<String> actions() {
@@ -283,27 +283,26 @@ class ScheduledJobTest {
 
     public interface ResultProcessor {
 
-        TestCommand process(TestProjection result);
+        TestCommand process(TestView result);
     }
 
     public static final class TestScheduledJob extends SimpleScheduledJob<
             TestId,
             TestInput,
-            TestProjection,
-            MultiplePageableResult<TestId, TestProjection>,
+            TestView,
+            MultiplePageableResult<TestId, TestView>,
             TestCommand,
             TestAggregate,
-            TestCheckable,
-            TodoView> {
+            TestCheckable> {
 
         private final ResultProcessor resultProcessor;
 
         public TestScheduledJob(
                 final JobUnblockingLockManager jobUnblockingLockManager,
                 final ExecutionContextOverloader executionContextOverloader,
-                final PaginatedResultQueryUseCase<TestId, TestInput, TestProjection,
-                        MultiplePageableResult<TestId, TestProjection>> queryUseCase,
-                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, TodoView> writeUseCase,
+                final PaginatedResultQueryUseCase<TestId, TestInput, TestView,
+                        MultiplePageableResult<TestId, TestView>> queryUseCase,
+                final WriteUseCase<TestId, TestCommand, TestAggregate, TestCheckable, TestView> writeUseCase,
                 final ResultProcessor resultProcessor) {
             super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, writeUseCase);
             this.resultProcessor = resultProcessor;
@@ -315,9 +314,9 @@ class ScheduledJobTest {
         }
 
         @Override
-        protected TestCommand process(final TestProjection projection) {
-            Objects.requireNonNull(projection);
-            return resultProcessor.process(projection);
+        protected TestCommand process(final TestView view) {
+            Objects.requireNonNull(view);
+            return resultProcessor.process(view);
         }
 
         @Override

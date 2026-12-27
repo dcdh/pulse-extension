@@ -27,7 +27,7 @@ public class TodoEndpoint {
     @GET
     @Path("/done")
     public List<TodoDTO> listDoneTodos() throws QueryUseCaseException {
-        return listDoneTodosQueryUseCase.execute(new ListDoneTodos(), Pagination.all()).projections().stream()
+        return listDoneTodosQueryUseCase.execute(new ListDoneTodos(), Pagination.all()).views().stream()
                 .map(TodoDTO::new)
                 .toList();
     }

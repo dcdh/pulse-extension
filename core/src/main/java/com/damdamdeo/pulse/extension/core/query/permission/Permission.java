@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.core.query.permission;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 // define a priority to avoid unnecessary computing.
@@ -10,5 +10,5 @@ import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 // will do a lot of processing, so ROLE-based must be checked first.
 public sealed interface Permission<A extends AggregateId> permits CompositePermission {
 
-    boolean allow(ProjectionId<A> projectionId, PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException;
+    boolean allow(ViewId<A> projectionId, PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException;
 }

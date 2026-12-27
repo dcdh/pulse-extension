@@ -2,7 +2,7 @@ package com.damdamdeo.pulse.extension.query.runtime.serialization;
 
 import com.damdamdeo.pulse.extension.common.runtime.serialization.CommonObjectMapperCustomizer;
 import com.damdamdeo.pulse.extension.core.UserId;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.JacksonException;
@@ -28,10 +28,10 @@ class ProjectionIdSerializationTest {
 
     @Test
     void shouldRoundTripRootProjectionIdUsingItsGenericType() throws Exception {
-        final ProjectionId<UserId> projectionId = ProjectionId.from(UserId.USER_1);
+        final ViewId<UserId> projectionId = ViewId.from(UserId.USER_1);
 
         final String json = objectMapper.writeValueAsString(projectionId);
-        final ProjectionId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {
+        final ViewId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {
         });
 
         assertAll(
@@ -41,11 +41,11 @@ class ProjectionIdSerializationTest {
 
     @Test
     void shouldPreserveProjectionIdDistinctFromLinkedAggregateId() throws Exception {
-        final String id = UserId.USER_1.id() + "-projection";
-        final ProjectionId<UserId> projectionId = ProjectionId.from(() -> id, UserId.USER_1);
+        final String id = UserId.USER_1.id() + "-view";
+        final ViewId<UserId> projectionId = ViewId.from(() -> id, UserId.USER_1);
 
         final String json = objectMapper.writeValueAsString(projectionId);
-        final ProjectionId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {
+        final ViewId<UserId> restored = objectMapper.readValue(json, new TypeReference<>() {
         });
 
         assertAll(
@@ -56,6 +56,6 @@ class ProjectionIdSerializationTest {
     @Test
     void shouldRejectProjectionIdWithoutConcreteGenericType() {
         assertThrows(JacksonException.class,
-                () -> objectMapper.readValue("{}", ProjectionId.class));
+                () -> objectMapper.readValue("{}", ViewId.class));
     }
 }

@@ -5,7 +5,7 @@ import com.damdamdeo.pulse.extension.core.ExecutionContext;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
@@ -16,7 +16,7 @@ import java.util.Set;
 public final class InExecutedBy<A extends AggregateId> implements CompositePermission<A> {
 
     @Override
-    public boolean allow(final ProjectionId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
+    public boolean allow(final ViewId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
             throws QueryUseCaseException {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(permissionExecutionContext);

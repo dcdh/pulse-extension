@@ -1,7 +1,7 @@
 package com.damdamdeo.pulse.extension.core.command;
 
 import com.damdamdeo.pulse.extension.core.AggregateIdGenerator;
-import com.damdamdeo.pulse.extension.core.TodoChecklist;
+import com.damdamdeo.pulse.extension.core.TodoChecklistAggregateRoot;
 import com.damdamdeo.pulse.extension.core.TodoChecklistCheckable;
 import com.damdamdeo.pulse.extension.core.TodoChecklistId;
 import com.damdamdeo.pulse.extension.core.event.Event;
@@ -11,10 +11,10 @@ import com.damdamdeo.pulse.extension.core.listener.OnStoredEventListener;
 
 import java.util.List;
 
-public final class TodoChecklistCommandHandler extends CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> {
+public final class TodoChecklistCommandHandler extends CommandHandler<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> {
 
     public TodoChecklistCommandHandler(final CommandHandlerRegistry commandHandlerRegistry,
-                                       final EventRepository<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> eventRepository,
+                                       final EventRepository<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> eventRepository,
                                        final Transaction transaction,
                                        final ExecutionContextProvider executionContextProvider,
                                        final List<OnStoredEventListener<TodoChecklistId, Event<TodoChecklistId>>> onStoredEventListeners,
@@ -24,8 +24,8 @@ public final class TodoChecklistCommandHandler extends CommandHandler<TodoCheckl
     }
 
     @Override
-    protected Class<TodoChecklist> getAggregateRootClass() {
-        return TodoChecklist.class;
+    protected Class<TodoChecklistAggregateRoot> getAggregateRootClass() {
+        return TodoChecklistAggregateRoot.class;
     }
 
     @Override

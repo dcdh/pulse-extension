@@ -28,7 +28,7 @@ Use this skill when creating or changing a domain aggregate, its aggregate ID, c
 - Have the aggregate root implement that interface and return its state through the interface accessors. The query DTO/projection should implement the same interface when it represents the same data shape. This lets mapping code depend on the shared contract instead of the concrete aggregate class.
 - Keep the interface as a read contract: do not put command handling, event application, persistence, or query-specific behavior on it.
 
-`Todo` is the example contract: `TodoAggregateRoot` implements it, and the query-side `TodoProjection` also implements it so the same accessors can be used for DTO mapping.
+`Todo` is the example contract: `TodoAggregateRoot` implements it, and the query-side `TodoView` also implements it so the same accessors can be used for DTO mapping.
 
 ```java
 public interface Todo {
@@ -84,7 +84,7 @@ public final class TodoAggregateRoot extends AggregateRoot<TodoId> implements To
 }
 ```
 
-The query-side example is `core/src/test/java/com/damdamdeo/pulse/extension/core/query/TodoProjection.java`; check its current shape and the corresponding DTO mapper before adding or changing shared accessors.
+The query-side example is `core/src/test/java/com/damdamdeo/pulse/extension/core/query/TodoView.java`; check its current shape and the corresponding DTO mapper before adding or changing shared accessors.
 
 ## Commands and events
 
@@ -159,11 +159,11 @@ import java.util.Collection;
 
 public interface TodoRepository {
 
-    void store(TodoProjection todoProjection);
+    void store(TodoView todoView);
 
-    TodoProjection getByTodoId(TodoId todoId);
+    TodoView getByTodoId(TodoId todoId);
 
-    Collection<TodoProjection> findAll();
+    Collection<TodoView> findAll();
 }
 ```
 
@@ -179,14 +179,14 @@ import com.damdamdeo.pulse.extension.core.TodoId;
 import java.util.List;
 import java.util.Objects;
 
-public record TodoProjection(ProjectionId<TodoId> projectionId,
-                             Description description,
-                             Status status,
-                             boolean important,
-                             List<TodoChecklistProjection> checklist,
-                             Owner owner) implements Projection<TodoId>, Todo {
+public record TodoView(ProjectionId<TodoId> projectionId,
+                       Description description,
+                       Status status,
+                       boolean important,
+                       List<TodoChecklistProjection> checklist,
+                       Owner owner) implements View<TodoId>, Todo {
 
-    public TodoProjection {
+    public TodoView {
         Objects.requireNonNull(projectionId);
         Objects.requireNonNull(description);
         Objects.requireNonNull(status);
@@ -194,8 +194,8 @@ public record TodoProjection(ProjectionId<TodoId> projectionId,
         Objects.requireNonNull(owner);
     }
 
-    public TodoProjection withStatus(final Status status) {
-        return new TodoProjection(projectionId, description, status, important, checklist, owner);
+    public TodoView withStatus(final Status status) {
+        return new TodoView(projectionId, description, status, important, checklist, owner);
     }
 
     @Override
@@ -226,7 +226,7 @@ import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.listener.AbstractOnStoredEventListener;
 import com.damdamdeo.pulse.extension.core.listener.OnStoredEventListenerException;
 import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.query.TodoView;
 import com.damdamdeo.pulse.extension.core.query.TodoRepository;
 
 import java.util.List;
@@ -245,9 +245,9 @@ public class NewTodoCreatedEventListener extends AbstractOnStoredEventListener<T
         Objects.requireNonNull(id);
         Objects.requireNonNull(aggregateVersion);
         Objects.requireNonNull(event);
-        final TodoProjection todoProjection = new TodoProjection(ProjectionId.from(id), new Description(event.description()),
+        final TodoView todoView = new TodoProjection(ProjectionId.from(id), new Description(event.description()),
                 Status.IN_PROGRESS, false, List.of(), event.owner());
-        todoRepository.store(todoProjection);
+        todoRepository.store(todoView);
     }
 
     @Override

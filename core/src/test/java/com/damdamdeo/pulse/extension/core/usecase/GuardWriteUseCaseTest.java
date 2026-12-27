@@ -54,7 +54,7 @@ class GuardWriteUseCaseTest {
     @Spy
     DistributedLockManager distributedLockManager = new DistributedLockManager() {
         @Override
-        public <K extends AggregateId, C extends Command<K>, V extends View> WriteResult<K, V> executeWithLock(
+        public <K extends AggregateId, C extends Command<K>, V extends View<K>> WriteResult<K, V> executeWithLock(
                 final C command, UseCaseExecutor<K, C, V> useCaseExecutor) throws LockingException, WriteUseCaseException {
             if (INPUT_LOCKING_EXCEPTION.equals(command)) {
                 throw new LockingException(new RuntimeException("BOOM"));

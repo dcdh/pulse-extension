@@ -2,13 +2,13 @@ package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.AggregateVersion;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.EventType;
 import com.damdamdeo.pulse.extension.core.event.Identifiable;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
-import com.damdamdeo.pulse.extension.core.query.Projection;
 import org.apache.commons.lang3.Validate;
 
 import java.util.Objects;
@@ -40,9 +40,9 @@ public record EncodedTraceIdentifiable(Source source,
         return eventType != null && aggregateVersion != null;
     }
 
-    public static EncodedTraceIdentifiable from(final Projection<?> projection, final ExecutedByHashed executedByHashed,
+    public static EncodedTraceIdentifiable from(final View<?> view, final ExecutedByHashed executedByHashed,
                                                 final ExecutedByEncoded executedByEncoded) {
-        return new EncodedTraceIdentifiable(Source.QUERY, projection.id().id(), projection.id().linkTo(), executedByHashed,
+        return new EncodedTraceIdentifiable(Source.QUERY, view.id().id(), view.id().linkTo(), executedByHashed,
                 executedByEncoded, null, null);
     }
 

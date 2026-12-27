@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.core.query;
 
-import com.damdamdeo.pulse.extension.core.ExecutionContext;
-import com.damdamdeo.pulse.extension.core.TodoCheckable;
-import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.UnauthorizedException;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
@@ -36,7 +33,7 @@ class GuardQueryUseCaseTest {
     private static final Input INPUT = new SampleInput();
 
     @Mock
-    SingleResult<TodoId, Projection<TodoId>> result;
+    SingleResult<TodoId, View<TodoId>> result;
 
     @Mock
     ExecutionContextProvider executionContextProvider;
@@ -48,12 +45,12 @@ class GuardQueryUseCaseTest {
     ExecutedByResolver executedByResolver;
 
     @Mock
-    SingleResultQueryUseCase<TodoId, Input, Projection<TodoId>, SingleResult<TodoId, Projection<TodoId>>> decorated;
+    SingleResultQueryUseCase<TodoId, Input, View<TodoId>, SingleResult<TodoId, View<TodoId>>> decorated;
 
     @Mock
     TraceAppender traceAppender;
 
-    private SingleResultGuardQueryUseCase<TodoId, Input, Projection<TodoId>, SingleResult<TodoId, Projection<TodoId>>> guardQuery;
+    private SingleResultGuardQueryUseCase<TodoId, Input, View<TodoId>, SingleResult<TodoId, View<TodoId>>> guardQuery;
 
     @BeforeEach
     void setUp() {
@@ -70,14 +67,14 @@ class GuardQueryUseCaseTest {
         when(decorated.traceabilityDetails()).thenReturn(TraceabilityDetails.INVOLVED_ONLY);
 
         // When
-        final SingleResult<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
+        final SingleResult<TodoId, View<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
                 () -> assertSame(result, executed),
                 () -> verify(decorated).execute(INPUT),
                 () -> verify(decorated).traceabilityDetails(),
-                () -> verify(traceAppender).append(INPUT, result.projections(), ExecutionStatus.SUCCESS,
+                () -> verify(traceAppender).append(INPUT, result.views(), ExecutionStatus.SUCCESS,
                         TraceabilityDetails.INVOLVED_ONLY)
         );
     }
@@ -92,14 +89,14 @@ class GuardQueryUseCaseTest {
         when(decorated.traceabilityDetails()).thenReturn(TraceabilityDetails.INVOLVED_ONLY);
 
         // When
-        final Result<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
+        final Result<TodoId, View<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
                 () -> assertSame(result, executed),
                 () -> verify(decorated).execute(INPUT),
                 () -> verify(decorated).traceabilityDetails(),
-                () -> verify(traceAppender).append(INPUT, result.projections(), ExecutionStatus.SUCCESS,
+                () -> verify(traceAppender).append(INPUT, result.views(), ExecutionStatus.SUCCESS,
                         TraceabilityDetails.INVOLVED_ONLY),
                 () -> verify(decorated).execute(any())
         );
@@ -115,14 +112,14 @@ class GuardQueryUseCaseTest {
         when(decorated.traceabilityDetails()).thenReturn(TraceabilityDetails.INVOLVED_ONLY);
 
         // When
-        final SingleResult<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
+        final SingleResult<TodoId, View<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
                 () -> assertSame(result, executed),
                 () -> verify(decorated).execute(INPUT),
                 () -> verify(decorated).traceabilityDetails(),
-                () -> verify(traceAppender).append(INPUT, result.projections(), ExecutionStatus.SUCCESS,
+                () -> verify(traceAppender).append(INPUT, result.views(), ExecutionStatus.SUCCESS,
                         TraceabilityDetails.INVOLVED_ONLY),
                 () -> verify(decorated).execute(any())
         );
@@ -135,7 +132,7 @@ class GuardQueryUseCaseTest {
         when(decorated.execute(INPUT)).thenReturn(result);
 
         // When
-        final SingleResult<TodoId, Projection<TodoId>> executed = guardQuery.execute(INPUT);
+        final SingleResult<TodoId, View<TodoId>> executed = guardQuery.execute(INPUT);
 
         // Then
         assertAll(
@@ -149,7 +146,7 @@ class GuardQueryUseCaseTest {
     @Test
     void shouldThrowUnauthorizedExceptionWhenNoAudienceAllowsAccess() throws QueryUseCaseException {
         // Given
-        doReturn(Set.of(ProjectionId.from(TodoId.USER_1_TODO_1))).when(result).projectionIds();
+        doReturn(Set.of(ViewId.from(TodoId.USER_1_TODO_1))).when(result).projectionIds();
         when(decorated.execute(INPUT)).thenReturn(result);
         final ExecutionContext executionContext = new ExecutionContext(
                 new ExecutedBy.ServiceAccount("backend"), Set.of("reader"));
@@ -168,7 +165,7 @@ class GuardQueryUseCaseTest {
                 () -> verify(decorated).traceabilityDetails(),
                 () -> verify(traceAppender).append(
                         INPUT,
-                        result.projections(),
+                        result.views(),
                         ExecutionStatus.FAILED_UNAUTHORIZED,
                         TraceabilityDetails.INVOLVED_ONLY
                 ),
@@ -188,7 +185,7 @@ class GuardQueryUseCaseTest {
         guardQuery.execute(INPUT);
 
         // Then
-        verify(traceAppender).append(INPUT, result.projections(), ExecutionStatus.SUCCESS,
+        verify(traceAppender).append(INPUT, result.views(), ExecutionStatus.SUCCESS,
                 TraceabilityDetails.INVOLVED_ONLY);
     }
 

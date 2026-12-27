@@ -3,8 +3,7 @@ package com.damdamdeo.pulse.extension.traceability.deployment;
 import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.traceability.*;
 import com.damdamdeo.pulse.extension.traceability.runtime.JdbcPostgresTraceRecorderRepository;
 import io.quarkus.test.QuarkusExtensionTest;
@@ -36,10 +35,14 @@ class DiskUsageTest {
     @Inject
     JdbcPostgresTraceRecorderRepository jdbcPostgresTraceRecorderRepository;
 
+    @Inject
+    ExecutionContextProvider executionContextProvider;
+
     @Test
     @Disabled
     void run() throws TraceRepositoryException {
         // Given
+        final ExecutionContext executionContext = executionContextProvider.provide();
         for (long execution = 0; execution < 50000; execution++) {
             final TraceRecorder traceRecorder = new TraceRecorder(
                     new TraceId(execution),
@@ -50,10 +53,38 @@ class DiskUsageTest {
                     new From("from"),
                     List.of(
                             EncodedTraceIdentifiable.from(
-                                    new TodoProjection(
-                                            ProjectionId.from(TodoId.USER_1_TODO_1),
-                                            new Description("lorem ipsum"),
-                                            Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of()),
+                                    TodoView.newBuilder().with(new Todo() {
+                                                @Override
+                                                public TodoId todoId() {
+                                                    return TodoId.USER_1_TODO_1;
+                                                }
+
+                                                @Override
+                                                public Description description() {
+                                                    return new Description("lorem ipsum");
+                                                }
+
+                                                @Override
+                                                public Status status() {
+                                                    return Status.IN_PROGRESS;
+                                                }
+
+                                                @Override
+                                                public boolean important() {
+                                                    return false;
+                                                }
+
+                                                @Override
+                                                public boolean isInProgress() {
+                                                    return true;
+                                                }
+
+                                                @Override
+                                                public Owner owner() {
+                                                    return Owner.USER_1;
+                                                }
+                                            })
+                                            .build(executionContext),
                                     new ExecutedByHashed("EU:alice-hashed"),
                                     new ExecutedByEncoded("EU:aliceEncoded", TodoAggregateRoot.OWNED_BY_USER_1))));
 

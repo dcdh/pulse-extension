@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.core.usecase.permission;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.ExecutionContext;
-import com.damdamdeo.pulse.extension.core.TodoChecklistId;
-import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.AddNewTodoItem;
 import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
@@ -58,7 +55,7 @@ class InExecutedByTest {
 
         // When
         final boolean allowed = new InExecutedBy<TodoChecklistId, AddNewTodoItem>().allow(TodoChecklistId.USER_1_TODO_1_1,
-                new AddNewTodoItem(TodoId.USER_1_TODO_1, "lorem ipsum"), permissionExecutionContext);
+                new AddNewTodoItem(TodoId.USER_1_TODO_1, new Description("lorem ipsum")), permissionExecutionContext);
 
         // Then
         assertAll(
@@ -86,7 +83,7 @@ class InExecutedByTest {
 
         // When
         final boolean allowed = new InExecutedBy<TodoChecklistId, AddNewTodoItem>().allow(TodoChecklistId.USER_1_TODO_1_1,
-                new AddNewTodoItem(TodoId.USER_1_TODO_1, "lorem ipsum"), permissionExecutionContext);
+                new AddNewTodoItem(TodoId.USER_1_TODO_1, new Description("lorem ipsum")), permissionExecutionContext);
 
         // Then
         assertAll(
@@ -112,7 +109,7 @@ class InExecutedByTest {
 
         // When
         new InExecutedBy<TodoChecklistId, AddNewTodoItem>().allow(TodoChecklistId.USER_1_TODO_1_1,
-                new AddNewTodoItem(TodoId.USER_1_TODO_1, "lorem ipsum"), permissionExecutionContext);
+                new AddNewTodoItem(TodoId.USER_1_TODO_1, new Description("lorem ipsum")), permissionExecutionContext);
 
         // Then
         assertAll(
@@ -138,7 +135,7 @@ class InExecutedByTest {
         final WriteUseCaseException exception = assertThrows(
                 WriteUseCaseException.class,
                 () -> new InExecutedBy<TodoChecklistId, AddNewTodoItem>().allow(TodoChecklistId.USER_1_TODO_1_1,
-                        new AddNewTodoItem(TodoId.USER_1_TODO_1, "lorem ipsum"), permissionExecutionContext));
+                        new AddNewTodoItem(TodoId.USER_1_TODO_1, new Description("lorem ipsum")), permissionExecutionContext));
 
         // Then
         assertSame(cause, exception.getCause());

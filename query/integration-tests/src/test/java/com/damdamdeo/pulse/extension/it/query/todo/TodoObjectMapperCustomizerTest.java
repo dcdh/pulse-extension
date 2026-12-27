@@ -5,9 +5,6 @@ import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.Status;
 import com.damdamdeo.pulse.extension.core.encryption.*;
 import com.damdamdeo.pulse.extension.core.hashing.Hasher;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.query.runtime.PulseQueryConfig;
 import com.damdamdeo.pulse.extension.query.runtime.gdpr.EncryptionModuleCustomizer;
 import com.damdamdeo.pulse.extension.query.runtime.serialization.ProjectionIdObjectMapperCustomizer;
@@ -55,6 +52,9 @@ class TodoObjectMapperCustomizerTest {
 
     @Mock
     Hasher hasher;
+
+    @Mock
+    ExecutionContext executionContext;
 
     private ObjectMapper objectMapper;
 
@@ -121,19 +121,45 @@ class TodoObjectMapperCustomizerTest {
         // Given
         stubEncryption();
         stubDecryption();
-        final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
-                DESCRIPTION, Status.IN_PROGRESS, true,
-                List.of(new TodoChecklistProjection(TodoChecklistId.USER_1_TODO_1_1, new Description("Checklist"), List.of())),
-                new Owner(UserId.USER_2), List.of());
+        final TodoView todoView = TodoView.newBuilder().with(new Todo() {
+            @Override
+            public TodoId todoId() {
+                return TodoId.USER_1_TODO_1;
+            }
+
+            @Override
+            public Description description() {
+                return DESCRIPTION;
+            }
+
+            @Override
+            public Status status() {
+                return Status.IN_PROGRESS;
+            }
+
+            @Override
+            public boolean important() {
+                return true;
+            }
+
+            @Override
+            public boolean isInProgress() {
+                return false;
+            }
+
+            @Override
+            public Owner owner() {
+                return Owner.USER_2;
+            }
+        }).build(executionContext);
 
         // When
-        final String json = objectMapper.writeValueAsString(projection);
-        final TodoProjection restored = objectMapper.readValue(json,
-                TodoProjection.class);
+        final String json = objectMapper.writeValueAsString(todoView);
+        final TodoView restored = objectMapper.readValue(json, TodoView.class);
 
         // Then
         assertAll(
-                () -> assertEquals(projection, restored),
+                () -> assertEquals(todoView, restored),
                 () -> assertEquals(objectMapper.readTree(JSON), objectMapper.readTree(json).get("description")),
                 () -> assertFalse(json.contains(DESCRIPTION.description())),
                 () -> verifyNoInteractions(hasher));

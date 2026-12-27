@@ -14,7 +14,7 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+public abstract class AbstractRegistrationWriteUseCase<K extends AggregateId, C extends CreationalCommand<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View<K>>
         implements WriteUseCase<K, C, A, T, V> {
 
     private final CommandHandler<A, T, K> commandHandler;

@@ -1,22 +1,21 @@
 package com.damdamdeo.pulse.extension.it.api.todo;
 
-import com.damdamdeo.pulse.extension.core.Description;
-import com.damdamdeo.pulse.extension.core.Owner;
-import com.damdamdeo.pulse.extension.core.Status;
-import com.damdamdeo.pulse.extension.core.TodoId;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.it.query.todo.TodoObjectMapperCustomizer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@ExtendWith(MockitoExtension.class)
 class TodoDTOTest {
 
     // language=json
@@ -33,12 +32,44 @@ class TodoDTOTest {
 
     private final ObjectMapper objectMapper = TodoObjectMapperCustomizer.internal(JsonMapper.builder());
 
+    @Mock
+    ExecutionContext executionContext;
+
     @Test
     void shouldRoundTripDtoWithPlainDescriptionDespiteSensitiveMixin() throws JacksonException {
         // Given
-        final TodoProjection projection = new TodoProjection(ProjectionId.from(TodoId.USER_1_TODO_1),
-                new Description("Description publique"), Status.DONE, true, List.of(), Owner.USER_1, List.of());
-        final TodoDTO dto = new TodoDTO(projection);
+        final TodoView todoView = TodoView.newBuilder().with(new Todo() {
+            @Override
+            public TodoId todoId() {
+                return TodoId.USER_1_TODO_1;
+            }
+
+            @Override
+            public Description description() {
+                return new Description("Description publique");
+            }
+
+            @Override
+            public Status status() {
+                return Status.DONE;
+            }
+
+            @Override
+            public boolean important() {
+                return true;
+            }
+
+            @Override
+            public boolean isInProgress() {
+                return false;
+            }
+
+            @Override
+            public Owner owner() {
+                return Owner.USER_1;
+            }
+        }).build(executionContext);
+        final TodoDTO dto = new TodoDTO(todoView);
 
         // When
         final String json = objectMapper.writeValueAsString(dto);
@@ -46,8 +77,8 @@ class TodoDTOTest {
 
         // Then
         assertAll(
-                () -> assertEquals(objectMapper.readTree(JSON), objectMapper.readTree(json)),
+                () -> JSONAssert.assertEquals(JSON, json, JSONCompareMode.STRICT),
                 () -> assertEquals(dto, restored),
-                () -> assertEquals(projection.description(), dto.description()));
+                () -> assertEquals(todoView.description(), dto.description()));
     }
 }

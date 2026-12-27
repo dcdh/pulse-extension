@@ -44,7 +44,7 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
             statement.setString(2, objectMapper.writeValueAsString(todoEntity));
             statement.executeUpdate();
         } catch (final SQLException | JacksonException exception) {
-            throw new IllegalStateException("Unable to store Todo projection", exception);
+            throw new IllegalStateException("Unable to store Todo view", exception);
         }
     }
 
@@ -60,7 +60,7 @@ public class TodoJdbcProjectionRepository implements TodoRepository {
                 return resultSet.next() ? readProjection(resultSet) : null;
             }
         } catch (final SQLException | JacksonException exception) {
-            throw new IllegalStateException("Unable to retrieve Todo projection", exception);
+            throw new IllegalStateException("Unable to retrieve Todo view", exception);
         }
     }
 

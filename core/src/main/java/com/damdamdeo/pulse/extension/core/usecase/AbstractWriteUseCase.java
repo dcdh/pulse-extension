@@ -10,7 +10,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+public abstract class AbstractWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View<K>>
         implements WriteUseCase<K, C, A, T, V> {
 
     private final CommandHandler<A, T, K> commandHandler;

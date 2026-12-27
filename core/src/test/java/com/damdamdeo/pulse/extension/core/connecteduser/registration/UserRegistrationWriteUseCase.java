@@ -12,7 +12,7 @@ import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 
 import java.util.Objects;
 
-public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCase<UserId, RegisterUser, UserAggregateRoot, UserCheckable, User> {
+public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCase<UserId, RegisterUser, UserAggregateRoot, UserCheckable, UserView> {
 
     protected UserRegistrationWriteUseCase(final CommandHandler<UserAggregateRoot, UserCheckable, UserId> commandHandler,
                                            final ExecutionContextProvider executionContextProvider,
@@ -33,8 +33,8 @@ public class UserRegistrationWriteUseCase extends AbstractRegistrationWriteUseCa
     }
 
     @Override
-    protected WriteResult<UserId, User> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled,
-                                                      final ExecutionContext executionContext) throws WriteUseCaseException {
-        return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+    protected WriteResult<UserId, UserView> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled,
+                                                          final ExecutionContext executionContext) throws WriteUseCaseException {
+        return new WriteResult<>(UserView.newBuilder().with(handled.aggregateRoot()).build(), handled.id(), handled.events());
     }
 }

@@ -74,7 +74,7 @@ class PartitionTest extends AbstractPublisherTest {
         // Given
 
         // When
-        final int i = computePartition(2, TodoChecklist.BELONGS_TO_USER_1_TODO_1);
+        final int i = computePartition(2, TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1);
 
         // Then
         assertThat(i).isEqualTo(0);
@@ -85,7 +85,7 @@ class PartitionTest extends AbstractPublisherTest {
         // Given
 
         // When
-        final int i = computePartition(2, TodoChecklist.BELONGS_TO_USER_2_TODO_1);
+        final int i = computePartition(2, TodoChecklistAggregateRoot.BELONGS_TO_USER_2_TODO_1);
 
         // Then
         assertThat(i).isEqualTo(1);
@@ -110,7 +110,7 @@ class PartitionTest extends AbstractPublisherTest {
     void shouldHaveInitializedTwoPartitions() throws InterruptedException {
         // Given / Must push messages to create the topic
         Integer index = 0;
-        for (final BelongsTo belongsTo : List.of(TodoChecklist.BELONGS_TO_USER_1_TODO_1, TodoChecklist.BELONGS_TO_USER_2_TODO_1)) {
+        for (final BelongsTo belongsTo : List.of(TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1, TodoChecklistAggregateRoot.BELONGS_TO_USER_2_TODO_1)) {
             // language=sql
             final String tEventSql = """
                     INSERT INTO event (aggregate_root_id, aggregate_root_type, version, stored_at, event_type, event_payload, owned_by, belongs_to, executed_by)
@@ -266,13 +266,13 @@ class PartitionTest extends AbstractPublisherTest {
                 () -> assertThat(topicInfos.values()).allSatisfy(topicInfo -> assertThat(topicInfo.records()).hasSize(1)),
                 // Assertions exactes
                 () -> assertThat(topicInfos.get(new TopicPartition(EVENT_TOPIC, 0)).records()).hasSize(1),
-                () -> assertThat(topicInfos.get(new TopicPartition(EVENT_TOPIC, 0)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklist.BELONGS_TO_USER_1_TODO_1.id()),
+                () -> assertThat(topicInfos.get(new TopicPartition(EVENT_TOPIC, 0)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1.id()),
                 () -> assertThat(topicInfos.get(new TopicPartition(EVENT_TOPIC, 1)).records()).hasSize(1),
-                () -> assertThat(topicInfos.get(new TopicPartition(EVENT_TOPIC, 1)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklist.BELONGS_TO_USER_2_TODO_1.id()),
+                () -> assertThat(topicInfos.get(new TopicPartition(EVENT_TOPIC, 1)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklistAggregateRoot.BELONGS_TO_USER_2_TODO_1.id()),
                 () -> assertThat(topicInfos.get(new TopicPartition(AGGREGATE_ROOT_TOPIC, 0)).records()).hasSize(1),
-                () -> assertThat(topicInfos.get(new TopicPartition(AGGREGATE_ROOT_TOPIC, 0)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklist.BELONGS_TO_USER_1_TODO_1.id()),
+                () -> assertThat(topicInfos.get(new TopicPartition(AGGREGATE_ROOT_TOPIC, 0)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1.id()),
                 () -> assertThat(topicInfos.get(new TopicPartition(AGGREGATE_ROOT_TOPIC, 1)).records()).hasSize(1),
-                () -> assertThat(topicInfos.get(new TopicPartition(AGGREGATE_ROOT_TOPIC, 1)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklist.BELONGS_TO_USER_2_TODO_1.id())
+                () -> assertThat(topicInfos.get(new TopicPartition(AGGREGATE_ROOT_TOPIC, 1)).getFirstRecordBelongsTo(objectMapper)).isEqualTo(TodoChecklistAggregateRoot.BELONGS_TO_USER_2_TODO_1.id())
         );
 
         // Debug lisible

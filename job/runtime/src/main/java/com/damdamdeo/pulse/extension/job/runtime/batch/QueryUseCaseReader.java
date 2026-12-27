@@ -1,12 +1,12 @@
 package com.damdamdeo.pulse.extension.job.runtime.batch;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.job.SimpleScheduledJob;
 import com.damdamdeo.pulse.extension.core.pagination.Pagination;
 import com.damdamdeo.pulse.extension.core.query.Input;
 import com.damdamdeo.pulse.extension.core.query.MultiplePageableResult;
 import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
-import com.damdamdeo.pulse.extension.core.query.Projection;
 import jakarta.batch.api.chunk.AbstractItemReader;
 import jakarta.batch.api.chunk.ItemReader;
 import jakarta.batch.runtime.context.JobContext;
@@ -23,19 +23,19 @@ import java.util.Queue;
  *
  * @param <A>
  * @param <I>
- * @param <P>
+ * @param <V>
  * @param <R>
  */
-public abstract class QueryUseCaseReader<A extends AggregateId, I extends Input, P extends Projection<A>,
-        R extends MultiplePageableResult<A, P>> extends AbstractItemReader implements ItemReader {
+public abstract class QueryUseCaseReader<A extends AggregateId, I extends Input, V extends View<A>,
+        R extends MultiplePageableResult<A, V>> extends AbstractItemReader implements ItemReader {
 
-    private Queue<P> toProcess;
+    private Queue<V> toProcess;
     private I input;
 
-    private final PaginatedResultQueryUseCase<A, I, P, R> queryUseCase;
+    private final PaginatedResultQueryUseCase<A, I, V, R> queryUseCase;
     private final JobContext jobContext;
 
-    public QueryUseCaseReader(final PaginatedResultQueryUseCase<A, I, P, R> queryUseCase, final JobContext jobContext) {
+    public QueryUseCaseReader(final PaginatedResultQueryUseCase<A, I, V, R> queryUseCase, final JobContext jobContext) {
         this.queryUseCase = Objects.requireNonNull(queryUseCase);
         this.jobContext = Objects.requireNonNull(jobContext);
     }
@@ -45,7 +45,7 @@ public abstract class QueryUseCaseReader<A extends AggregateId, I extends Input,
         input = input(jobContext.getProperties());
         final Pagination pagination = Pagination.all();
         final R executed = queryUseCase.execute(input, pagination);
-        toProcess = new ArrayDeque<>(executed.projections());
+        toProcess = new ArrayDeque<>(executed.views());
     }
 
     /**

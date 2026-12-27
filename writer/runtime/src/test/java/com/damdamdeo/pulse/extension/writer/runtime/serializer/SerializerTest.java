@@ -49,7 +49,7 @@ class SerializerTest {
         @JsonCreator
         public TodoChecklistMixin(
                 @JsonProperty("id") TodoChecklistId var1,
-                @JsonProperty("description") String var2
+                @JsonProperty("description") Description var2
         ) {
         }
     }
@@ -73,12 +73,16 @@ class SerializerTest {
         }
     }
 
+    record TodoChecklist(TodoChecklistId todoChecklistId, Description description) {
+
+    }
+
     static final class FullTodo extends AggregateRoot<TodoId, TodoCheckable> {
 
         private String description;
         private Status status;
         private boolean important = false;
-        private List<TodoChecklist> todoChecklistList = new ArrayList<>();
+        private List<TodoChecklist> todoChecklist = new ArrayList<>();
 
         public FullTodo(final TodoId id) {
             super(id);
@@ -93,12 +97,12 @@ class SerializerTest {
                         final String description,
                         final Status status,
                         final boolean important,
-                        final List<TodoChecklist> todoChecklistList) {
+                        final List<TodoChecklist> todoChecklist) {
             super(id);
             this.description = description;
             this.status = status;
             this.important = important;
-            this.todoChecklistList = todoChecklistList;
+            this.todoChecklist = todoChecklist;
         }
 
         @Override
@@ -120,7 +124,7 @@ class SerializerTest {
                 @JsonProperty("description") String var2,
                 @JsonProperty("status") Status var3,
                 @JsonProperty("important") boolean var4,
-                @JsonProperty("todoChecklistList") List<TodoChecklist> var5
+                @JsonProperty("todoChecklist") List<TodoChecklist> var5
         ) {
         }
     }
@@ -215,7 +219,9 @@ class SerializerTest {
                             },
                             "sequence": "000001"
                           },
-                          "description": "Implement Projection feature",
+                          "description": {
+                            "description": "Implement Projection feature"
+                          },
                           "belongsTo": "U000001-T000001",
                           "ownedBy": "U000001"
                         },
@@ -229,7 +235,9 @@ class SerializerTest {
                             },
                             "sequence": "000002"
                           },
-                          "description": "Organization vacancies",
+                          "description": {
+                            "description": "Organization vacancies"
+                          },
                           "belongsTo": "U000001-T000001",
                           "ownedBy": "U000001"
                         }
@@ -283,11 +291,11 @@ class SerializerTest {
                 false,
                 List.of(
                         new TodoChecklist(
-                                TodoChecklistId.USER_1_TODO_1_1, "Implement Projection feature"),
+                                TodoChecklistId.USER_1_TODO_1_1, new Description("Implement Projection feature")),
                         new TodoChecklist(
-                                TodoChecklistId.USER_1_TODO_1_2, "Organization vacancies")
-                )
-        );
+                                TodoChecklistId.USER_1_TODO_1_2, new Description("Organization vacancies")
+                        )
+                ));
 
         // When
         final String serialized = OBJECT_MAPPER.build().writeValueAsString(given);
@@ -311,9 +319,9 @@ class SerializerTest {
                 false,
                 List.of(
                         new TodoChecklist(
-                                TodoChecklistId.USER_1_TODO_1_1, "Implement Projection feature"),
+                                TodoChecklistId.USER_1_TODO_1_1, new Description("Implement Projection feature")),
                         new TodoChecklist(
-                                TodoChecklistId.USER_1_TODO_1_2, "Organization vacancies"
+                                TodoChecklistId.USER_1_TODO_1_2, new Description("Organization vacancies")
                         )
                 )
         ));

@@ -1,16 +1,12 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
-import com.damdamdeo.pulse.extension.core.AggregateVersion;
-import com.damdamdeo.pulse.extension.core.ExecutionContext;
-import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.CommandId;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.*;
 import com.damdamdeo.pulse.extension.core.executedby.*;
 import com.damdamdeo.pulse.extension.core.query.Input;
-import com.damdamdeo.pulse.extension.core.query.Projection;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -69,9 +65,9 @@ class DefaultTraceAppenderTest {
         final TodoId firstAggregateId = TodoId.USER_1_TODO_1;
         final TodoId secondAggregateId = TodoId.USER_1_TODO_2;
         final TestInput input = new TestInput();
-        final List<TestProjection> projections = List.of(
-                new TestProjection(ProjectionId.from(firstAggregateId)),
-                new TestProjection(ProjectionId.from(secondAggregateId)));
+        final List<TestView> views = List.of(
+                new TestView(ViewId.from(firstAggregateId)),
+                new TestView(ViewId.from(secondAggregateId)));
         final ExecutedBy executedBy = ExecutedBy.Anonymous.INSTANCE;
         final TraceId traceId = new TraceId(123L);
         final CorrelationId correlationId = new CorrelationId(125L);
@@ -87,7 +83,7 @@ class DefaultTraceAppenderTest {
         when(executedByEncodedProvider.provide(secondAggregateId, executedBy)).thenReturn(secondExecutedByEncoded);
 
         // When
-        traceAppender.append(input, projections, ExecutionStatus.SUCCESS, TraceabilityDetails.INVOLVED_ONLY);
+        traceAppender.append(input, views, ExecutionStatus.SUCCESS, TraceabilityDetails.INVOLVED_ONLY);
 
         // Then
         final ArgumentCaptor<TraceRecorder> traceRecorderCaptor = ArgumentCaptor.forClass(TraceRecorder.class);
@@ -101,8 +97,8 @@ class DefaultTraceAppenderTest {
                 () -> assertEquals(ExecutionStatus.SUCCESS, traceRecorder.executionStatus()),
                 () -> assertEquals(From.from(input), traceRecorder.from()),
                 () -> assertThat(traceRecorder.encodedTraceIdentifiables()).containsExactly(
-                        EncodedTraceIdentifiable.from(projections.getFirst(), new ExecutedByHashed("A"), firstExecutedByEncoded),
-                        EncodedTraceIdentifiable.from(projections.get(1), new ExecutedByHashed("A"), secondExecutedByEncoded)),
+                        EncodedTraceIdentifiable.from(views.getFirst(), new ExecutedByHashed("A"), firstExecutedByEncoded),
+                        EncodedTraceIdentifiable.from(views.get(1), new ExecutedByHashed("A"), secondExecutedByEncoded)),
                 () -> verify(executionContextProvider).provide(),
                 () -> verify(executionContext).executedBy(),
                 () -> verify(traceIdGenerator).generate(),
@@ -340,7 +336,7 @@ class DefaultTraceAppenderTest {
         final TraceAppenderException exception = assertThrows(
                 TraceAppenderException.class,
                 () -> traceAppender.append(input, List.of(
-                                new TestProjection(ProjectionId.from(todoId))), ExecutionStatus.SUCCESS,
+                                new TestView(ViewId.from(todoId))), ExecutionStatus.SUCCESS,
                         TraceabilityDetails.INVOLVED_ONLY));
 
         // Then
@@ -373,7 +369,7 @@ class DefaultTraceAppenderTest {
         final TraceAppenderException exception = assertThrows(
                 TraceAppenderException.class,
                 () -> traceAppender.append(input, List.of(
-                                new TestProjection(ProjectionId.from(todoId))), ExecutionStatus.SUCCESS,
+                                new TestView(ViewId.from(todoId))), ExecutionStatus.SUCCESS,
                         TraceabilityDetails.INVOLVED_ONLY));
 
         // Then
@@ -411,7 +407,7 @@ class DefaultTraceAppenderTest {
         final TraceAppenderException exception = assertThrows(
                 TraceAppenderException.class,
                 () -> traceAppender.append(input, List.of(
-                                new TestProjection(ProjectionId.from(todoId))), ExecutionStatus.SUCCESS,
+                                new TestView(ViewId.from(todoId))), ExecutionStatus.SUCCESS,
                         TraceabilityDetails.INVOLVED_ONLY));
 
         // Then
@@ -438,7 +434,7 @@ class DefaultTraceAppenderTest {
     private record TestInput() implements Input {
     }
 
-    private record TestProjection(ProjectionId<TodoId> id) implements Projection<TodoId> {
+    private record TestView(ViewId<TodoId> id) implements View<TodoId> {
 
         @Override
         public List<String> actions() {

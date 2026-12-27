@@ -1,7 +1,5 @@
 package com.damdamdeo.pulse.extension.core;
 
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
-
 import java.util.Objects;
 
 public record TodoCheckable(TodoId id, boolean isInProgress, boolean important) implements Checkable {
@@ -19,8 +17,8 @@ public record TodoCheckable(TodoId id, boolean isInProgress, boolean important) 
         return new TodoCheckable(todoAggregateRoot.id(), todoAggregateRoot.isInProgress(), todoAggregateRoot.important());
     }
 
-    public static TodoCheckable from(final TodoProjection todoProjection) {
-        Objects.requireNonNull(todoProjection);
-        return new TodoCheckable(todoProjection.id().linkTo(), todoProjection.isInProgress(), todoProjection.important());
+    public static TodoCheckable from(final TodoView todoView) {
+        Objects.requireNonNull(todoView);
+        return new TodoCheckable(todoView.id().linkTo(), todoView.isInProgress(), todoView.important());
     }
 }

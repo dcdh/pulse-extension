@@ -1,9 +1,9 @@
 package com.damdamdeo.pulse.extension.core.connecteduser.update;
 
-import com.damdamdeo.pulse.extension.core.User;
 import com.damdamdeo.pulse.extension.core.UserAggregateRoot;
 import com.damdamdeo.pulse.extension.core.UserCheckable;
 import com.damdamdeo.pulse.extension.core.UserId;
+import com.damdamdeo.pulse.extension.core.UserView;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
 import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.command.UserUpdateUsername;
@@ -17,7 +17,7 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public class UserUpdateUserNameWriteUseCase extends AbstractUpdateUserNameWriteUseCase<UserId, UserUpdateUsername, UserAggregateRoot, UserCheckable, User> {
+public class UserUpdateUserNameWriteUseCase extends AbstractUpdateUserNameWriteUseCase<UserId, UserUpdateUsername, UserAggregateRoot, UserCheckable, UserView> {
 
     protected UserUpdateUserNameWriteUseCase(final CommandHandler<UserAggregateRoot, UserCheckable, UserId> commandHandler,
                                              final ConnectionIdentifierProvider connectionIdentifierProvider,
@@ -32,9 +32,9 @@ public class UserUpdateUserNameWriteUseCase extends AbstractUpdateUserNameWriteU
     }
 
     @Override
-    protected WriteResult<UserId, User> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled)
+    protected WriteResult<UserId, UserView> toWriteResult(final Handled<UserAggregateRoot, UserCheckable, UserId> handled)
             throws WriteUseCaseException {
-        return new WriteResult<>(handled.aggregateRoot(), handled.id(), handled.events());
+        return new WriteResult<>(UserView.newBuilder().with(handled.aggregateRoot()).build(), handled.id(), handled.events());
     }
 
     @Override

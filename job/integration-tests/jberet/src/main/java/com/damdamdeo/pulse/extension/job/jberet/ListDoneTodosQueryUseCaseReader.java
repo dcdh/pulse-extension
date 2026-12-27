@@ -1,19 +1,19 @@
 package com.damdamdeo.pulse.extension.job.jberet;
 
 import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.TodoView;
 import com.damdamdeo.pulse.extension.core.query.ListDoneTodos;
 import com.damdamdeo.pulse.extension.core.query.MultiplePageableResult;
 import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.job.runtime.batch.QueryUseCaseReader;
 import jakarta.batch.runtime.context.JobContext;
 
 import java.util.Objects;
 import java.util.Properties;
 
-public class ListDoneTodosQueryUseCaseReader extends QueryUseCaseReader<TodoId, ListDoneTodos, TodoProjection, MultiplePageableResult<TodoId, TodoProjection>> {
+public class ListDoneTodosQueryUseCaseReader extends QueryUseCaseReader<TodoId, ListDoneTodos, TodoView, MultiplePageableResult<TodoId, TodoView>> {
 
-    protected ListDoneTodosQueryUseCaseReader(final PaginatedResultQueryUseCase<TodoId, ListDoneTodos, TodoProjection, MultiplePageableResult<TodoId, TodoProjection>> queryUseCase,
+    protected ListDoneTodosQueryUseCaseReader(final PaginatedResultQueryUseCase<TodoId, ListDoneTodos, TodoView, MultiplePageableResult<TodoId, TodoView>> queryUseCase,
                                               final JobContext jobContext) {
         super(queryUseCase, jobContext);
     }

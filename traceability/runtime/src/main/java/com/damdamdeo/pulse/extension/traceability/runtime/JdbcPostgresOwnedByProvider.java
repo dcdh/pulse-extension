@@ -39,7 +39,7 @@ public class JdbcPostgresOwnedByProvider implements OwnedByProvider {
             if (resultSet.next()) {
                 return new OwnedBy(resultSet.getString("owned_by"));
             } else {
-                // This is the case on a projection side where the identifiable does not rely on an aggregate.
+                // This is the case on a view side where the identifiable does not rely on an aggregate.
                 // throw new OwnedByProviderException(new IllegalStateException("Should not happen, the event should have been persisted before."));
                 return OwnedBy.from(identifiable);
             }

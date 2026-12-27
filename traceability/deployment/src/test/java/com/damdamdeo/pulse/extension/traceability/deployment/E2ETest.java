@@ -10,9 +10,7 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.executedby.TestUsernameEncoder;
 import com.damdamdeo.pulse.extension.core.executedby.UnableToEncodeException;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import com.damdamdeo.pulse.extension.core.query.SampleInput;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.traceability.*;
 import com.damdamdeo.pulse.extension.traceability.deployment.finder.StubOwnedByProvider;
 import com.damdamdeo.pulse.extension.traceability.deployment.finder.StubUsernameDecoder;
@@ -166,11 +164,41 @@ class E2ETest {
                 new VersionizedEvent<>(new AggregateVersion(2),
                         new ExecutedByEvent<>(new TodoMarkedAsDone(), BOB))
         ), ExecutionStatus.SUCCESS);
+        final ExecutionContext executionContext = stubExecutionContextProvider.provide();
         traceAppender.append(new SampleInput(),
-                List.of(new TodoProjection(
-                        ProjectionId.from(TodoId.USER_1_TODO_1),
-                        new Description("lorem ipsum"),
-                        Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of())),
+                List.of(
+                        TodoView.newBuilder().with(new Todo() {
+                                    @Override
+                                    public TodoId todoId() {
+                                        return TodoId.USER_1_TODO_1;
+                                    }
+
+                                    @Override
+                                    public Description description() {
+                                        return new Description("lorem ipsum");
+                                    }
+
+                                    @Override
+                                    public Status status() {
+                                        return Status.IN_PROGRESS;
+                                    }
+
+                                    @Override
+                                    public boolean important() {
+                                        return false;
+                                    }
+
+                                    @Override
+                                    public boolean isInProgress() {
+                                        return true;
+                                    }
+
+                                    @Override
+                                    public Owner owner() {
+                                        return Owner.USER_1;
+                                    }
+                                })
+                                .build(executionContext)),
                 ExecutionStatus.FAILED_UNAUTHORIZED,
                 TraceabilityDetails.DETAILS_WHEN_AVAILABLE_OTHERWISE_INVOLVED_ONLY);
         // Alice

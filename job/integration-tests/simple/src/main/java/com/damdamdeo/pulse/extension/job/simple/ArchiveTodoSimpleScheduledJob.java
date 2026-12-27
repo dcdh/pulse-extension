@@ -9,15 +9,14 @@ import com.damdamdeo.pulse.extension.core.job.*;
 import com.damdamdeo.pulse.extension.core.query.ListDoneTodos;
 import com.damdamdeo.pulse.extension.core.query.MultiplePageableResult;
 import com.damdamdeo.pulse.extension.core.query.PaginatedResultQueryUseCase;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
-public class ArchiveTodoSimpleScheduledJob extends SimpleScheduledJob<TodoId, ListDoneTodos, TodoProjection,
-        MultiplePageableResult<TodoId, TodoProjection>, ArchiveTodo, TodoAggregateRoot, TodoCheckable, TodoView> {
+public class ArchiveTodoSimpleScheduledJob extends SimpleScheduledJob<TodoId, ListDoneTodos, TodoView,
+        MultiplePageableResult<TodoId, TodoView>, ArchiveTodo, TodoAggregateRoot, TodoCheckable> {
 
     public static final String JOB_NAME = ArchiveTodoSimpleScheduledJob.class.getSimpleName();
 
@@ -26,7 +25,7 @@ public class ArchiveTodoSimpleScheduledJob extends SimpleScheduledJob<TodoId, Li
     protected ArchiveTodoSimpleScheduledJob(
             final JobUnblockingLockManager jobUnblockingLockManager,
             final ExecutionContextOverloader executionContextOverloader,
-            final PaginatedResultQueryUseCase<TodoId, ListDoneTodos, TodoProjection, MultiplePageableResult<TodoId, TodoProjection>> queryUseCase,
+            final PaginatedResultQueryUseCase<TodoId, ListDoneTodos, TodoView, MultiplePageableResult<TodoId, TodoView>> queryUseCase,
             final WriteUseCase<TodoId, ArchiveTodo, TodoAggregateRoot, TodoCheckable, TodoView> writeUseCase) {
         super(jobUnblockingLockManager, executionContextOverloader, queryUseCase, writeUseCase);
     }
@@ -37,10 +36,10 @@ public class ArchiveTodoSimpleScheduledJob extends SimpleScheduledJob<TodoId, Li
     }
 
     @Override
-    protected ArchiveTodo process(final TodoProjection projection) {
-        Objects.requireNonNull(projection);
-        LOGGER.info("Processing {}", projection.id());
-        return new ArchiveTodo(projection.id().linkTo());
+    protected ArchiveTodo process(final TodoView view) {
+        Objects.requireNonNull(view);
+        LOGGER.info("Processing {}", view.id());
+        return new ArchiveTodo(view.id().linkTo());
     }
 
     @Override

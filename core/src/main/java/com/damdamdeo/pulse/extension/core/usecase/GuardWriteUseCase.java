@@ -17,7 +17,7 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+public abstract class GuardWriteUseCase<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View<K>>
         implements WriteUseCase<K, C, A, T, V> {
 
     private final ExecutionContextProvider executionContextProvider;

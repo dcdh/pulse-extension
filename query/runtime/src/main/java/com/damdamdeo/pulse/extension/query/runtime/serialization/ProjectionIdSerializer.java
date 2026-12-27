@@ -1,19 +1,19 @@
 package com.damdamdeo.pulse.extension.query.runtime.serialization;
 
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ser.std.StdSerializer;
 
-public class ProjectionIdSerializer extends StdSerializer<ProjectionId<?>> {
+public class ProjectionIdSerializer extends StdSerializer<ViewId<?>> {
 
     public ProjectionIdSerializer() {
-        super(ProjectionId.class, false);
+        super(ViewId.class, false);
     }
 
     @Override
-    public void serialize(final ProjectionId<?> value, final JsonGenerator gen, final SerializationContext context) throws JacksonException {
+    public void serialize(final ViewId<?> value, final JsonGenerator gen, final SerializationContext context) throws JacksonException {
         gen.writeStartObject();
         gen.writeStringProperty("id", value.id().id());
         gen.writeName("linkTo");

@@ -3,11 +3,16 @@ package com.damdamdeo.pulse.extension.core;
 import java.util.List;
 import java.util.Objects;
 
-public record TodoView(Todo todo, List<String> actions) implements View, Todo {
+public record TodoView(Todo todo, List<String> actions) implements View<TodoId>, Todo {
 
     public TodoView {
         Objects.requireNonNull(todo);
         Objects.requireNonNull(actions);
+    }
+
+    @Override
+    public ViewId<TodoId> id() {
+        return ViewId.from(todoId());
     }
 
     @Override

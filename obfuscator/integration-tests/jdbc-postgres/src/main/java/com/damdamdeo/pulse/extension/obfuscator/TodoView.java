@@ -6,10 +6,10 @@ import com.damdamdeo.pulse.extension.obfuscator.runtime.annotation.Obfuscate;
 
 import java.util.Objects;
 
-public record TodoProjection(@Obfuscate String id, @Obfuscate TodoId todoId, String description, Status status,
-                             Boolean important) {
+public record TodoView(@Obfuscate String id, @Obfuscate TodoId todoId, String description, Status status,
+                       Boolean important) {
 
-    public TodoProjection {
+    public TodoView {
         Objects.requireNonNull(id);
         Objects.requireNonNull(todoId);
         Objects.requireNonNull(description);

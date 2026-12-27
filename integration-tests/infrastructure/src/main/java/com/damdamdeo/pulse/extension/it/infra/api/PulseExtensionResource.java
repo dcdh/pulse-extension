@@ -18,18 +18,18 @@ package com.damdamdeo.pulse.extension.it.infra.api;
 
 import com.damdamdeo.pulse.extension.consumer.runtime.event.AsyncEventConsumerChannel;
 import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.TodoView;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierProviderException;
 import com.damdamdeo.pulse.extension.core.connectionidentifier.ConnectionIdentifierRepositoryException;
 import com.damdamdeo.pulse.extension.core.query.MultipleResult;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.usecase.WriteUseCaseException;
 import com.damdamdeo.pulse.extension.it.domain.CreationalWorkflow;
 import com.damdamdeo.pulse.extension.it.domain.InitialiserCommand;
 import com.damdamdeo.pulse.extension.it.domain.ListTodos;
 import com.damdamdeo.pulse.extension.it.infra.async.Call;
 import com.damdamdeo.pulse.extension.it.infra.async.StatisticsEventHandler;
-import com.damdamdeo.pulse.extension.it.infra.query.FailingProjectionQueryUseCase;
+import com.damdamdeo.pulse.extension.it.infra.query.FailingViewQueryUseCase;
 import io.quarkus.vault.VaultKVSecretEngine;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
@@ -65,7 +65,7 @@ public class PulseExtensionResource {
     Instance<StatisticsEventHandler> statisticsEventHandlerInstance;
 
     @Inject
-    FailingProjectionQueryUseCase failingProjectionQuery;
+    FailingViewQueryUseCase failingViewQueryUseCase;
 
     @Inject
     DataSource dataSource;
@@ -221,8 +221,8 @@ public class PulseExtensionResource {
     }
 
     @GET
-    @Path("/failingProjectionQuery")
-    public MultipleResult<TodoId, TodoProjection> failingProjectionQuery() throws QueryUseCaseException {
-        return failingProjectionQuery.execute(new ListTodos());
+    @Path("/failingViewQuery")
+    public MultipleResult<TodoId, TodoView> failingViewQuery() throws QueryUseCaseException {
+        return failingViewQueryUseCase.execute(new ListTodos());
     }
 }

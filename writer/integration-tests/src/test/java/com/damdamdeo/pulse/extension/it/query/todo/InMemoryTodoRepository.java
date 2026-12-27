@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-// Supports the projection listeners discovered in the pulse-core test fixtures.
+// Supports the view listeners discovered in the pulse-core test fixtures.
 @ApplicationScoped
 public class InMemoryTodoRepository implements TodoRepository {
 

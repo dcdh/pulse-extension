@@ -14,7 +14,7 @@ public class ApplicationProducers {
     @ApplicationScoped
     CreationalWorkflow creationalWorkflow(final UserRegistrationWriteUseCase userRegistrationWriteUseCase,
                                           final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> todoCommandHandler,
-                                          final CommandHandler<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
+                                          final CommandHandler<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistCommandHandler) {
         return new CreationalWorkflow(userRegistrationWriteUseCase, todoCommandHandler, todoChecklistCommandHandler);
     }
 }

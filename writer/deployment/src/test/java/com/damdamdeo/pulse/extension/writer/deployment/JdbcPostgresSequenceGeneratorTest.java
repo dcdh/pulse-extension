@@ -123,9 +123,9 @@ class JdbcPostgresSequenceGeneratorTest extends AbstractWriterTest {
     void shouldGenerateSequenceInOrderFromBelongsTo() {
         // Given
         final List<For<TodoChecklistId>> given = List.of(
-                new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_1_TODO_1),
-                new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_1_TODO_1),
-                new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_2_TODO_1));
+                new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1),
+                new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1),
+                new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_2_TODO_1));
 
         // When
         final List<SequenceNumber> sequenceNumbers = new ArrayList<>();
@@ -180,7 +180,7 @@ class JdbcPostgresSequenceGeneratorTest extends AbstractWriterTest {
     void shouldRollbackTransactionOnChangingOwnerWhenForNextFor() {
         // Given
         final List<Integer> status = new ArrayList<>();
-        final For<TodoChecklistId> given = new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_2_TODO_1);
+        final For<TodoChecklistId> given = new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_2_TODO_1);
         stubApplicationNamingProvider.override(new ApplicationNaming("TodoRegistered"));
 
         // When && Then
@@ -253,7 +253,7 @@ class JdbcPostgresSequenceGeneratorTest extends AbstractWriterTest {
             status.add(transactionManager.getStatus());
             expectedException.set(assertThatThrownBy(() ->
                     QuarkusTransaction.joiningExisting().call(() -> {
-                        jdbcPostgresSequenceGenerator.nextFor(new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_1_TODO_1));
+                        jdbcPostgresSequenceGenerator.nextFor(new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1));
                         status.add(transactionManager.getStatus());
 
                         try (final Connection c = dataSource.getConnection()) {
@@ -261,7 +261,7 @@ class JdbcPostgresSequenceGeneratorTest extends AbstractWriterTest {
                         } catch (final SQLException e) {
                             // do nothing
                         }
-                        jdbcPostgresSequenceGenerator.nextFor(new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_1_TODO_1));
+                        jdbcPostgresSequenceGenerator.nextFor(new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1));
                         throw new IllegalStateException("Should not reach this point");
                     })
             ));

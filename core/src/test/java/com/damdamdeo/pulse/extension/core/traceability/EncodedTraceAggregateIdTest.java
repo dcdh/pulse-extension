@@ -1,16 +1,12 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
-import com.damdamdeo.pulse.extension.core.AggregateVersion;
-import com.damdamdeo.pulse.extension.core.TodoAggregateRoot;
-import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.command.MarkTodoAsDone;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.EventType;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
-import com.damdamdeo.pulse.extension.core.query.Projection;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,9 +22,9 @@ class EncodedTraceAggregateIdTest {
     @Test
     void shouldCreateQueryTraceWithoutEvent() {
         // given
-        final Projection<TodoId> projection = mock(Projection.class);
+        final View<TodoId> projection = mock(View.class);
         final TodoId aggregateId = TodoId.USER_1_TODO_1;
-        when(projection.id()).thenReturn(ProjectionId.from(aggregateId));
+        when(projection.id()).thenReturn(ViewId.from(aggregateId));
 
         // when
         final EncodedTraceIdentifiable trace = EncodedTraceIdentifiable.from(

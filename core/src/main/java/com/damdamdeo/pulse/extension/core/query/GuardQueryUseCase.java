@@ -1,8 +1,9 @@
 package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.Checkable;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
+import com.damdamdeo.pulse.extension.core.View;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
@@ -17,19 +18,19 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceabilityDetails;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends Result<A, P>> implements QueryUseCase<A, I, P, R> {
+public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, V extends View<A>, R extends Result<A, V>> implements QueryUseCase<A, I, V, R> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;
     private final ExecutedByResolver executedByResolver;
     private final AggregateIdDecomposer aggregateIdDecomposer;
-    private final QueryUseCase<A, I, P, R> decorated;
+    private final QueryUseCase<A, I, V, R> decorated;
     private final TraceAppender traceAppender;
 
     public GuardQueryUseCase(final ExecutionContextProvider executionContextProvider,
                              final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                              final ExecutedByResolver executedByResolver,
-                             final QueryUseCase<A, I, P, R> decorated,
+                             final QueryUseCase<A, I, V, R> decorated,
                              final TraceAppender traceAppender) {
         this.executionContextProvider = Objects.requireNonNull(executionContextProvider);
         this.backendUserVisibilityRolesProvider = Objects.requireNonNull(backendUserVisibilityRolesProvider);
@@ -50,7 +51,7 @@ public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, 
             boolean allow = false;
             for (final Permission<A> permission : permissions) {
                 boolean matchOnAllAggregates = true;
-                for (final ProjectionId<A> projectionId : result.projectionIds()) {
+                for (final ViewId<A> projectionId : result.projectionIds()) {
                     if (!permission.allow(projectionId, context)) {
                         matchOnAllAggregates = false;
                         break;
@@ -62,11 +63,11 @@ public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, 
                 }
             }
             if (allow) {
-                traceAppender.append(input, result.projections(), ExecutionStatus.SUCCESS,
+                traceAppender.append(input, result.views(), ExecutionStatus.SUCCESS,
                         decorated.traceabilityDetails());
                 return result;
             } else {
-                traceAppender.append(input, result.projections(), ExecutionStatus.FAILED_UNAUTHORIZED,
+                traceAppender.append(input, result.views(), ExecutionStatus.FAILED_UNAUTHORIZED,
                         decorated.traceabilityDetails());
                 throw new QueryUseCaseException(new UnauthorizedException());
             }

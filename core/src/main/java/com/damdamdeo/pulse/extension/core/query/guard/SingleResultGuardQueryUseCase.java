@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.query.guard;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
@@ -9,15 +10,15 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceAppender;
 
 import java.util.Objects;
 
-public abstract class SingleResultGuardQueryUseCase<A extends AggregateId, I extends Input, P extends Projection<A>, R extends SingleResult<A, P>> extends GuardQueryUseCase<A, I, P, R>
-        implements SingleResultQueryUseCase<A, I, P, R> {
+public abstract class SingleResultGuardQueryUseCase<A extends AggregateId, I extends Input, V extends View<A>, R extends SingleResult<A, V>> extends GuardQueryUseCase<A, I, V, R>
+        implements SingleResultQueryUseCase<A, I, V, R> {
 
-    final SingleResultQueryUseCase<A, I, P, R> decorated;
+    final SingleResultQueryUseCase<A, I, V, R> decorated;
 
     public SingleResultGuardQueryUseCase(final ExecutionContextProvider executionContextProvider,
                                          final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider,
                                          final ExecutedByResolver executedByResolver,
-                                         final SingleResultQueryUseCase<A, I, P, R> decorated, TraceAppender traceAppender) {
+                                         final SingleResultQueryUseCase<A, I, V, R> decorated, TraceAppender traceAppender) {
         super(executionContextProvider, backendUserVisibilityRolesProvider, executedByResolver, decorated, traceAppender);
         this.decorated = Objects.requireNonNull(decorated);
     }

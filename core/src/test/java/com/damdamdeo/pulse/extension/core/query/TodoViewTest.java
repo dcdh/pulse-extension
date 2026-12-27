@@ -11,7 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
-class TodoProjectionTest {
+class TodoViewTest {
 
     @Mock
     ExecutionContext executionContext;
@@ -24,15 +24,9 @@ class TodoProjectionTest {
                 new Description("description"), Status.IN_PROGRESS, true, false, List.of(), owner);
 
         // When
-        final TodoProjection todoProjection = TodoProjection.newBuilder().with(todoEntity).build(executionContext);
+        final TodoView todoView = TodoView.newBuilder().with(todoEntity).build(executionContext);
 
         // Then
-        assertThat(todoProjection).isEqualTo(new TodoProjection(
-                ProjectionId.from(TodoId.USER_1_TODO_1),
-                new Description("description"),
-                Status.IN_PROGRESS,
-                false,
-                List.of(), owner, List.of("markTodoAsDone")
-        ));
+        assertThat(todoView).isEqualTo(new TodoView(todoEntity, List.of("markTodoAsDone")));
     }
 }

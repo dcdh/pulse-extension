@@ -1,6 +1,6 @@
 ---
 name: writer-infrastructure
-description: Integrate the Pulse Writer extension into a classic Quarkus application, including infrastructure wiring, REST command endpoints, persistence configuration, and end-to-end command-to-projection tests. Use writer-module for changes to the extension itself.
+description: Integrate the Pulse Writer extension into a classic Quarkus application, including infrastructure wiring, REST command endpoints, persistence configuration, and end-to-end command-to-view tests. Use writer-module for changes to the extension itself.
 ---
 
 # Writer application infrastructure

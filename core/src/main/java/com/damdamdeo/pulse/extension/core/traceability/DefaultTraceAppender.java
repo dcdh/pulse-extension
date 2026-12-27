@@ -1,6 +1,7 @@
 package com.damdamdeo.pulse.extension.core.traceability;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
+import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.command.Command;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.EventType;
@@ -10,7 +11,6 @@ import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.executedby.UsernameHasher;
 import com.damdamdeo.pulse.extension.core.query.Input;
-import com.damdamdeo.pulse.extension.core.query.Projection;
 import org.apache.commons.lang3.Validate;
 
 import java.util.ArrayList;
@@ -108,25 +108,25 @@ public final class DefaultTraceAppender implements TraceAppender {
     }
 
     @Override
-    public <A extends AggregateId, P extends Projection<A>> void append(final Input input,
-                                                                        final List<P> projections,
-                                                                        final ExecutionStatus executionStatus,
-                                                                        final TraceabilityDetails traceabilityDetails)
+    public <A extends AggregateId, V extends View<A>> void append(final Input input,
+                                                                  final List<V> views,
+                                                                  final ExecutionStatus executionStatus,
+                                                                  final TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException {
         Objects.requireNonNull(input);
-        Objects.requireNonNull(projections);
+        Objects.requireNonNull(views);
         Objects.requireNonNull(executionStatus);
         Objects.requireNonNull(traceabilityDetails);
-        if (projections.isEmpty()) {
+        if (views.isEmpty()) {
             return;
         }
         try {
             final ExecutedBy executedBy = executionContextProvider.provide().executedBy();
-            final List<EncodedTraceIdentifiable> encodedTraceIdentifiables = new ArrayList<>(projections.size());
-            for (final Projection<A> projection : projections) {
-                EncodedTraceIdentifiable encodedTraceAggregateId = EncodedTraceIdentifiable.from(projection,
+            final List<EncodedTraceIdentifiable> encodedTraceIdentifiables = new ArrayList<>(views.size());
+            for (final View<A> view : views) {
+                EncodedTraceIdentifiable encodedTraceAggregateId = EncodedTraceIdentifiable.from(view,
                         executedBy.hash(usernameHasher),
-                        executedByEncodedProvider.provide(projection.id().linkTo(), executedBy));
+                        executedByEncodedProvider.provide(view.id().linkTo(), executedBy));
                 encodedTraceIdentifiables.add(encodedTraceAggregateId);
             }
             traceRecorderRepository.store(new TraceRecorder(traceIdGenerator.generate(),

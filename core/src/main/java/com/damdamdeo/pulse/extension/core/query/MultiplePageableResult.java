@@ -1,7 +1,8 @@
 package com.damdamdeo.pulse.extension.core.query;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.Checkable;
+import com.damdamdeo.pulse.extension.core.View;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.pagination.Page;
 
 import java.util.List;
@@ -9,23 +10,23 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record MultiplePageableResult<A extends AggregateId, P extends Projection<A>>(Page<P> projectionsParPage)
-        implements Result<A, P> {
+public record MultiplePageableResult<A extends AggregateId, V extends View<A>>(Page<V> projectionsParPage)
+        implements Result<A, V> {
 
     public MultiplePageableResult {
         Objects.requireNonNull(projectionsParPage);
     }
 
     @Override
-    public Set<ProjectionId<A>> projectionIds() {
+    public Set<ViewId<A>> projectionIds() {
         return projectionsParPage.content()
                 .stream()
-                .map(Projection::id)
+                .map(View::id)
                 .collect(Collectors.toSet());
     }
 
     @Override
-    public List<P> projections() {
+    public List<V> views() {
         return projectionsParPage.content();
     }
 

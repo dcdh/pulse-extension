@@ -33,7 +33,7 @@ class TodoCommandHandlerTest {
     EventRepository<TodoAggregateRoot, TodoCheckable, TodoId> todoEventRepository;
 
     @Mock
-    EventRepository<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistEventRepository;
+    EventRepository<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistEventRepository;
 
     @Spy
     NotAvailableExecutionContextProvider notAvailableExecutedByProvider;
@@ -95,27 +95,27 @@ class TodoCommandHandlerTest {
     void shouldCreateTodoChecklistUsingTodoOwning() throws SequenceGenerationException, CommandException {
         // Given
         final Function<SequenceNumber, TodoChecklistId> creational = sequenceNumber -> new TodoChecklistId(TodoId.USER_1_TODO_1, sequenceNumber);
-        final BelongsTo belongsTo = TodoChecklist.BELONGS_TO_USER_1_TODO_1;
-        final AddNewTodoItem givenCreateTodoChecklist = new AddNewTodoItem(TodoId.USER_1_TODO_1, "lorem ipsum");
+        final BelongsTo belongsTo = TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1;
+        final AddNewTodoItem givenCreateTodoChecklist = new AddNewTodoItem(TodoId.USER_1_TODO_1, new Description("lorem ipsum"));
         doReturn(false).when(todoChecklistEventRepository).hasEventsFor(TodoChecklistId.USER_1_TODO_1_1);
         doReturn(TodoChecklistId.USER_1_TODO_1_1)
                 .when(aggregateIdGenerator).generate(new For<>(TodoChecklistId.class, belongsTo), creational);
 
         // When
-        final Handled<TodoChecklist, TodoChecklistCheckable, TodoChecklistId> todoChecklistCreated = todoChecklistCommandHandler.handle(creational, givenCreateTodoChecklist, DuplicateTodoChecklistException::new);
+        final Handled<TodoChecklistAggregateRoot, TodoChecklistCheckable, TodoChecklistId> todoChecklistCreated = todoChecklistCommandHandler.handle(creational, givenCreateTodoChecklist, DuplicateTodoChecklistException::new);
 
         // Then
         assertAll(
                 () -> assertThat(todoChecklistCreated.id()).isEqualTo(TodoChecklistId.USER_1_TODO_1_1),
-                () -> assertThat(todoChecklistCreated.aggregateRoot().description()).isEqualTo("lorem ipsum"),
+                () -> assertThat(todoChecklistCreated.aggregateRoot().description()).isEqualTo(new Description("lorem ipsum")),
                 () -> assertThat(todoChecklistCreated.events()).containsExactly(
                         new VersionizedEvent<>(
                                 new AggregateVersion(0),
-                                new ExecutedByEvent<>(new TodoItemAdded("lorem ipsum"), ExecutedBy.NotAvailable.INSTANCE))),
+                                new ExecutedByEvent<>(new TodoItemAdded(new Description("lorem ipsum")), ExecutedBy.NotAvailable.INSTANCE))),
                 () -> verify(todoChecklistEventRepository, times(1)).save(
                         List.of(new VersionizedEvent<>(
                                 new AggregateVersion(0),
-                                new ExecutedByEvent<>(new TodoItemAdded("lorem ipsum"), ExecutedBy.NotAvailable.INSTANCE))),
+                                new ExecutedByEvent<>(new TodoItemAdded(new Description("lorem ipsum")), ExecutedBy.NotAvailable.INSTANCE))),
                         todoChecklistCreated.aggregateRoot(),
                         ExecutedBy.NotAvailable.INSTANCE
                 ),

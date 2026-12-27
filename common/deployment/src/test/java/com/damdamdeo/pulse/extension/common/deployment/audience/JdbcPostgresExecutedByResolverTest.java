@@ -13,7 +13,6 @@ import com.damdamdeo.pulse.extension.core.event.OwnedBy;
 import com.damdamdeo.pulse.extension.core.event.TodoItemAdded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.query.TodoChecklistEntity;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.annotation.Priority;
@@ -46,7 +45,7 @@ class JdbcPostgresExecutedByResolverTest {
     @RegisterExtension
     static QuarkusExtensionTest runner = new QuarkusExtensionTest()
             .withApplicationRoot(javaArchive -> javaArchive.addClasses(
-                    TodoProjection.class, TodoChecklistEntity.class))
+                    TodoView.class, TodoChecklistEntity.class))
             .withConfigurationResource("application.properties");
 
     @Inject
@@ -133,11 +132,11 @@ class JdbcPostgresExecutedByResolverTest {
                     BOB);
         }
         {
-            final TodoChecklist todoChecklist = new TodoChecklist(
+            final TodoChecklistAggregateRoot todoChecklist = new TodoChecklistAggregateRoot(
                     TodoChecklistId.USER_1_TODO_1_1,
-                    "Implement Projection feature");
+                    new Description("Implement Projection feature"));
             insert(
-                    new TodoItemAdded("Implement Projection feature"),
+                    new TodoItemAdded(new Description("Implement Projection feature")),
                     todoChecklist,
                     todoChecklist.ownedBy(),
                     ALICE);
@@ -156,11 +155,11 @@ class JdbcPostgresExecutedByResolverTest {
                     BOB);
         }
         {
-            final TodoChecklist todoChecklist = new TodoChecklist(
+            final TodoChecklistAggregateRoot todoChecklist = new TodoChecklistAggregateRoot(
                     TodoChecklistId.USER_1_TODO_2_1,
-                    "Go see family");
+                    new Description("Go see family"));
             insert(
-                    new TodoItemAdded("Go see family"),
+                    new TodoItemAdded(new Description("Go see family")),
                     todoChecklist,
                     todoChecklist.ownedBy(),
                     BOB);

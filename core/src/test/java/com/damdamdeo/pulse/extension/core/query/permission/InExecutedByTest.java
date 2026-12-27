@@ -1,9 +1,6 @@
 package com.damdamdeo.pulse.extension.core.query.permission;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.ExecutionContext;
-import com.damdamdeo.pulse.extension.core.TodoChecklistId;
-import com.damdamdeo.pulse.extension.core.TodoId;
+import com.damdamdeo.pulse.extension.core.*;
 import com.damdamdeo.pulse.extension.core.connecteduser.Username;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
@@ -45,7 +42,7 @@ class InExecutedByTest {
     void shouldAllowWhenExecutedByIsEligible() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
-        final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
+        final ViewId<TodoId> projectionId = ViewId.from(TodoId.USER_1_TODO_1);
         final Set<AggregateId> uncompoundedAggregateIds = Set.of(TodoChecklistId.USER_1_TODO_1_1, TodoId.USER_1_TODO_1);
         final Set<ExecutedBy> executedByEligibles = Set.of(new ExecutedBy.EndUser(new Username("alice@mail.com")));
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -79,7 +76,7 @@ class InExecutedByTest {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
         final ExecutedBy anotherExecutedBy = new ExecutedBy.EndUser(new Username("bob@mail.com"));
-        final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
+        final ViewId<TodoId> projectionId = ViewId.from(TodoId.USER_1_TODO_1);
         final Set<AggregateId> uncompoundedAggregateIds = Set.of(TodoChecklistId.USER_1_TODO_1_1, TodoId.USER_1_TODO_1);
         final Set<ExecutedBy> executedByEligibles = Set.of(anotherExecutedBy);
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
@@ -111,7 +108,7 @@ class InExecutedByTest {
     void shouldResolveUncompoundedAggregateIds() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
-        final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
+        final ViewId<TodoId> projectionId = ViewId.from(TodoId.USER_1_TODO_1);
         final Set<AggregateId> uncompoundedAggregateIds = Set.of(TodoChecklistId.USER_1_TODO_1_1, TodoId.USER_1_TODO_1);
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);
         when(permissionExecutionContext.aggregateIdDecomposer()).thenReturn(aggregateIdDecomposer);
@@ -142,7 +139,7 @@ class InExecutedByTest {
     void shouldThrowQueryExceptionWhenExecutedByCannotBeResolved() throws QueryUseCaseException, UnableToResolveException {
         // Given
         final InExecutedBy<TodoId> permission = new InExecutedBy<>();
-        final ProjectionId<TodoId> projectionId = ProjectionId.from(TodoId.USER_1_TODO_1);
+        final ViewId<TodoId> projectionId = ViewId.from(TodoId.USER_1_TODO_1);
         final Set<AggregateId> uncompoundedAggregateIds = Set.of(TodoChecklistId.USER_1_TODO_1_1, TodoId.USER_1_TODO_1);
         final UnableToResolveException cause = new UnableToResolveException(new RuntimeException("Unable to resolve executed by"));
         when(permissionExecutionContext.executionContextProvider()).thenReturn(executionContextProvider);

@@ -6,6 +6,6 @@ import com.damdamdeo.pulse.extension.core.command.Command;
 
 public interface DistributedLockManager {
 
-    <K extends AggregateId, C extends Command<K>, V extends View> WriteResult<K, V> executeWithLock(
+    <K extends AggregateId, C extends Command<K>, V extends View<K>> WriteResult<K, V> executeWithLock(
             C command, UseCaseExecutor<K, C, V> useCaseExecutor) throws LockingException, WriteUseCaseException;
 }

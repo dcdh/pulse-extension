@@ -15,7 +15,7 @@ import jakarta.batch.runtime.context.JobContext;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class UseCaseWriter<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View>
+public abstract class UseCaseWriter<K extends AggregateId, C extends Command<K>, A extends AggregateRoot<K, T>, T extends Checkable, V extends View<K>>
         extends AbstractItemWriter implements ItemWriter {
 
     private final WriteUseCase<K, C, A, T, V> writeUseCase;

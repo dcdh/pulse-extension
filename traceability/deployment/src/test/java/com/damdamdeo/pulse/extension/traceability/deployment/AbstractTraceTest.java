@@ -6,10 +6,7 @@ import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
 import com.damdamdeo.pulse.extension.core.event.EventType;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByEncoded;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedByHashed;
-import com.damdamdeo.pulse.extension.core.query.ProjectionId;
-import com.damdamdeo.pulse.extension.core.query.TodoChecklistEntity;
-import com.damdamdeo.pulse.extension.core.query.TodoChecklistProjection;
-import com.damdamdeo.pulse.extension.core.query.TodoProjection;
+import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.traceability.*;
 import com.damdamdeo.pulse.extension.traceability.runtime.JdbcPostgresTraceIdGenerator;
 import com.damdamdeo.pulse.extension.traceability.runtime.JdbcPostgresTraceRecorderRepository;
@@ -29,8 +26,12 @@ public abstract class AbstractTraceTest {
     @Inject
     JdbcPostgresTraceIdGenerator jdbcPostgresTraceIdGenerator;
 
+    @Inject
+    ExecutionContextProvider executionContextProvider;
+
     @BeforeAll
     void prepare() throws TraceRepositoryException, TraceIdGeneratorException {
+        final ExecutionContext executionContext = executionContextProvider.provide();
         for (final TraceRecorder traceRecorder : List.of(
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -83,10 +84,38 @@ public abstract class AbstractTraceTest {
                         new From("fromQuery"),
                         List.of(
                                 EncodedTraceIdentifiable.from(
-                                        new TodoProjection(
-                                                ProjectionId.from(TodoId.USER_1_TODO_2),
-                                                new Description("lorem ipsum"),
-                                                Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of()),
+                                        TodoView.newBuilder().with(new Todo() {
+                                                    @Override
+                                                    public TodoId todoId() {
+                                                        return TodoId.USER_1_TODO_2;
+                                                    }
+
+                                                    @Override
+                                                    public Description description() {
+                                                        return new Description("lorem ipsum");
+                                                    }
+
+                                                    @Override
+                                                    public Status status() {
+                                                        return Status.IN_PROGRESS;
+                                                    }
+
+                                                    @Override
+                                                    public boolean important() {
+                                                        return false;
+                                                    }
+
+                                                    @Override
+                                                    public boolean isInProgress() {
+                                                        return false;
+                                                    }
+
+                                                    @Override
+                                                    public Owner owner() {
+                                                        return Owner.USER_1;
+                                                    }
+                                                })
+                                                .build(executionContext),
                                         new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -97,10 +126,38 @@ public abstract class AbstractTraceTest {
                         new From("fromQuery"),
                         List.of(
                                 EncodedTraceIdentifiable.from(
-                                        new TodoProjection(
-                                                ProjectionId.from(TodoId.USER_1_TODO_1),
-                                                new Description("lorem ipsum"),
-                                                Status.IN_PROGRESS, false, List.of(), Owner.USER_1, List.of()),
+                                        TodoView.newBuilder().with(new Todo() {
+                                                    @Override
+                                                    public TodoId todoId() {
+                                                        return TodoId.USER_1_TODO_1;
+                                                    }
+
+                                                    @Override
+                                                    public Description description() {
+                                                        return new Description("lorem ipsum");
+                                                    }
+
+                                                    @Override
+                                                    public Status status() {
+                                                        return Status.IN_PROGRESS;
+                                                    }
+
+                                                    @Override
+                                                    public boolean important() {
+                                                        return false;
+                                                    }
+
+                                                    @Override
+                                                    public boolean isInProgress() {
+                                                        return false;
+                                                    }
+
+                                                    @Override
+                                                    public Owner owner() {
+                                                        return Owner.USER_1;
+                                                    }
+                                                })
+                                                .build(executionContext),
                                         new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),
@@ -111,9 +168,19 @@ public abstract class AbstractTraceTest {
                         new From("fromQuery"),
                         List.of(
                                 EncodedTraceIdentifiable.from(
-                                        new TodoChecklistProjection(
-                                                TodoChecklistId.USER_1_TODO_1_1,
-                                                new Description("Implement Projection feature"), List.of()),
+                                        TodoChecklistView.newBuilder().with(
+                                                new TodoChecklist() {
+                                                    @Override
+                                                    public TodoChecklistId todoChecklistId() {
+                                                        return TodoChecklistId.USER_1_TODO_1_1;
+                                                    }
+
+                                                    @Override
+                                                    public Description description() {
+                                                        return new Description("Implement Projection feature");
+                                                    }
+                                                }
+                                        ).build(),
                                         new ExecutedByHashed("EU:bob-hashed"), new ExecutedByEncoded("EU:bobEncoded", TodoAggregateRoot.OWNED_BY_USER_1)))),
                 new TraceRecorder(
                         jdbcPostgresTraceIdGenerator.generate(),

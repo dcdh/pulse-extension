@@ -19,12 +19,12 @@ import java.util.Map;
 
 public class CachingProcessor {
 
-    private static final String CACHE_NAME = "projection";
+    private static final String CACHE_NAME = "view";
 
     private static final Map<String, String> CACHING_CONFIGURATIONS = Map.of(
-            "quarkus.cache.caffeine.\"projection\".initial-capacity", "10000",
-            "quarkus.cache.caffeine.\"projection\".maximum-size", "10000",
-            "quarkus.cache.caffeine.\"projection\".expire-after-write", "7D",
+            "quarkus.cache.caffeine.\"view\".initial-capacity", "10000",
+            "quarkus.cache.caffeine.\"view\".maximum-size", "10000",
+            "quarkus.cache.caffeine.\"view\".expire-after-write", "7D",
             "quarkus.cache.caffeine.\"ownedBy\".initial-capacity", "10000",
             "quarkus.cache.caffeine.\"ownedBy\".maximum-size", "10000",
             "quarkus.cache.caffeine.\"ownedBy\".expire-after-write", "7D");

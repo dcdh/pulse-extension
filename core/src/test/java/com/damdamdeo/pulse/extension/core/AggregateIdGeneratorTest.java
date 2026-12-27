@@ -56,10 +56,10 @@ class AggregateIdGeneratorTest {
     void shouldReturnGeneratedAggregateIdUsingASequenceFor() throws SequenceGenerationException {
         // Given
         doReturn(SequenceNumber.fromNumber(1L)).when(sequenceGenerator).nextFor(new For<>(TodoChecklistId.class,
-                TodoChecklist.BELONGS_TO_USER_1_TODO_1));
+                TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1));
 
         // When
-        final TodoChecklistId generated = aggregateIdGenerator.generate(new For<>(TodoChecklistId.class, TodoChecklist.BELONGS_TO_USER_1_TODO_1),
+        final TodoChecklistId generated = aggregateIdGenerator.generate(new For<>(TodoChecklistId.class, TodoChecklistAggregateRoot.BELONGS_TO_USER_1_TODO_1),
                 sequenceNumber -> new TodoChecklistId(TodoId.USER_1_TODO_10, sequenceNumber));
 
         // Then
