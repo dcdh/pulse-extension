@@ -15,7 +15,7 @@ import java.util.Objects;
 
 public record EncodedTraceIdentifiable(Source source,
                                        Identifiable identifiable,
-                                       AggregateId linkTo,
+                                       Identifiable linkTo,
                                        ExecutedByHashed executedByHashed,
                                        ExecutedByEncoded executedByEncoded,
                                        EventType eventType, AggregateVersion aggregateVersion) {

@@ -5,7 +5,7 @@ import org.apache.commons.lang3.Validate;
 
 import java.util.Objects;
 
-public record ViewId<A extends AggregateId>(Identifiable id, A linkTo) {
+public record ViewId<A extends Identifiable>(Identifiable id, A linkTo) {
 
     public ViewId {
         Objects.requireNonNull(id);
