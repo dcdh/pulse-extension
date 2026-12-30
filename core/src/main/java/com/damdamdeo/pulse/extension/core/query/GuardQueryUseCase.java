@@ -1,9 +1,9 @@
 package com.damdamdeo.pulse.extension.core.query;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.UnauthorizedException;
 import com.damdamdeo.pulse.extension.core.View;
 import com.damdamdeo.pulse.extension.core.ViewId;
+import com.damdamdeo.pulse.extension.core.event.Identifiable;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutionContextProvider;
 import com.damdamdeo.pulse.extension.core.permission.BackendUserVisibilityRolesProvider;
 import com.damdamdeo.pulse.extension.core.permission.ExecutedByResolver;
@@ -18,7 +18,7 @@ import com.damdamdeo.pulse.extension.core.traceability.TraceabilityDetails;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class GuardQueryUseCase<A extends AggregateId, I extends Input, V extends View<A>, R extends Result<A, V>> implements QueryUseCase<A, I, V, R> {
+public abstract class GuardQueryUseCase<A extends Identifiable, I extends Input, V extends View<A>, R extends Result<A, V>> implements QueryUseCase<A, I, V, R> {
 
     private final ExecutionContextProvider executionContextProvider;
     private final BackendUserVisibilityRolesProvider backendUserVisibilityRolesProvider;

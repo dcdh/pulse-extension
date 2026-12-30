@@ -108,10 +108,10 @@ public final class DefaultTraceAppender implements TraceAppender {
     }
 
     @Override
-    public <A extends AggregateId, V extends View<A>> void append(final Input input,
-                                                                  final List<V> views,
-                                                                  final ExecutionStatus executionStatus,
-                                                                  final TraceabilityDetails traceabilityDetails)
+    public <A extends Identifiable, V extends View<A>> void append(final Input input,
+                                                                   final List<V> views,
+                                                                   final ExecutionStatus executionStatus,
+                                                                   final TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException {
         Objects.requireNonNull(input);
         Objects.requireNonNull(views);

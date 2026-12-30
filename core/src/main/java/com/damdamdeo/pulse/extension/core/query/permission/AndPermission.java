@@ -1,15 +1,15 @@
 package com.damdamdeo.pulse.extension.core.query.permission;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
-import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.ViewId;
+import com.damdamdeo.pulse.extension.core.event.Identifiable;
+import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public final class AndPermission<A extends AggregateId> implements CompositePermission<A> {
+public final class AndPermission<A extends Identifiable> implements CompositePermission<A> {
 
     private final List<Permission<A>> Permissions;
 

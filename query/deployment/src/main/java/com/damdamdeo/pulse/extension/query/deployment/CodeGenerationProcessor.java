@@ -71,12 +71,12 @@ public class CodeGenerationProcessor {
                                 .orElseThrow(() -> new IllegalStateException(
                                         "Should not be here %s %s!".formatted(targetClass, queryClassInfo)));
                         final ParameterizedType parameterizedType = queryInterface.asParameterizedType();
-                        final Class<?> aggregateIdClass = classLoader.loadClass(
+                        final Class<?> identifiableClass = classLoader.loadClass(
                                 parameterizedType.arguments().getFirst().name().toString());
                         final Class<?> inputClass = classLoader.loadClass(
                                 parameterizedType.arguments().get(1).name().toString());
 
-                        final Class<?> projectionClass = classLoader.loadClass(
+                        final Class<?> viewClass = classLoader.loadClass(
                                 parameterizedType.arguments().get(2).name().toString());
 
                         final Class<?> resultClass = classLoader.loadClass(
@@ -90,12 +90,12 @@ public class CodeGenerationProcessor {
                                         .setSuperClass(
                                                 Type.parameterizedType(
                                                         Type.classType(guardQueryClass),
-                                                        Type.classType(aggregateIdClass),
+                                                        Type.classType(identifiableClass),
                                                         Type.classType(inputClass),
-                                                        Type.classType(projectionClass),
+                                                        Type.classType(viewClass),
                                                         Type.parameterizedType(Type.classType(resultClass),
-                                                                Type.classType(aggregateIdClass),
-                                                                Type.classType(projectionClass)))))
+                                                                Type.classType(identifiableClass),
+                                                                Type.classType(viewClass)))))
                                 .setFinal(true)
                                 .build()) {
                             beanClassCreator.addAnnotation(Unremovable.class);
@@ -117,12 +117,12 @@ public class CodeGenerationProcessor {
                                                 .addParameterType(Type.classType(ExecutedByResolver.class))
                                                 .addParameterType(Type.parameterizedType(
                                                         Type.classType(targetClass),
-                                                        Type.classType(aggregateIdClass),
+                                                        Type.classType(identifiableClass),
                                                         Type.classType(inputClass),
-                                                        Type.classType(projectionClass),
+                                                        Type.classType(viewClass),
                                                         Type.parameterizedType(Type.classType(resultClass),
-                                                                Type.classType(aggregateIdClass),
-                                                                Type.classType(projectionClass))))
+                                                                Type.classType(identifiableClass),
+                                                                Type.classType(viewClass))))
                                                 .addParameterType(Type.classType(TraceAppender.class))
                                                 .build());
                                 constructor.getParameterAnnotations(3).addAnnotation(Any.class);

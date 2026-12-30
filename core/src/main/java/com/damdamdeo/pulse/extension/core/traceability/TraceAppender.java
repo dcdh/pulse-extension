@@ -19,9 +19,9 @@ public interface TraceAppender {
     <A extends AggregateId> void append(Command<A> command, List<VersionizedEvent<A>> versionizedEvents,
                                         ExecutionStatus executionStatus) throws TraceAppenderException;
 
-    <A extends AggregateId, V extends View<A>> void append(Input input, List<V> views,
-                                                           ExecutionStatus executionStatus,
-                                                           TraceabilityDetails traceabilityDetails)
+    <A extends Identifiable, V extends View<A>> void append(Input input, List<V> views,
+                                                            ExecutionStatus executionStatus,
+                                                            TraceabilityDetails traceabilityDetails)
             throws TraceAppenderException;
 
     void append(Map<Identifiable, AnyAggregateId> identifiables) throws TraceAppenderException;

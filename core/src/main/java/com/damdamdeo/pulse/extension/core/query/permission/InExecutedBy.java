@@ -2,10 +2,11 @@ package com.damdamdeo.pulse.extension.core.query.permission;
 
 import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
+import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.consumer.AnyAggregateId;
+import com.damdamdeo.pulse.extension.core.event.Identifiable;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseExceptionCode;
 import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
@@ -13,7 +14,7 @@ import com.damdamdeo.pulse.extension.core.query.UnableToResolveException;
 import java.util.Objects;
 import java.util.Set;
 
-public final class InExecutedBy<A extends AggregateId> implements CompositePermission<A> {
+public final class InExecutedBy<A extends Identifiable> implements CompositePermission<A> {
 
     @Override
     public boolean allow(final ViewId<A> viewId, final PermissionExecutionContext permissionExecutionContext)

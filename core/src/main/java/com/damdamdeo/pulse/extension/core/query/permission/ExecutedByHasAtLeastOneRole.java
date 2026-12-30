@@ -1,15 +1,15 @@
 package com.damdamdeo.pulse.extension.core.query.permission;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
-import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.ViewId;
+import com.damdamdeo.pulse.extension.core.event.Identifiable;
+import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.Arrays;
 import java.util.Objects;
 
-public record ExecutedByHasAtLeastOneRole<A extends AggregateId>(
+public record ExecutedByHasAtLeastOneRole<A extends Identifiable>(
         String... roleNames) implements CompositePermission<A> {
 
     public ExecutedByHasAtLeastOneRole {

@@ -1,17 +1,17 @@
 package com.damdamdeo.pulse.extension.core.query.permission;
 
-import com.damdamdeo.pulse.extension.core.AggregateId;
 import com.damdamdeo.pulse.extension.core.ExecutionContext;
+import com.damdamdeo.pulse.extension.core.ViewId;
+import com.damdamdeo.pulse.extension.core.event.Identifiable;
 import com.damdamdeo.pulse.extension.core.executedby.ExecutedBy;
 import com.damdamdeo.pulse.extension.core.job.JobName;
 import com.damdamdeo.pulse.extension.core.permission.PermissionExecutionContext;
-import com.damdamdeo.pulse.extension.core.ViewId;
 import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 
 import java.util.Objects;
 import java.util.logging.Logger;
 
-public record ExecutedBySpecificJob<A extends AggregateId>(JobName jobName) implements CompositePermission<A> {
+public record ExecutedBySpecificJob<A extends Identifiable>(JobName jobName) implements CompositePermission<A> {
 
     static final Logger LOGGER = Logger.getLogger(ExecutedBySpecificJob.class.getName());
 
