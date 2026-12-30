@@ -12,12 +12,12 @@ public record ViewId<A extends Identifiable>(Identifiable id, A linkTo) {
         Objects.requireNonNull(linkTo);
     }
 
-    public static <A extends AggregateId> ViewId<A> from(final A id) {
+    public static <A extends Identifiable> ViewId<A> from(final A id) {
         Objects.requireNonNull(id);
         return new ViewId<>(id, id);
     }
 
-    public static <A extends AggregateId> ViewId<A> from(final Identifiable id, final A linkTo) {
+    public static <A extends Identifiable> ViewId<A> from(final Identifiable id, final A linkTo) {
         Objects.requireNonNull(id);
         Objects.requireNonNull(linkTo);
         Validate.validState(id.id().startsWith(linkTo.id()));
