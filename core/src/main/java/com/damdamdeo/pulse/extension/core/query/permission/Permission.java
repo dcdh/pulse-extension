@@ -10,5 +10,5 @@ import com.damdamdeo.pulse.extension.core.query.QueryUseCaseException;
 // will do a lot of processing, so ROLE-based must be checked first.
 public sealed interface Permission<A extends AggregateId> permits CompositePermission {
 
-    boolean allow(ViewId<A> projectionId, PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException;
+    boolean allow(ViewId<A> viewId, PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException;
 }

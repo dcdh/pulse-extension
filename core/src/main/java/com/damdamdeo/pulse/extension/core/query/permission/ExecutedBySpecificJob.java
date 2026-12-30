@@ -20,14 +20,14 @@ public record ExecutedBySpecificJob<A extends AggregateId>(JobName jobName) impl
     }
 
     @Override
-    public boolean allow(final ViewId<A> projectionId, final PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException {
-        Objects.requireNonNull(projectionId);
+    public boolean allow(final ViewId<A> viewId, final PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException {
+        Objects.requireNonNull(viewId);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();
         final boolean allow = executionContext.executedBy().equals(new ExecutedBy.Job(jobName));
         if (!allow) {
             LOGGER.warning(String.format("Job %s is not allowed to access view %s", jobName.name(),
-                    projectionId.id()));
+                    viewId.id()));
         }
         return allow;
     }

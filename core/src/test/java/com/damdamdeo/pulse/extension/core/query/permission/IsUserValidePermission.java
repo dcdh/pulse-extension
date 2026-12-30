@@ -20,8 +20,8 @@ public final class IsUserValidePermission extends SpecificQuery<TodoId> {
     }
 
     @Override
-    public boolean allow(final ViewId<TodoId> projectionId, final PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException {
-        Objects.requireNonNull(projectionId);
+    public boolean allow(final ViewId<TodoId> viewId, final PermissionExecutionContext permissionExecutionContext) throws QueryUseCaseException {
+        Objects.requireNonNull(viewId);
         Objects.requireNonNull(permissionExecutionContext);
         return userValidity.isValid(userId);
     }

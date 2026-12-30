@@ -23,12 +23,12 @@ public final class OrPermission<A extends AggregateId> implements CompositePermi
     }
 
     @Override
-    public boolean allow(final ViewId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
+    public boolean allow(final ViewId<A> viewId, final PermissionExecutionContext permissionExecutionContext)
             throws QueryUseCaseException {
-        Objects.requireNonNull(projectionId);
+        Objects.requireNonNull(viewId);
         Objects.requireNonNull(permissionExecutionContext);
         for (final Permission<A> Permission : Permissions) {
-            if (Permission.allow(projectionId, permissionExecutionContext)) {
+            if (Permission.allow(viewId, permissionExecutionContext)) {
                 return true;
             }
         }

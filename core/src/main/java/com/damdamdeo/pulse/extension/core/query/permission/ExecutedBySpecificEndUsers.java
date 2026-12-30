@@ -18,9 +18,9 @@ public record ExecutedBySpecificEndUsers<A extends AggregateId>(
     }
 
     @Override
-    public boolean allow(final ViewId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
+    public boolean allow(final ViewId<A> viewId, final PermissionExecutionContext permissionExecutionContext)
             throws QueryUseCaseException {
-        Objects.requireNonNull(projectionId);
+        Objects.requireNonNull(viewId);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();
         final ExecutedBy executedBy = executionContext.executedBy();

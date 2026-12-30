@@ -12,9 +12,9 @@ import java.util.Objects;
 public final class VisibilityRoleRestricted<A extends AggregateId> implements CompositePermission<A> {
 
     @Override
-    public boolean allow(final ViewId<A> projectionId, final PermissionExecutionContext permissionExecutionContext)
+    public boolean allow(final ViewId<A> viewId, final PermissionExecutionContext permissionExecutionContext)
             throws QueryUseCaseException {
-        Objects.requireNonNull(projectionId);
+        Objects.requireNonNull(viewId);
         Objects.requireNonNull(permissionExecutionContext);
         final ExecutionContext executionContext = permissionExecutionContext.executionContextProvider().provide();
         final List<String> visibilityRoles = permissionExecutionContext.backendUserVisibilityRolesProvider().provide();

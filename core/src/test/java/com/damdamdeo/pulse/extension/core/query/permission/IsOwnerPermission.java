@@ -20,10 +20,10 @@ public final class IsOwnerPermission extends SpecificQuery<TodoId> {
     }
 
     @Override
-    public boolean allow(final ViewId<TodoId> projectionId, final PermissionExecutionContext permissionExecutionContext)
+    public boolean allow(final ViewId<TodoId> viewId, final PermissionExecutionContext permissionExecutionContext)
             throws QueryUseCaseException {
-        Objects.requireNonNull(projectionId);
+        Objects.requireNonNull(viewId);
         Objects.requireNonNull(permissionExecutionContext);
-        return ownerQuery.getByTodoId(projectionId.linkTo()).id().equals(userId);
+        return ownerQuery.getByTodoId(viewId.linkTo()).id().equals(userId);
     }
 }
