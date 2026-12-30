@@ -51,7 +51,7 @@ public abstract class GuardQueryUseCase<A extends Identifiable, I extends Input,
             boolean allow = false;
             for (final Permission<A> permission : permissions) {
                 boolean matchOnAllAggregates = true;
-                for (final ViewId<A> projectionId : result.projectionIds()) {
+                for (final ViewId<A> projectionId : result.viewIds()) {
                     if (!permission.allow(projectionId, context)) {
                         matchOnAllAggregates = false;
                         break;

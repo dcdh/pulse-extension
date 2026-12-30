@@ -146,7 +146,7 @@ class GuardQueryUseCaseTest {
     @Test
     void shouldThrowUnauthorizedExceptionWhenNoAudienceAllowsAccess() throws QueryUseCaseException {
         // Given
-        doReturn(Set.of(ViewId.from(TodoId.USER_1_TODO_1))).when(result).projectionIds();
+        doReturn(Set.of(ViewId.from(TodoId.USER_1_TODO_1))).when(result).viewIds();
         when(decorated.execute(INPUT)).thenReturn(result);
         final ExecutionContext executionContext = new ExecutionContext(
                 new ExecutedBy.ServiceAccount("backend"), Set.of("reader"));
@@ -170,7 +170,7 @@ class GuardQueryUseCaseTest {
                         TraceabilityDetails.INVOLVED_ONLY
                 ),
                 () -> verify(decorated).execute(any()),
-                () -> verify(result, times(1)).projectionIds()
+                () -> verify(result, times(1)).viewIds()
         );
     }
 

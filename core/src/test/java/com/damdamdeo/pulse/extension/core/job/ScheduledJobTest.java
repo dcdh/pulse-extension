@@ -73,7 +73,7 @@ class ScheduledJobTest {
         final TestView secondView = new TestView(ViewId.from(secondCommand.aggregateId()));
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size()))).willReturn(firstResult);
-        given(firstResult.projectionIds()).willReturn(Set.of(
+        given(firstResult.viewIds()).willReturn(Set.of(
                 ViewId.from(firstCommand.aggregateId()),
                 ViewId.from(secondCommand.aggregateId())));
         given(firstResult.views()).willReturn(List.of(firstView, secondView));
@@ -112,9 +112,9 @@ class ScheduledJobTest {
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size())))
                 .willReturn(firstResult, secondResult);
-        given(firstResult.projectionIds()).willReturn(Set.of(
+        given(firstResult.viewIds()).willReturn(Set.of(
                 ViewId.from(firstCommand.aggregateId())));
-        given(secondResult.projectionIds()).willReturn(Set.of(
+        given(secondResult.viewIds()).willReturn(Set.of(
                 ViewId.from(secondCommand.aggregateId())));
         given(firstResult.views()).willReturn(List.of(firstView));
         given(secondResult.views()).willReturn(List.of(secondView));
@@ -172,7 +172,7 @@ class ScheduledJobTest {
         executeLockedJobWhenCalled();
         given(queryUseCase.execute(INPUT, new Pagination(0, CHUNK_SIZE.size())))
                 .willReturn(firstResult);
-        given(firstResult.projectionIds()).willReturn(Set.of(
+        given(firstResult.viewIds()).willReturn(Set.of(
                 ViewId.from(failingCommand.aggregateId()),
                 ViewId.from(ignoredCommand.aggregateId())));
         given(firstResult.views()).willReturn(List.of(failingView, ignoredView));

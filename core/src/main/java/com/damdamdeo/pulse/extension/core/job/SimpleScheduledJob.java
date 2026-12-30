@@ -54,9 +54,9 @@ public abstract class SimpleScheduledJob<K extends AggregateId, I extends Input,
                                 final R executed = queryUseCase.execute(input(), pagination);
                                 if (!pagination.loadAll()) {
                                     if (currentPage == 0 && firstPageExecution.isEmpty()) {
-                                        firstPageExecution.addAll(executed.projectionIds());
+                                        firstPageExecution.addAll(executed.viewIds());
                                     } else if (currentPage == 0) {
-                                        secondPageExecution.addAll(executed.projectionIds());
+                                        secondPageExecution.addAll(executed.viewIds());
                                         if (Collections.disjoint(firstPageExecution, secondPageExecution)) {
                                             // two runs at page 0 do not return the same dataset, so pagination needs to be kept at 0 to process all the dataset until reaching the end
                                             incrementStrategy = IncrementStrategy.KEEP_ZERO_PAGINATION;

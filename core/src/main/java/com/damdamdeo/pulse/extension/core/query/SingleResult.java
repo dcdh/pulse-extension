@@ -15,7 +15,7 @@ public record SingleResult<A extends Identifiable, V extends View<A>>(V view) im
     }
 
     @Override
-    public Set<ViewId<A>> projectionIds() {
+    public Set<ViewId<A>> viewIds() {
         return Set.of(view.id());
     }
 

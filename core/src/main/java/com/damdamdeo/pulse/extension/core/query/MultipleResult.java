@@ -16,7 +16,7 @@ public record MultipleResult<A extends Identifiable, V extends View<A>>(List<V> 
     }
 
     @Override
-    public Set<ViewId<A>> projectionIds() {
+    public Set<ViewId<A>> viewIds() {
         return views.stream()
                 .map(View::id)
                 .collect(Collectors.toSet());

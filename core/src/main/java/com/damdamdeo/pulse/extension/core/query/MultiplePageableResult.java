@@ -18,7 +18,7 @@ public record MultiplePageableResult<A extends Identifiable, V extends View<A>>(
     }
 
     @Override
-    public Set<ViewId<A>> projectionIds() {
+    public Set<ViewId<A>> viewIds() {
         return projectionsParPage.content()
                 .stream()
                 .map(View::id)

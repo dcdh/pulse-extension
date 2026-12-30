@@ -10,7 +10,7 @@ import java.util.Set;
 public sealed interface Result<A extends Identifiable, V extends View<A>>
         permits SingleResult, MultipleResult, MultiplePageableResult {
 
-    Set<ViewId<A>> projectionIds();
+    Set<ViewId<A>> viewIds();
 
     List<V> views();
 }
