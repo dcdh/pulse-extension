@@ -16,7 +16,7 @@ public class TodoItemProcessor extends QueryToCommandProcessor<TodoId, ArchiveTo
     }
 
     @Override
-    protected Class<TodoView> getProjectionClass() {
+    protected Class<TodoView> getViewClass() {
         return TodoView.class;
     }
 }

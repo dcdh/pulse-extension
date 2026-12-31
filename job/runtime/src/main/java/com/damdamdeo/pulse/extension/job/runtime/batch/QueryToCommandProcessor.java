@@ -17,10 +17,10 @@ public abstract class QueryToCommandProcessor<A extends AggregateId, C extends C
     public final Object processItem(final Object item) throws Exception {
         Objects.requireNonNull(item);
         LOGGER.fine("Processing item: " + item);
-        return toCommand(getProjectionClass().cast(item));
+        return toCommand(getViewClass().cast(item));
     }
 
     protected abstract C toCommand(V view);
 
-    protected abstract Class<V> getProjectionClass();
+    protected abstract Class<V> getViewClass();
 }
