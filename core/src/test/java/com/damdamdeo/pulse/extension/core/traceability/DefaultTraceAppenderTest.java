@@ -87,7 +87,7 @@ class DefaultTraceAppenderTest {
 
         // Then
         final ArgumentCaptor<TraceRecorder> traceRecorderCaptor = ArgumentCaptor.forClass(TraceRecorder.class);
-        verify(traceRecorderRepository).store(traceRecorderCaptor.capture());
+        verify(traceRecorderRepository).store(traceRecorderCaptor.capture(), eq(TraceabilityDetails.INVOLVED_ONLY));
         final TraceRecorder traceRecorder = traceRecorderCaptor.getValue();
         assertAll(
                 () -> assertSame(traceId, traceRecorder.traceId()),
@@ -401,7 +401,7 @@ class DefaultTraceAppenderTest {
         when(correlationIdProvider.provide()).thenReturn(correlationId);
         when(executedAtProvider.now()).thenReturn(executedAt);
         when(executedByEncodedProvider.provide(todoId, executedBy)).thenReturn(executedByEncoded);
-        doThrow(cause).when(traceRecorderRepository).store(any(TraceRecorder.class));
+        doThrow(cause).when(traceRecorderRepository).store(any(TraceRecorder.class), any(TraceabilityDetails.class));
 
         // When
         final TraceAppenderException exception = assertThrows(
@@ -413,7 +413,7 @@ class DefaultTraceAppenderTest {
         // Then
         assertAll(
                 () -> assertSame(cause, exception.getCause()),
-                () -> verify(traceRecorderRepository).store(any(TraceRecorder.class)),
+                () -> verify(traceRecorderRepository).store(any(TraceRecorder.class), any(TraceabilityDetails.class)),
                 () -> verify(executionContextProvider).provide(),
                 () -> verify(executionContext).executedBy(),
                 () -> verify(traceIdGenerator).generate(),

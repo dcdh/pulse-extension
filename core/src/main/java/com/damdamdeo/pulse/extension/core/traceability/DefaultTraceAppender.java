@@ -133,7 +133,7 @@ public final class DefaultTraceAppender implements TraceAppender {
                     correlationIdProvider.provide(),
                     executedAtProvider.now(),
                     Source.QUERY,
-                    executionStatus, From.from(input), encodedTraceIdentifiables));
+                    executionStatus, From.from(input), encodedTraceIdentifiables), traceabilityDetails);
         } catch (final TraceIdGeneratorException | ExecutedByEncoderException | TraceRepositoryException |
                        CorrelationIdProviderException exception) {
             throw new TraceAppenderException(exception);
