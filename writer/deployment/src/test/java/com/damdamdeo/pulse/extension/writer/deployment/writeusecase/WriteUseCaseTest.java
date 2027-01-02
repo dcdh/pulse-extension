@@ -1,9 +1,8 @@
 package com.damdamdeo.pulse.extension.writer.deployment.writeusecase;
 
 import com.damdamdeo.pulse.extension.core.*;
+import com.damdamdeo.pulse.extension.core.command.*;
 import com.damdamdeo.pulse.extension.core.command.CommandHandler;
-import com.damdamdeo.pulse.extension.core.command.CreateTodo;
-import com.damdamdeo.pulse.extension.core.command.Handled;
 import com.damdamdeo.pulse.extension.core.event.ExecutedByEvent;
 import com.damdamdeo.pulse.extension.core.event.NewTodoCreated;
 import com.damdamdeo.pulse.extension.core.event.VersionizedEvent;
@@ -15,6 +14,7 @@ import com.damdamdeo.pulse.extension.core.usecase.permission.Permission;
 import com.damdamdeo.pulse.extension.writer.deployment.AbstractWriterTest;
 import com.damdamdeo.pulse.extension.writer.deployment.CommandHandlerTest;
 import io.quarkus.test.QuarkusExtensionTest;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -76,6 +76,38 @@ class WriteUseCaseTest extends AbstractWriterTest {
         }
     }
 
+    static abstract class AbstractTodoWriteUseCase<C extends Command<TodoId>> extends AbstractWriteUseCase<TodoId, C, TodoAggregateRoot, TodoCheckable, TodoView> {
+
+        protected AbstractTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                           final ExecutionContextProvider executionContextProvider) {
+            super(commandHandler, executionContextProvider);
+        }
+
+        @Override
+        protected Supplier<MissingAggregateException> missingAggregateException() {
+            throw new RuntimeException("Should not be called");
+        }
+
+        @Override
+        protected WriteResult<TodoId, TodoView> toWriteResult(final Handled<TodoAggregateRoot, TodoCheckable, TodoId> handled,
+                                                              final ExecutionContext executionContext) throws WriteUseCaseException {
+            throw new RuntimeException("Should not be called");
+        }
+
+        @Override
+        public List<Permission<TodoId, C>> permissions() {
+            throw new RuntimeException("Should not be called");
+        }
+    }
+
+    static class MarkTodoAsDoneTodoWriteUseCase extends AbstractTodoWriteUseCase<MarkTodoAsDone> {
+
+        protected MarkTodoAsDoneTodoWriteUseCase(final CommandHandler<TodoAggregateRoot, TodoCheckable, TodoId> commandHandler,
+                                                 final ExecutionContextProvider executionContextProvider) {
+            super(commandHandler, executionContextProvider);
+        }
+    }
+
     @Inject
     DataSource dataSource;
 
@@ -90,6 +122,14 @@ class WriteUseCaseTest extends AbstractWriterTest {
 
     @Inject
     ExecutionContextProvider executionContextProvider;
+
+    @Inject
+    Instance<MarkTodoAsDoneTodoWriteUseCase> markTodoAsDoneTodoWriteUseCaseInstance;
+
+    @Test
+    void shouldBeOkWhenUsingAbstractWriteUseCase() {
+        assertThat(markTodoAsDoneTodoWriteUseCaseInstance.isResolvable()).isTrue();
+    }
 
     @Test
     void shouldFailWhenNoAudienceIsDefined() {
