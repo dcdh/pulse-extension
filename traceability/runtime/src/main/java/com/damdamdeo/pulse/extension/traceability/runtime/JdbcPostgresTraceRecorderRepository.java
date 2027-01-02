@@ -191,6 +191,9 @@ public class JdbcPostgresTraceRecorderRepository implements TraceRecorderReposit
     public void store(final TraceRecorder traceRecorder, final TraceabilityDetails traceabilityDetails) throws TraceRepositoryException {
         Objects.requireNonNull(traceRecorder);
         Objects.requireNonNull(traceabilityDetails);
+        if (TraceabilityDetails.DISABLED.equals(traceabilityDetails)) {
+            return;
+        }
         final Map<ExecutedByHashed, Long> idByExecutedByHashed = new HashMap<>();
         final String traceabilityAggregateSQL = switch (traceRecorder.source()) {
             case COMMAND -> switch (traceRecorder.executionStatus()) {
